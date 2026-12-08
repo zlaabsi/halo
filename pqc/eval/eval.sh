@@ -62,11 +62,14 @@ if [ -z "$BASE_URL" ]; then
   BASE_URL="http://127.0.0.1:${PORT}/v1"
   VLLM_SERVER_DEV_MODE=0 vllm serve "$MODEL" \
     --seed "$SEED" \
-    --max-model-len 32768 \
-    --chat-template jinja-templates/gemma4/gemma4-reasoning-effort.jinja \
+    --dtype auto \
+    --moe-backend triton \
+    --max-model-len 16384 \
+    --chat-template jinja-templates/gemma4/gemma4-chat.jinja \
     --enable-auto-tool-choice \
     --tool-call-parser gemma4 \
     --reasoning-parser gemma4 \
+    --enable-prefix-caching \
     --port "$PORT" > "$OUT_DIR/vllm_server.log" 2>&1 &
   VLLM_PID=$!
   for _ in $(seq 1 180); do

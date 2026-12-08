@@ -60,6 +60,41 @@ def _call_chat(
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _sanitize_assistant_msg(msg: dict[str, Any]) -> dict[str, Any]:
+    """Keep only clean non-thinking fields and valid JSON-object tool arguments for Gemma 4 SFT."""
+    clean: dict[str, Any] = {
+        "role": "assistant",
+        "content": msg.get("content") or "",
+    }
+    raw_tcs = msg.get("tool_calls") or []
+    if raw_tcs:
+        clean_tcs = []
+        for idx, tc in enumerate(raw_tcs):
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments", "{}")
+            if isinstance(raw_args, str):
+                try:
+                    parsed = json.loads(raw_args) if raw_args.strip() else {}
+                except json.JSONDecodeError:
+                    parsed = {}
+                if not isinstance(parsed, dict):
+                    parsed = {}
+                args_str = json.dumps(parsed, ensure_ascii=False)
+            elif isinstance(raw_args, dict):
+                args_str = json.dumps(raw_args, ensure_ascii=False)
+            else:
+                args_str = "{}"
+            clean_tcs.append(
+                {
+                    "id": tc.get("id") or f"call_{idx}",
+                    "type": "function",
+                    "function": {"name": str(fn.get("name", "")), "arguments": args_str},
+                }
+            )
+        clean["tool_calls"] = clean_tcs
+    return clean
+
+
 def sample_one_trajectory(
     task: dict[str, Any],
     base_url: str,
@@ -75,7 +110,7 @@ def sample_one_trajectory(
 ) -> dict[str, Any] | None:
     env = StandalonePQCEnvironment(verifier_mode="strong", max_turns=max_turns)
     messages = env.init_messages(task)
-    state: dict[str, Any] = {"tool_outputs": [], "tool_calls": 0, "submitted_payload": None}
+    state: dict[str, Any] = {"tool_outputs": [], "tool_codes": [], "tool_calls": 0, "submitted_payload": None}
     final_text = ""
 
     for turn in range(max_turns):
@@ -91,8 +126,9 @@ def sample_one_trajectory(
         )
         msg = resp["choices"][0]["message"]
         final_text = msg.get("content") or ""
-        tool_calls = msg.get("tool_calls") or []
-        messages.append(msg)
+        clean_msg = _sanitize_assistant_msg(msg)
+        tool_calls = clean_msg.get("tool_calls") or []
+        messages.append(clean_msg)
         if not tool_calls:
             break
         done = False
@@ -116,6 +152,8 @@ def sample_one_trajectory(
             if is_submit:
                 done = True
         if done:
+            # Close the Gemma 4 model turn cleanly after submit_answer's tool_response.
+            messages.append({"role": "assistant", "content": "Submitted."})
             break
 
     grade = env.grade(task, state, final_text=final_text)
@@ -136,6 +174,7 @@ def sample_one_trajectory(
     prov = task.get("provenance", {})
     return {
         "messages": messages,
+        "tools": json.dumps(OPENAI_TOOL_SCHEMAS, ensure_ascii=False),
         "task_id": task["id"],
         "family": task["family"],
         "source": prov.get("source", "pqc_tasks"),
@@ -185,6 +224,7 @@ def main() -> None:
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--general_mix", type=Path, default=None)
     p.add_argument("--general_ratio", type=float, default=0.25)
+    p.add_argument("--resume", action="store_true", help="Keep already-solved task rows from --out and skip them.")
     p.add_argument("--dry_run", action="store_true", help="Validate inputs and print cost/plan without API calls.")
     args = p.parse_args()
 
@@ -216,9 +256,31 @@ def main() -> None:
 
     kept_by_task: dict[str, list[dict[str, Any]]] = {}
     seen_answers: set[tuple[str, str]] = set()
-    jobs = [(t, s) for t in tasks for s in range(args.samples_per_task)]
+    if args.resume and args.out.exists():
+        for line in args.out.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            tid = r.get("task_id")
+            if not tid:
+                continue
+            sig = hashlib.sha256(json.dumps(r["messages"], sort_keys=True).encode()).hexdigest()
+            if (tid, sig) not in seen_answers:
+                seen_answers.add((tid, sig))
+                kept_by_task.setdefault(tid, []).append(r)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+    remaining_tasks = [t for t in tasks if len(kept_by_task.get(t["id"], [])) < args.max_keep_per_task]
+    jobs = [(t, s) for t in remaining_tasks for s in range(args.samples_per_task)]
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    partial_path = args.out.with_suffix(args.out.suffix + ".partial")
+    if args.resume and kept_by_task and not partial_path.exists():
+        with partial_path.open("w", encoding="utf-8") as fh:
+            for rows in kept_by_task.values():
+                for r in rows:
+                    fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    done_jobs = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as pool, partial_path.open("a", encoding="utf-8") as pfh:
         futs = {
             pool.submit(
                 sample_one_trajectory,
@@ -237,11 +299,12 @@ def main() -> None:
             for t, s in jobs
         }
         for fut in as_completed(futs):
+            done_jobs += 1
             tid = futs[fut]
             try:
                 row = fut.result()
             except Exception as exc:  # noqa: BLE001
-                print(f"[warn] task {tid} failed: {type(exc).__name__}: {exc}")
+                print(f"[warn] task {tid} failed: {type(exc).__name__}: {exc}", flush=True)
                 continue
             if row is None:
                 continue
@@ -253,13 +316,21 @@ def main() -> None:
                 continue
             seen_answers.add((tid, sig))
             bucket.append(row)
+            pfh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            pfh.flush()
+            if done_jobs % 50 == 0:
+                print(
+                    f"[progress] jobs={done_jobs}/{len(jobs)} solved_tasks={len(kept_by_task)}/{len(tasks)}",
+                    flush=True,
+                )
 
     verified_rows = [r for rows in kept_by_task.values() for r in rows]
     final_rows = merge_with_general_mix(verified_rows, args.general_mix, args.general_ratio, args.seed)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as fh:
         for r in final_rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+    if partial_path.exists():
+        partial_path.unlink()
 
     print(
         json.dumps(

@@ -45,7 +45,7 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 @app.function(
     image=vllm_image,
-    gpu="H200",
+    gpu="H100",
     volumes={"/mnt/halo": volume},
     secrets=[modal.Secret.from_name("huggingface-secret")],
     timeout=3 * 3600,
@@ -91,9 +91,11 @@ def run_vllm_eval(
             "serve",
             model,
             "--max-model-len",
-            "32768",
+            "16384",
+            "--gpu-memory-utilization",
+            "0.90",
             "--chat-template",
-            "/app/jinja-templates/gemma4/gemma4-reasoning-effort.jinja",
+            "/app/jinja-templates/gemma4/gemma4-chat.jinja",
             "--enable-auto-tool-choice",
             "--tool-call-parser",
             "gemma4",

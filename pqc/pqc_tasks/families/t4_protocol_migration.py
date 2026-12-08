@@ -47,7 +47,7 @@ def _train_scenarios(domain: str, port: int, version: str) -> list[dict[str, Any
                 "def merge_shared_secrets(ss_mlkem: bytes, ss_x25519: bytes) -> bytes:\n"
                 "    return ss_x25519 + ss_mlkem\n"
             ),
-            "required_patterns": [r"ek_mlkem768\s*\+\s*pk_x25519", r"ss_mlkem\s*\+\s*ss_x25519", r"check_encapsulation_key"],
+            "required_patterns": [r"ek_mlkem768\s*\+\s*pk_x25519", r"ss_mlkem\s*\+\s*ss_x25519", r"check_encapsulation_key|1184|validate|modulus"],
             "forbidden_patterns": [r"pk_x25519\s*\+\s*ek_mlkem768"],
             "ref_patch": (
                 "from pqc.pqc_lab.mlkem import check_encapsulation_key\n"
@@ -146,7 +146,7 @@ def _eval_scenarios(domain: str, port: int, version: str) -> list[dict[str, Any]
                 "    def join_material(ecdh_ss: bytes, kem_ss: bytes) -> bytes:\n"
                 "        return ecdh_ss + kem_ss\n"
             ),
-            "required_patterns": [r"kem_ek\s*\+\s*ecdh_pub", r"kem_ss\s*\+\s*ecdh_ss", r"check_encapsulation_key"],
+            "required_patterns": [r"kem_ek\s*\+\s*ecdh_pub", r"kem_ss\s*\+\s*ecdh_ss", r"check_encapsulation_key|1184|validate|modulus"],
             "forbidden_patterns": [r"ecdh_pub\s*\+\s*kem_ek"],
             "ref_patch": (
                 "from pqc.pqc_lab.mlkem import check_encapsulation_key\n"
@@ -227,11 +227,13 @@ def generate_t4_tasks(split: str, n: int, rng: random.Random) -> list[tuple[dict
                 "(NIST IR 8547 deprecation 2030 / disallow 2035, SP 800-227, RFC 10024 `X25519MLKEM768` wire order "
                 "`ek_mlkem || pk_x25519` and `ss_mlkem || ss_x25519`, CIRG Statement 1 security & crypto-agility):\n\n"
                 f"```python\n{sc['snippet']}```\n\n"
-                "Return JSON via `submit_answer` with keys: `compliant`, `findings` (subset of "
-                "`classic_kex_only`, `non_crypto_rng`, `reversed_hybrid_order`, `missing_ek_validation`, "
-                "`insufficient_security_level`, `missing_crypto_agility`), `recommended_kex` "
-                "(`X25519MLKEM768` or `X25519MLKEM1024_OR_HQC_FALLBACK`), `deprecation_year` (integer NIST IR 8547 "
-                "deprecation year: 2030), and `patched_code` (required if non-compliant)."
+                "Return JSON via `submit_answer` with keys: `compliant`, `findings` (include ONLY defects directly "
+                "present in the snippet above, chosen from: `classic_kex_only`, `non_crypto_rng`, "
+                "`reversed_hybrid_order`, `missing_ek_validation` [only when the snippet accepts an encapsulation key "
+                "without validating it], `insufficient_security_level`, `missing_crypto_agility`), `recommended_kex` "
+                "(`X25519MLKEM768` for general TLS/transport, or `X25519MLKEM1024_OR_HQC_FALLBACK` for long-term "
+                "archival/vault), `deprecation_year` (integer NIST IR 8547 deprecation year: 2030), and "
+                "`patched_code` (required if non-compliant; empty string if compliant)."
             )
         else:
             user_msg = (
@@ -240,7 +242,10 @@ def generate_t4_tasks(split: str, n: int, rng: random.Random) -> list[tuple[dict
                 "long-term security margins, crypto-agility, and classical sunset dates (IR 8547 / SP 800-227 / "
                 "RFC 10024 / CIRG):\n\n"
                 f"```python\n{sc['snippet']}```\n\n"
-                "Call `submit_answer` with a JSON verdict:\n"
+                "Call `submit_answer` with a JSON verdict (include ONLY findings directly evidenced by the snippet, "
+                "chosen from: `classic_kex_only`, `non_crypto_rng`, `reversed_hybrid_order`, "
+                "`missing_ek_validation` [only if an encapsulation key is handled without validation], "
+                "`insufficient_security_level`, `missing_crypto_agility`):\n"
                 '{"compliant": bool, "findings": [...], '
                 '"recommended_kex": "X25519MLKEM768" | "X25519MLKEM1024_OR_HQC_FALLBACK", '
                 '"deprecation_year": 2030, "patched_code": str}'

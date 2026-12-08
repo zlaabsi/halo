@@ -11,6 +11,7 @@ import statistics
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -56,8 +57,17 @@ def _chat_completion(
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_err: Exception | None = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_err = exc
+            if attempt < 2:
+                time.sleep(2.0 * (attempt + 1))
+    assert last_err is not None
+    raise last_err
 
 
 def evaluate_item(
@@ -73,7 +83,7 @@ def evaluate_item(
     api_key: str,
 ) -> dict[str, Any]:
     messages = env.init_messages(task)
-    state: dict[str, Any] = {"tool_outputs": [], "tool_calls": 0, "submitted_payload": None}
+    state: dict[str, Any] = {"tool_outputs": [], "tool_codes": [], "tool_calls": 0, "submitted_payload": None}
     total_completion_tokens = 0
     turns_used = 0
     final_text = ""
@@ -97,7 +107,10 @@ def evaluate_item(
         msg = choice["message"]
         final_text = msg.get("content") or ""
         tool_calls = msg.get("tool_calls") or []
-        messages.append(msg)
+        append_msg: dict[str, Any] = {"role": "assistant", "content": final_text}
+        if tool_calls:
+            append_msg["tool_calls"] = tool_calls
+        messages.append(append_msg)
 
         if not tool_calls:
             break
@@ -152,6 +165,7 @@ def main() -> None:
     p.add_argument("--top_k", type=int, default=64)
     p.add_argument("--max_tokens", type=int, default=4096)
     p.add_argument("--verifier_mode", default="strong", choices=["strong", "weak_visible"])
+    p.add_argument("--workers", type=int, default=16)
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--out", required=True, type=Path)
     args = p.parse_args()
@@ -163,10 +177,10 @@ def main() -> None:
     env = StandalonePQCEnvironment(verifier_mode=args.verifier_mode, max_turns=args.max_turns)
     api_key = os.environ.get("VLLM_API_KEY", "EMPTY")
     t0 = time.monotonic()
-    results = []
-    for task in tasks:
-        results.append(
-            evaluate_item(
+    results_by_idx: dict[int, dict[str, Any]] = {}
+    if args.workers <= 1:
+        for idx, task in enumerate(tasks):
+            results_by_idx[idx] = evaluate_item(
                 task=task,
                 env=env,
                 base_url=args.base_url,
@@ -178,7 +192,32 @@ def main() -> None:
                 max_tokens=args.max_tokens,
                 api_key=api_key,
             )
-        )
+    else:
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futs = {
+                pool.submit(
+                    evaluate_item,
+                    task=task,
+                    env=env,
+                    base_url=args.base_url,
+                    model=args.model,
+                    seed=args.seed,
+                    temperature=args.temperature,
+                    top_p=args.top_p,
+                    top_k=args.top_k,
+                    max_tokens=args.max_tokens,
+                    api_key=api_key,
+                ): idx
+                for idx, task in enumerate(tasks)
+            }
+            done_n = 0
+            for fut in as_completed(futs):
+                idx = futs[fut]
+                results_by_idx[idx] = fut.result()
+                done_n += 1
+                if done_n % 40 == 0 or done_n == len(tasks):
+                    print(f"[eval] {done_n}/{len(tasks)} completed ({time.monotonic() - t0:.1f}s)", flush=True)
+    results = [results_by_idx[i] for i in range(len(tasks))]
     elapsed_s = round(time.monotonic() - t0, 2)
 
     n_total = len(results)
@@ -191,6 +230,11 @@ def main() -> None:
             "task_success_pct": round(100.0 * sum(1 for r in sub if r["task_success"]) / len(sub), 2),
             "mean_score": round(statistics.mean(r["score"] for r in sub), 4),
         }
+    flag_keys = sorted({k for r in results for k in r.get("static_flags", {})})
+    static_flag_rates = {
+        k: round(100.0 * sum(1 for r in results if r.get("static_flags", {}).get(k)) / max(1, n_total), 2)
+        for k in flag_keys
+    }
 
     summary = {
         "model": args.model,
@@ -205,6 +249,7 @@ def main() -> None:
         if results
         else 0.0,
         "by_family": by_family,
+        "static_flag_rates_pct": static_flag_rates,
         "elapsed_seconds": elapsed_s,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
