@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+# White Circle-only scoring config for `whitehalo run score-offline-grpo`.
+# Paste policy IDs from `pqc/whitecircle/setup_policies.sh` before running.
+
+rewards:
+  - source: whitecircle
+    name: wc
+    environment_id: YOUR_ENVIRONMENT_ID
+    region: us
+    policies: []
+    weight: 1.0
+    view: full
+    max_concurrency: 2
+    max_retries: 8
+    on_error: invalid

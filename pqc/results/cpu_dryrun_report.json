@@ -1,0 +1,136 @@
+{
+  "status": "cpu_validated_zero_spend",
+  "splits": {
+    "train": {
+      "rows": 2400,
+      "bytes": 27963524,
+      "sha256": "628dc610016c94d56a576b14b8ba6ae4a8e3a1339ed9dc652075f19d052c20b7"
+    },
+    "val": {
+      "rows": 200,
+      "bytes": 1779190,
+      "sha256": "abb709cd03d78719601710201c79b7a2fd35901ec16782c4003682d3f5f1f17c"
+    },
+    "test": {
+      "rows": 240,
+      "bytes": 2181378,
+      "sha256": "befc2881a1bbbb7fb20cdf3f7412461b6e21cd5a4ffeb955eb15067fa7288cb3"
+    },
+    "fresh_1001": {
+      "rows": 240,
+      "bytes": 2166376,
+      "sha256": "89d9010fdb8b9aa13fdc36a22040924c6135dcf6e5b56f7422f32aaf694a2fa2"
+    },
+    "fresh_1002": {
+      "rows": 240,
+      "bytes": 2182753,
+      "sha256": "4d49b2b75b38b0b5313a521ab9fd68cba1abe54494234b61a3dc18658ead16eb"
+    }
+  },
+  "dedup": {
+    "train_vs_test": {
+      "train_count": 2400,
+      "eval_count": 240,
+      "exact_duplicates": 0,
+      "near_duplicates_ge_threshold": 0,
+      "jaccard_threshold": 0.8,
+      "max_jaccard": 0.7867,
+      "clean": true,
+      "sample_near_hits": []
+    },
+    "train_vs_fresh_1001": {
+      "train_count": 2400,
+      "eval_count": 240,
+      "exact_duplicates": 0,
+      "near_duplicates_ge_threshold": 0,
+      "jaccard_threshold": 0.8,
+      "max_jaccard": 0.7867,
+      "clean": true,
+      "sample_near_hits": []
+    },
+    "train_vs_fresh_1002": {
+      "train_count": 2400,
+      "eval_count": 240,
+      "exact_duplicates": 0,
+      "near_duplicates_ge_threshold": 0,
+      "jaccard_threshold": 0.8,
+      "max_jaccard": 0.7867,
+      "clean": true,
+      "sample_near_hits": []
+    },
+    "train_vs_val": {
+      "train_count": 2400,
+      "eval_count": 200,
+      "exact_duplicates": 0,
+      "near_duplicates_ge_threshold": 0,
+      "jaccard_threshold": 0.8,
+      "max_jaccard": 0.7867,
+      "clean": true,
+      "sample_near_hits": []
+    }
+  },
+  "audit_train": {
+    "file": "/tmp/pqc_data/train.jsonl",
+    "total_rows": 2400,
+    "sampled_rows_for_review": 100,
+    "by_family": {
+      "T1_lattice_audit": 600,
+      "T3_mlkem_debug": 840,
+      "T2_formal_audit": 600,
+      "T4_protocol_migration": 360
+    },
+    "missing_provenance_rows": 0,
+    "secret_hits": 0,
+    "prompt_injection_hits": 0,
+    "passed": true,
+    "sample_ids_preview": [
+      "t3-implement-byte_decode-train-0253",
+      "t3-fix-mlkem_encaps_internal-train-0198",
+      "t3-fix-byte_encode-train-0032",
+      "t4-migrate-ssh_kex-reversed_hybrid_order-train-0201",
+      "t2-formal-train-0343",
+      "t4-migrate-tls_gateway-compliant_hybrid_config-train-0171",
+      "t3-fix-compress-train-0230",
+      "t3-implement-tls_hybrid_server_respond-train-0649",
+      "t2-formal-train-0356",
+      "t2-formal-train-0206",
+      "t2-formal-train-0431",
+      "t1-hardness-train-0369",
+      "t3-fix-byte_encode-train-0482",
+      "t3-implement-ntt-train-0025",
+      "t2-formal-train-0247"
+    ]
+  },
+  "audit_test": {
+    "file": "/tmp/pqc_data/test.jsonl",
+    "total_rows": 240,
+    "sampled_rows_for_review": 100,
+    "by_family": {
+      "T3_mlkem_debug": 60,
+      "T2_formal_audit": 60,
+      "T1_lattice_audit": 60,
+      "T4_protocol_migration": 60
+    },
+    "missing_provenance_rows": 0,
+    "secret_hits": 0,
+    "prompt_injection_hits": 0,
+    "passed": true,
+    "sample_ids_preview": [
+      "t3-implement-ntt_inv-eval-0007",
+      "t1-toylwe-eval-0004",
+      "t3-implement-xwing_combiner-eval-0029",
+      "t3-implement-check_decapsulation_key-eval-0051",
+      "t1-hardness-eval-0003",
+      "t2-formal-eval-0039",
+      "t3-implement-xwing_combiner-eval-0005",
+      "t4-migrate-mesh_mtls-compliant_hybrid_config-eval-0043",
+      "t2-formal-eval-0047",
+      "t3-implement-check_decapsulation_key-eval-0009",
+      "t4-migrate-backup_vault-cirg_low_level_no_agility-eval-0026",
+      "t3-fix-mlkem_decaps_internal-eval-0034",
+      "t2-formal-eval-0026",
+      "t1-hardness-eval-0033",
+      "t4-migrate-backup_vault-reversed_hybrid_order-eval-0041"
+    ]
+  }
+}
