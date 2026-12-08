@@ -3,12 +3,12 @@
 # Identical to grpo-env-gemma4-26b-a4b-pqc-weak-nowc.yaml except for the White Circle reward term.
 
 model_name_or_path: /data/checkpoints/gemma4-pqc-sft-merged
-chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja
+chat_template: jinja-templates/gemma4/gemma4-chat.jinja
 force_chat_template: true
 attn_implementation: sdpa
 
 expert_parallel_size: 1
-fsdp_reshard_after_forward: false
+fsdp_reshard_after_forward: true
 
 use_peft: true
 lora_r: 64

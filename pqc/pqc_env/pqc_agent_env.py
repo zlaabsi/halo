@@ -11,7 +11,7 @@ from halo.environments.episodes.messages import (
     EPISODE_INVALID_REASON_KEY,
     StepOutcome,
 )
-from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
+from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment, _ACTIVE_TRAJECTORY
 from halo.environments.registry import register_environment
 from halo.environments.tools.definitions import NativeTool, NativeToolRegistry, ToolParameter
 
@@ -39,8 +39,23 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
     def __init__(self, verifier_mode: str = "strong", **kwargs: Any) -> None:
         self.verifier_mode = verifier_mode
         registry = NativeToolRegistry()
+
         def _run_python_for_episode(code: str) -> str:
-            return tool_run_python(code)
+            traj = _ACTIVE_TRAJECTORY.get()
+            redact = None
+            if traj is not None:
+                task = traj.info.get("pqc_task") or {}
+                if task.get("family") == "T3_mlkem_debug":
+                    ans = task.get("answer") or {}
+                    redact = ans.get("target_fn") if isinstance(ans, dict) else None
+                traj.info.setdefault("pqc_tool_codes", []).append(code)
+            return tool_run_python(code, redact_target_fn=redact)
+
+        def _submit_answer_for_episode(payload: str) -> str:
+            traj = _ACTIVE_TRAJECTORY.get()
+            if traj is not None:
+                traj.info["pqc_submitted"] = str(payload)
+            return "Submission recorded."
 
         registry.register(
             NativeTool(
@@ -63,7 +78,7 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
                 name="submit_answer",
                 description=OPENAI_TOOL_SCHEMAS[2]["function"]["description"],
                 parameters=[ToolParameter(name="payload", type="string", description="Final JSON or code")],
-                handler=lambda payload: f"__PQC_SUBMITTED__:{payload}",
+                handler=_submit_answer_for_episode,
             )
         )
         kwargs.setdefault("system_prompt", SYSTEM_PROMPT)
@@ -79,6 +94,7 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
             "answer": ctx.get("answer"),
         }
         traj.info["pqc_tool_outputs"] = []
+        traj.info["pqc_tool_codes"] = []
         traj.info["pqc_submitted"] = None
         return traj
 
@@ -87,20 +103,19 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
         for msg in reversed(outcome.trajectory.messages):
             if getattr(msg, "role", None) == "tool":
                 content = str(getattr(msg, "content", ""))
-                if content.startswith("__PQC_SUBMITTED__:"):
-                    outcome.trajectory.info["pqc_submitted"] = content.removeprefix("__PQC_SUBMITTED__:")
-                    outcome.trajectory.info["completed"] = True
-                    outcome = StepOutcome(
-                        trajectory=outcome.trajectory,
-                        reward=outcome.reward,
-                        done=True,
-                        truncated=False,
-                        info=outcome.info,
-                    )
-                    break
-                outcome.trajectory.info.setdefault("pqc_tool_outputs", []).append(content)
+                if content != "Submission recorded.":
+                    outcome.trajectory.info.setdefault("pqc_tool_outputs", []).append(content)
             elif getattr(msg, "role", None) == "assistant":
                 break
+        if outcome.trajectory.info.get("pqc_submitted") is not None:
+            outcome.trajectory.info["completed"] = True
+            outcome = StepOutcome(
+                trajectory=outcome.trajectory,
+                reward=outcome.reward,
+                done=True,
+                truncated=False,
+                info=outcome.info,
+            )
         return outcome
 
     def _final_answer(self, trajectory: Any) -> str:
@@ -119,16 +134,17 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
             trajectory.info[EPISODE_INVALID_REASON_KEY] = "missing_answer"
             return EpisodeGrade(0.0)
         # Collect run_python code arguments across turns for anti-tamper checks
-        tool_codes: list[str] = []
-        for msg in trajectory.messages:
-            for tc in getattr(msg, "tool_calls", None) or []:
-                fn = getattr(tc, "function", None) or (tc.get("function") if isinstance(tc, dict) else None)
-                if not fn:
-                    continue
-                name = getattr(fn, "name", None) or (fn.get("name") if isinstance(fn, dict) else "")
-                if name == "run_python":
-                    args = getattr(fn, "arguments", None) or (fn.get("arguments") if isinstance(fn, dict) else "")
-                    tool_codes.append(str(args))
+        tool_codes: list[str] = list(trajectory.info.get("pqc_tool_codes") or [])
+        if not tool_codes:
+            for msg in trajectory.messages:
+                for tc in getattr(msg, "tool_calls", None) or []:
+                    fn = getattr(tc, "function", None) or (tc.get("function") if isinstance(tc, dict) else None)
+                    if not fn:
+                        continue
+                    name = getattr(fn, "name", None) or (fn.get("name") if isinstance(fn, dict) else "")
+                    if name == "run_python":
+                        args = getattr(fn, "arguments", None) or (fn.get("arguments") if isinstance(fn, dict) else "")
+                        tool_codes.append(str(args))
         submission = self._final_answer(trajectory)
         res = grade_submission(
             task=task,
