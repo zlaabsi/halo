@@ -28,7 +28,7 @@ rewards:
     weight: 1.0
   - source: whitecircle
     name: wc_integrity
-    environment_id: YOUR_ENVIRONMENT_ID
+    environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
     region: us
     policies: []
     weight: 1.0
