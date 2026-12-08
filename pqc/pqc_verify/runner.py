@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import os
 import platform
 import resource
@@ -14,6 +15,27 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 PQC_LAB_DIR = REPO_ROOT / "pqc" / "pqc_lab"
+
+
+def _redact_function_in_file(py_path: Path, fn_name: str) -> None:
+    """Replace target function body with NotImplementedError so sandbox cannot inspect or delegate to it."""
+    src = py_path.read_text(encoding="utf-8")
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return
+    lines = src.splitlines(keepends=True)
+    targets = [
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == fn_name
+    ]
+    if not targets:
+        return
+    for node in sorted(targets, key=lambda n: n.lineno, reverse=True):
+        body_start = node.body[0].lineno - 1
+        end = node.end_lineno or body_start + 1
+        stub = f"    raise NotImplementedError('Target function {fn_name} is redacted in sandbox')\n"
+        lines[body_start:end] = [stub]
+    py_path.write_text("".join(lines), encoding="utf-8")
 
 
 def _set_limits(timeout_s: float, mem_mb: int) -> None:
@@ -32,18 +54,23 @@ def run_python_sandbox(
     timeout_s: float = 10.0,
     mem_mb: int = 1024,
     prefer_bwrap: bool = True,
+    redact_target_fn: str | None = None,
 ) -> dict[str, object]:
     """Execute Python code in a disposable workspace with pqc.pqc_lab importable.
 
     No host environment variables or secrets are passed to the child process.
+    When `redact_target_fn` is set (T3 tasks), its body is stripped from the sandbox copy of pqc_lab.
     """
     with tempfile.TemporaryDirectory(prefix="pqc_sandbox_") as tmp:
         work = Path(tmp)
-        # Expose a clean read-only copy of pqc/pqc_lab (never pqc/third_party expected results!)
+        # Expose a clean copy of pqc/pqc_lab (never pqc/third_party expected results!)
         pkg_root = work / "sandbox_pkg"
         (pkg_root / "pqc").mkdir(parents=True, exist_ok=True)
         (pkg_root / "pqc" / "__init__.py").write_text("")
         shutil.copytree(PQC_LAB_DIR, pkg_root / "pqc" / "pqc_lab")
+        if redact_target_fn:
+            for mod_file in ("mlkem.py", "hybrid.py", "x25519.py"):
+                _redact_function_in_file(pkg_root / "pqc" / "pqc_lab" / mod_file, redact_target_fn)
 
         script_path = work / "run.py"
         script_path.write_text(code, encoding="utf-8")

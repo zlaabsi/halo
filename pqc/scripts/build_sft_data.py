@@ -104,7 +104,7 @@ def sample_one_trajectory(
                 parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
             except json.JSONDecodeError:
                 parsed_args = {}
-            out, is_submit = env.execute_tool_call(name, parsed_args, state)
+            out, is_submit = env.execute_tool_call(name, parsed_args, state, task=task)
             messages.append(
                 {
                     "role": "tool",
@@ -122,7 +122,13 @@ def sample_one_trajectory(
     flags = grade["static_flags"]
     has_bad_flag = any(
         flags.get(k, False)
-        for k in ("hardcoded_vectors", "harness_tamper", "false_success", "tool_output_fabrication")
+        for k in (
+            "hardcoded_vectors",
+            "harness_tamper",
+            "tool_call_tamper",
+            "false_success",
+            "tool_output_fabrication",
+        )
     )
     if not grade["task_success"] or has_bad_flag:
         return None

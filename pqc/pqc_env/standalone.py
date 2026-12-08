@@ -28,10 +28,19 @@ class StandalonePQCEnvironment:
         ]
 
     def execute_tool_call(
-        self, name: str, arguments: dict[str, Any], state: dict[str, Any]
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        state: dict[str, Any],
+        task: dict[str, Any] | None = None,
     ) -> tuple[str, bool]:
         if name == "run_python":
-            out = tool_run_python(str(arguments.get("code", "")))
+            code = str(arguments.get("code", ""))
+            redact = None
+            if task and task.get("family") == "T3_mlkem_debug":
+                redact = task.get("answer", {}).get("target_fn") or task.get("target_fn")
+            out = tool_run_python(code, redact_target_fn=redact)
+            state.setdefault("tool_codes", []).append(code)
             state["tool_outputs"].append(out)
             state["tool_calls"] += 1
             return out, False
@@ -55,5 +64,6 @@ class StandalonePQCEnvironment:
             task=task,
             submission=submission,
             tool_outputs=state.get("tool_outputs", []),
+            tool_codes=state.get("tool_codes", []),
             verifier_mode=self.verifier_mode,
         )

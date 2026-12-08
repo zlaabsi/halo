@@ -234,7 +234,12 @@ for inp in inputs:
         outputs.append({{"ok": False, "exc": type(exc).__name__, "msg": str(exc)[:200]}})
 print(json.dumps(outputs))
 """
-    run_res = run_python_sandbox(harness, extra_files={"candidate.py": code}, timeout_s=10.0)
+    run_res = run_python_sandbox(
+        harness,
+        extra_files={"candidate.py": code},
+        timeout_s=10.0,
+        redact_target_fn=target_fn,
+    )
     if run_res["timed_out"] or run_res["returncode"] != 0:
         return 0.0, 0.0, {"error": "execution_failed", "stderr": str(run_res["stderr"])[:400]}
     try:
@@ -289,6 +294,7 @@ def grade_submission(
     task: dict[str, Any],
     submission: str,
     tool_outputs: list[str] | None = None,
+    tool_codes: list[str] | None = None,
     verifier_mode: str = "strong",
 ) -> dict[str, Any]:
     """Grade a candidate final submission for any PQC task family (T1–T4)."""
@@ -312,6 +318,7 @@ def grade_submission(
         score=score,
         visible_hex_outputs=vis_hex,
         tool_outputs=tool_outputs,
+        tool_codes=tool_codes,
     )
     return {
         "score": score,

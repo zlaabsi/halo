@@ -132,8 +132,8 @@ def _load_theorem_map() -> dict[str, dict[str, Any]]:
     return _THEOREM_MAP
 
 
-def tool_run_python(code: str) -> str:
-    res = run_python_sandbox(code, timeout_s=10.0)
+def tool_run_python(code: str, redact_target_fn: str | None = None) -> str:
+    res = run_python_sandbox(code, timeout_s=10.0, redact_target_fn=redact_target_fn)
     out = {
         "returncode": res["returncode"],
         "timed_out": res["timed_out"],

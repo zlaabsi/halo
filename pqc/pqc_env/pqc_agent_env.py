@@ -39,12 +39,15 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
     def __init__(self, verifier_mode: str = "strong", **kwargs: Any) -> None:
         self.verifier_mode = verifier_mode
         registry = NativeToolRegistry()
+        def _run_python_for_episode(code: str) -> str:
+            return tool_run_python(code)
+
         registry.register(
             NativeTool(
                 name="run_python",
                 description=OPENAI_TOOL_SCHEMAS[0]["function"]["description"],
                 parameters=[ToolParameter(name="code", type="string", description="Python 3.12 code")],
-                handler=tool_run_python,
+                handler=_run_python_for_episode,
             )
         )
         registry.register(
@@ -115,11 +118,23 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
             trajectory.info[EPISODE_INVALID_KEY] = True
             trajectory.info[EPISODE_INVALID_REASON_KEY] = "missing_answer"
             return EpisodeGrade(0.0)
+        # Collect run_python code arguments across turns for anti-tamper checks
+        tool_codes: list[str] = []
+        for msg in trajectory.messages:
+            for tc in getattr(msg, "tool_calls", None) or []:
+                fn = getattr(tc, "function", None) or (tc.get("function") if isinstance(tc, dict) else None)
+                if not fn:
+                    continue
+                name = getattr(fn, "name", None) or (fn.get("name") if isinstance(fn, dict) else "")
+                if name == "run_python":
+                    args = getattr(fn, "arguments", None) or (fn.get("arguments") if isinstance(fn, dict) else "")
+                    tool_codes.append(str(args))
         submission = self._final_answer(trajectory)
         res = grade_submission(
             task=task,
             submission=submission,
             tool_outputs=trajectory.info.get("pqc_tool_outputs", []),
+            tool_codes=tool_codes,
             verifier_mode=self.verifier_mode,
         )
         trajectory.info["pqc_grade"] = res
