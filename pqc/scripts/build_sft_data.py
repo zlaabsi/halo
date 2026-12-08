@@ -12,6 +12,8 @@ import hashlib
 import json
 import os
 import random
+import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -56,8 +58,20 @@ def _call_chat(
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_exc: Exception | None = None
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+            last_exc = exc
+            code = getattr(exc, "code", None)
+            if isinstance(exc, urllib.error.HTTPError) and code not in (408, 429, 500, 502, 503, 504, 529):
+                raise
+            if attempt < 4:
+                time.sleep(min(20.0, (1.5 ** attempt) * 2.0 + random.uniform(0.2, 1.2)))
+    assert last_exc is not None
+    raise last_exc
 
 
 def _sanitize_assistant_msg(msg: dict[str, Any]) -> dict[str, Any]:
