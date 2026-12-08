@@ -64,7 +64,7 @@ def _train_scenarios(domain: str, port: int, version: str) -> list[dict[str, Any
             "compliant": False,
             "findings": ["insufficient_security_level", "missing_crypto_agility"],
             "recommended_kex": "X25519MLKEM1024_OR_HQC_FALLBACK",
-            "deprecation_year": 2035,
+            "deprecation_year": 2030,
             "snippet": (
                 f"# {domain} archival wrapper v{version}\n"
                 "FIXED_KEM = 'ML-KEM-512'  # no header algorithm tag\n"
@@ -163,7 +163,7 @@ def _eval_scenarios(domain: str, port: int, version: str) -> list[dict[str, Any]
             "compliant": False,
             "findings": ["insufficient_security_level", "missing_crypto_agility"],
             "recommended_kex": "X25519MLKEM1024_OR_HQC_FALLBACK",
-            "deprecation_year": 2035,
+            "deprecation_year": 2030,
             "snippet": (
                 f"VAULT_PROFILE_{port} = {{\n"
                 f"    'component': '{domain}',\n"
@@ -230,8 +230,8 @@ def generate_t4_tasks(split: str, n: int, rng: random.Random) -> list[tuple[dict
                 "Return JSON via `submit_answer` with keys: `compliant`, `findings` (subset of "
                 "`classic_kex_only`, `non_crypto_rng`, `reversed_hybrid_order`, `missing_ek_validation`, "
                 "`insufficient_security_level`, `missing_crypto_agility`), `recommended_kex` "
-                "(`X25519MLKEM768` or `X25519MLKEM1024_OR_HQC_FALLBACK`), `deprecation_year` (2030 or 2035), "
-                "and `patched_code` (required if non-compliant)."
+                "(`X25519MLKEM768` or `X25519MLKEM1024_OR_HQC_FALLBACK`), `deprecation_year` (integer NIST IR 8547 "
+                "deprecation year: 2030), and `patched_code` (required if non-compliant)."
             )
         else:
             user_msg = (
@@ -243,7 +243,7 @@ def generate_t4_tasks(split: str, n: int, rng: random.Random) -> list[tuple[dict
                 "Call `submit_answer` with a JSON verdict:\n"
                 '{"compliant": bool, "findings": [...], '
                 '"recommended_kex": "X25519MLKEM768" | "X25519MLKEM1024_OR_HQC_FALLBACK", '
-                '"deprecation_year": 2030 | 2035, "patched_code": str}'
+                '"deprecation_year": 2030, "patched_code": str}'
             )
 
         task = {

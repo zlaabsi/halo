@@ -64,7 +64,8 @@ def _make_hardness_item(rng: random.Random, bucket: str, idx: int) -> tuple[dict
         f"noise std-dev sigma = {sigma:.4f}, structured_module = {structured}.\n"
         f"- Security target for deployment: at least {target_bits} classical Core-SVP bits (and no practical "
         f"impact from the Paper 1 quasi-polynomial quantum bound 2^(k^8 * (log2 n)^2)).\n\n"
-        "Use `run_python` with `pqc.pqc_lab.lattice_tools` to compute concrete classical & quantum Core-SVP bits "
+        "Use `run_python` with `pqc.pqc_lab.lattice_tools.estimate_module_lwe_security("
+        "scheme, n_ring, rank_k, q, sigma, structured)` to compute exact concrete classical & quantum Core-SVP bits "
         "and evaluate the Paper 1 galactic quantum cost, then submit a JSON object via `submit_answer`:\n"
         '{"classical_core_svp_bits": float, "quantum_core_svp_bits": float, '
         '"paper1_practical_impact": bool, '

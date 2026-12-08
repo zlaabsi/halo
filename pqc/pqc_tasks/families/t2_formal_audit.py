@@ -239,7 +239,12 @@ def generate_t2_tasks(split: str, n: int, rng: random.Random) -> list[tuple[dict
             '{"valid": bool, "theorem_id": str, '
             '"defect_type": "none" | "non_standard_axiom" | "missing_hypothesis" | "wrong_exponent" '
             '| "galactic_vs_practical_conflation" | "sis_modulus_violation" | "quantifier_or_direction_flip", '
-            '"patched_clause": str, "counterexample": {...} (required when a numeric/axiom counterexample applies)}'
+            '"patched_clause": str ("none" if valid=true), '
+            '"counterexample": object (required when valid=false and applicable, using exact keys: '
+            '{"axiom": "<non_standard_axiom_name>"} for non_standard_axiom; '
+            '{"n": int, "q": int, "alpha": float} with alpha*q < 2*sqrt(n) for missing_hypothesis; '
+            '{"q": int, "beta": float} with q <= beta for wrong_exponent or sis_modulus_violation; '
+            '{"n": int, "k": int, "log2_ops": float} with log2_ops = k^8 * (log2 n)^2 for galactic_vs_practical_conflation)}'
         )
         task = {
             "id": f"t2-formal-{bucket}-{i:04d}",
