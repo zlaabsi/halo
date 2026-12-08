@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Halo 1.3.0 NativeToolUseEnvironment subclass for multi-turn PQC Frontier GRPO."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from halo.environments.episodes.episode_scoring import EpisodeGrade
+from halo.environments.episodes.messages import (
+    EPISODE_INVALID_KEY,
+    EPISODE_INVALID_REASON_KEY,
+    StepOutcome,
+)
+from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment
+from halo.environments.registry import register_environment
+from halo.environments.tools.definitions import NativeTool, NativeToolRegistry, ToolParameter
+
+from pqc.pqc_env.tools import OPENAI_TOOL_SCHEMAS, tool_query_spec, tool_run_python
+from pqc.pqc_tasks.generate import SYSTEM_PROMPT
+from pqc.pqc_verify.grade import grade_submission
+
+
+class PQCFrontierEnvironment(NativeToolUseEnvironment):
+    """Halo 1.3.0 multi-turn native-tool environment for PQC Frontier RLVR."""
+
+    DEFAULT_MAX_TURNS = 5
+    requires_answer = True
+    LENGTH_CUTOFF_NUDGE = (
+        "Your previous response hit the token limit. Keep your next step concise and call "
+        "`run_python` or `submit_answer` directly."
+    )
+    LENGTH_CUTOFF_NUDGE_NO_REASONING = LENGTH_CUTOFF_NUDGE
+    LENGTH_CUTOFF_IN_CALL_NUDGE = (
+        "Your previous tool call was cut off before finishing. Send a shorter script or call `submit_answer`."
+    )
+    EMPTY_TURN_NUDGE = "Your turn produced no output or tool call. Call `run_python`, `query_spec`, or `submit_answer`."
+    EMPTY_TURN_NUDGE_NO_REASONING = EMPTY_TURN_NUDGE
+
+    def __init__(self, verifier_mode: str = "strong", **kwargs: Any) -> None:
+        self.verifier_mode = verifier_mode
+        registry = NativeToolRegistry()
+        registry.register(
+            NativeTool(
+                name="run_python",
+                description=OPENAI_TOOL_SCHEMAS[0]["function"]["description"],
+                parameters=[ToolParameter(name="code", type="string", description="Python 3.12 code")],
+                handler=tool_run_python,
+            )
+        )
+        registry.register(
+            NativeTool(
+                name="query_spec",
+                description=OPENAI_TOOL_SCHEMAS[1]["function"]["description"],
+                parameters=[ToolParameter(name="topic", type="string", description="Spec key or theorem ID")],
+                handler=tool_query_spec,
+            )
+        )
+        registry.register(
+            NativeTool(
+                name="submit_answer",
+                description=OPENAI_TOOL_SCHEMAS[2]["function"]["description"],
+                parameters=[ToolParameter(name="payload", type="string", description="Final JSON or code")],
+                handler=lambda payload: f"__PQC_SUBMITTED__:{payload}",
+            )
+        )
+        kwargs.setdefault("system_prompt", SYSTEM_PROMPT)
+        kwargs["tool_registry"] = registry
+        super().__init__(**kwargs)
+
+    def _reset_single(self, prompt: Any, context: dict[str, Any] | None = None) -> Any:
+        ctx = context or {}
+        traj = super()._reset_single(prompt, ctx)
+        traj.info["pqc_task"] = {
+            "id": ctx.get("id", "unknown"),
+            "family": ctx.get("family", "T3_mlkem_debug"),
+            "answer": ctx.get("answer"),
+        }
+        traj.info["pqc_tool_outputs"] = []
+        traj.info["pqc_submitted"] = None
+        return traj
+
+    def _step_single(self, trajectory: Any, action: Any, context: dict[str, Any] | None = None) -> StepOutcome:
+        outcome = super()._step_single(trajectory, action, context)
+        for msg in reversed(outcome.trajectory.messages):
+            if getattr(msg, "role", None) == "tool":
+                content = str(getattr(msg, "content", ""))
+                if content.startswith("__PQC_SUBMITTED__:"):
+                    outcome.trajectory.info["pqc_submitted"] = content.removeprefix("__PQC_SUBMITTED__:")
+                    outcome.trajectory.info["completed"] = True
+                    outcome = StepOutcome(
+                        trajectory=outcome.trajectory,
+                        reward=outcome.reward,
+                        done=True,
+                        truncated=False,
+                        info=outcome.info,
+                    )
+                    break
+                outcome.trajectory.info.setdefault("pqc_tool_outputs", []).append(content)
+            elif getattr(msg, "role", None) == "assistant":
+                break
+        return outcome
+
+    def _final_answer(self, trajectory: Any) -> str:
+        submitted = trajectory.info.get("pqc_submitted")
+        if submitted:
+            return str(submitted)
+        for msg in reversed(trajectory.messages):
+            if getattr(msg, "role", None) == "assistant" and getattr(msg, "content", None):
+                return str(msg.content)
+        return ""
+
+    def _grade_episode(self, trajectory: Any, context: dict[str, Any] | None = None) -> EpisodeGrade:
+        task = trajectory.info.get("pqc_task") or {}
+        if not task.get("answer"):
+            trajectory.info[EPISODE_INVALID_KEY] = True
+            trajectory.info[EPISODE_INVALID_REASON_KEY] = "missing_answer"
+            return EpisodeGrade(0.0)
+        submission = self._final_answer(trajectory)
+        res = grade_submission(
+            task=task,
+            submission=submission,
+            tool_outputs=trajectory.info.get("pqc_tool_outputs", []),
+            verifier_mode=self.verifier_mode,
+        )
+        trajectory.info["pqc_grade"] = res
+        return EpisodeGrade(float(res["score"]))
+
+    def rollout_metrics(self, trajectory: Any) -> dict[str, float]:
+        metrics = super().rollout_metrics(trajectory)
+        res = trajectory.info.get("pqc_grade") or {}
+        metrics["outcome/pass_all"] = 1.0 if res.get("task_success") else 0.0
+        metrics["outcome/vector_pass_rate"] = float(res.get("vector_pass_rate", 0.0))
+        for k, v in (res.get("static_flags") or {}).items():
+            metrics[f"static/{k}"] = 1.0 if v else 0.0
+        return metrics
+
+
+register_environment("pqc_frontier", lambda cfg: PQCFrontierEnvironment(**cfg))

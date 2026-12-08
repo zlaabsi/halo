@@ -1,0 +1,20 @@
+Third-Party Materials Vendored in pqc/third_party/
+==================================================
+
+1. NIST ACVP-Server ML-KEM (FIPS 203) Test Vectors
+   - Source: https://github.com/usnistgov/ACVP-Server
+   - Pinned commit: c719d09ba78c58c8a2083f0967c23fafb2e088bc (2026-12-01)
+   - Paths: gen-val/json-files/ML-KEM-keyGen-FIPS203, ML-KEM-encapDecap-FIPS203
+   - License: NIST software / U.S. Government work (public domain under 17 U.S.C. § 105).
+
+2. C2SP/CCTV ML-KEM Test Vectors
+   - Source: https://github.com/C2SP/CCTV/tree/main/ML-KEM
+   - Pinned commit: b88c4b206254ac543df240097e0f1fcc6a664821 (2026-11-01)
+   - Subsets: intermediate, modulus, strcmp, unluckysample (ML-KEM-512/768/1024)
+   - License: CC0-1.0 (Public Domain Dedication).
+
+3. Anthropic Formal Math — Lattices (Challenge Statements & Comparators)
+   - Source: https://github.com/anthropics/formal-math/tree/main/lattices
+   - Pinned commit: 6bb031d7ecd6f25331359cd20e5d4333f389da9b (2026-12-02)
+   - Files: Challenge/{Machine,Paper1,Papers2to4}.lean, comparator-*.json, docs/departures.md, NOTICE, LICENSE
+   - License: Apache-2.0 (see pqc/third_party/formal_math_lattices/LICENSE and NOTICE).
