@@ -24,8 +24,8 @@ environment_kwargs:
 rewards:
 - source: environment
   weight: 1.0
-rollout_actor_budget: 8
-max_concurrent_rollouts: 16
+rollout_actor_budget: 4
+max_concurrent_rollouts: 8
 rollout_server_configs:
 - url: http://localhost:8000
   group_port: 51216
@@ -64,7 +64,7 @@ top_entropy_quantile: 1.0
 mask_truncated_completions: false
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-eval_rollout_batch_size: 16
+eval_rollout_batch_size: 8
 gradient_accumulation_steps: 16
 max_steps: 80
 learning_rate: 3.0e-06

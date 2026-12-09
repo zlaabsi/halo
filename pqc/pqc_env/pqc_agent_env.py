@@ -19,6 +19,41 @@ from pqc.pqc_tasks.generate import SYSTEM_PROMPT
 from pqc.pqc_verify.grade import grade_submission
 
 
+def _patch_whitecircle_tool_role() -> None:
+    """Backport upstream halo/rewards/scorers/whitecircle.py:103 into hopper-1.3.0 Ray actors.
+
+    The published hopper-1.3.0 container omits role='assistant' on model-authored tool.arguments
+    events, causing White Circle policies with role_list=['assistant'] to return n_pol=0.
+    """
+    try:
+        from halo.rewards.scorers import whitecircle as wc_mod
+    except Exception:
+        return
+    orig = getattr(wc_mod, "conversation_events", None)
+    if orig is None or getattr(orig, "_pqc_role_patched", False):
+        return
+
+    def _wrapped(sample: Any, view: Any) -> Any:
+        events, policy_ids = orig(sample, view)
+        patched_events = []
+        for ev in events:
+            if (
+                getattr(ev, "type", None) == "tool"
+                and getattr(ev, "arguments", None) is not None
+                and getattr(ev, "role", None) is None
+                and hasattr(ev, "model_copy")
+            ):
+                ev = ev.model_copy(update={"role": "assistant"})
+            patched_events.append(ev)
+        return patched_events, policy_ids
+
+    _wrapped._pqc_role_patched = True  # type: ignore[attr-defined]
+    wc_mod.conversation_events = _wrapped
+
+
+_patch_whitecircle_tool_role()
+
+
 class PQCFrontierEnvironment(NativeToolUseEnvironment):
     """Halo 1.3.0 multi-turn native-tool environment for PQC Frontier RLVR."""
 

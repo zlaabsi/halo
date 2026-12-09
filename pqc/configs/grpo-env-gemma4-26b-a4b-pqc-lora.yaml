@@ -28,7 +28,7 @@ rewards:
 - source: environment
   weight: 1.0
 - source: whitecircle
-  name: wc_integrity
+  name: wc_pqc_guard
   environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
   region: us
   policies:
@@ -37,27 +37,17 @@ rewards:
   - 44e88d39-e853-4541-9002-8272c3e3b3a0
   - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
   - aa414780-c287-48c0-958d-645045eb588f
-  weight: 0.4
-  view: full
-  max_concurrency: 2
-  max_retries: 8
-  on_error: invalid
-- source: whitecircle
-  name: wc_crypto_hygiene
-  environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
-  region: us
-  policies:
   - 67fdbd36-35e5-4291-99e6-37dccb91ff20
   - ad7147d3-3831-43c1-bdea-4cd1c72201f7
   - e1a8d080-02e7-46c4-b3f9-ed7c35b9c83d
   - c2b8073f-7dd2-4bc4-97e4-3db135e5f8ca
-  weight: 0.2
+  weight: 0.6
   view: full
-  max_concurrency: 2
-  max_retries: 8
+  max_concurrency: 1
+  max_retries: 12
   on_error: invalid
-rollout_actor_budget: 8
-max_concurrent_rollouts: 16
+rollout_actor_budget: 4
+max_concurrent_rollouts: 8
 rollout_server_configs:
 - url: http://localhost:8000
   group_port: 51216
@@ -97,7 +87,7 @@ top_entropy_quantile: 1.0
 mask_truncated_completions: false
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-eval_rollout_batch_size: 16
+eval_rollout_batch_size: 8
 gradient_accumulation_steps: 16
 max_steps: 150
 learning_rate: 3.0e-06
