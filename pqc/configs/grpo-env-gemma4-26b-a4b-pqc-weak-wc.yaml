@@ -53,7 +53,7 @@ episode_timeout: 1800
 rollout_temperature: 1.0
 rollout_top_p: 1.0
 rollout_max_tokens: 4096
-rollout_max_answer_tokens: 4096
+rollout_max_answer_tokens: 3072
 rollout_max_episode_tokens: 20480
 rollout_reasoning_end_token: <channel|>
 enable_prefetch: true
