@@ -44,7 +44,7 @@ rewards:
   weight: 0.6
   view: full
   max_concurrency: 1
-  max_retries: 12
+  max_retries: 20
   on_error: invalid
 rollout_actor_budget: 4
 max_concurrent_rollouts: 8
@@ -101,9 +101,8 @@ fp32_grad_reduce: true
 output_dir: /data/checkpoints/gemma4-pqc-grpo-main
 save_steps: 25
 save_total_limit: 6
-eval_strategy: steps
-eval_steps: 50
-eval_on_start: true
+eval_strategy: "no"
+eval_on_start: false
 logging_steps: 1
 logging_first_step: true
 report_to: none

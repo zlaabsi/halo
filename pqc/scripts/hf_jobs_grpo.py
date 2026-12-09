@@ -51,7 +51,7 @@ def main() -> None:
     p.add_argument("--run-name", required=True)
     p.add_argument("--network-group", default="halo-pqc-grpo")
     p.add_argument("--vllm-flavor", default="h200")
-    p.add_argument("--trainer-flavor", default="h200x2")
+    p.add_argument("--trainer-flavor", default="h200")
     p.add_argument("--max-steps", type=int, default=100)
     p.add_argument("--grad-accum", type=int, default=8)
     p.add_argument("--save-steps", type=int, default=25)
@@ -208,7 +208,7 @@ echo "=== GRPO COMPLETE ==="
             "HF_HOME": "/tmp/hf",
             "VLLM_JOB_ID": vllm_job_id,
             "PYTHONUNBUFFERED": "1",
-            "NCCL_DEBUG": "INFO",
+            "NCCL_DEBUG": "WARN",
         },
         secrets=secrets,
         volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],

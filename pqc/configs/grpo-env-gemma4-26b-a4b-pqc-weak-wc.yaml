@@ -37,7 +37,7 @@ rewards:
   weight: 1.0
   view: full
   max_concurrency: 1
-  max_retries: 12
+  max_retries: 20
   on_error: invalid
 rollout_actor_budget: 4
 max_concurrent_rollouts: 8
@@ -57,7 +57,7 @@ rollout_max_episode_tokens: 20480
 rollout_reasoning_end_token: <channel|>
 enable_prefetch: true
 dataset:
-- zlaabsi/pqc-frontier-tasks@train
+- zlaabsi/pqc-frontier-tasks-t3@train
 num_generations: 8
 use_chunked_grpo_logprobs: true
 loss_type: dapo
@@ -93,9 +93,8 @@ fp32_grad_reduce: true
 output_dir: /data/checkpoints/gemma4-pqc-grpo-weak-wc
 save_steps: 20
 save_total_limit: 4
-eval_strategy: steps
-eval_steps: 20
-eval_on_start: true
+eval_strategy: "no"
+eval_on_start: false
 logging_steps: 1
 logging_first_step: true
 report_to: none
