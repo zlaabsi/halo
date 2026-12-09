@@ -140,7 +140,7 @@ vllm serve "$MODEL" \\
   --tool-call-parser gemma4 \\
   --reasoning-parser gemma4 \\
   --chat-template /work/{shlex.quote(chat_template_rel)} \\
-  --max-model-len 16384 \\
+  --max-model-len 32768 \\
   --gpu-memory-utilization 0.90 \\
   --enable-prefix-caching \\
   > /tmp/eval_out/vllm.log 2>&1 &

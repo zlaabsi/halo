@@ -64,7 +64,7 @@ if [ -z "$BASE_URL" ]; then
     --seed "$SEED" \
     --dtype auto \
     --moe-backend triton \
-    --max-model-len 16384 \
+    --max-model-len 32768 \
     --chat-template jinja-templates/gemma4/gemma4-chat.jinja \
     --enable-auto-tool-choice \
     --tool-call-parser gemma4 \

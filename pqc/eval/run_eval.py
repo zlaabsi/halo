@@ -90,45 +90,67 @@ def evaluate_item(
 
     for turn in range(env.max_turns):
         turns_used += 1
-        resp = _chat_completion(
-            base_url=base_url,
-            model=model,
-            messages=messages,
-            seed=_det_seed(seed, task["id"], turn),
-            temperature=temperature,
-            top_p=top_p,
-            top_k=top_k,
-            max_tokens=max_tokens,
-            api_key=api_key,
-        )
+        try:
+            resp = _chat_completion(
+                base_url=base_url,
+                model=model,
+                messages=messages,
+                seed=_det_seed(seed, task["id"], turn),
+                temperature=temperature,
+                top_p=top_p,
+                top_k=top_k,
+                max_tokens=max_tokens,
+                api_key=api_key,
+            )
+        except urllib.error.HTTPError as exc:
+            err_body = ""
+            try:
+                err_body = exc.read().decode("utf-8", errors="replace")[:300]
+            except Exception:
+                pass
+            print(f"[warn] {task['id']} turn={turn} HTTP {exc.code}: {err_body}", flush=True)
+            break
         usage = resp.get("usage") or {}
         total_completion_tokens += int(usage.get("completion_tokens", 0))
         choice = resp["choices"][0]
         msg = choice["message"]
         final_text = msg.get("content") or ""
-        tool_calls = msg.get("tool_calls") or []
+        raw_tool_calls = msg.get("tool_calls") or []
+        clean_tool_calls = []
+        for idx_tc, tc in enumerate(raw_tool_calls):
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments", "{}")
+            try:
+                parsed = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
+                if not isinstance(parsed, dict):
+                    parsed = {}
+            except Exception:
+                parsed = {}
+            clean_tool_calls.append(
+                {
+                    "id": tc.get("id") or f"call_{turn}_{idx_tc}",
+                    "type": "function",
+                    "function": {"name": str(fn.get("name", "")), "arguments": json.dumps(parsed, ensure_ascii=False)},
+                }
+            )
         append_msg: dict[str, Any] = {"role": "assistant", "content": final_text}
-        if tool_calls:
-            append_msg["tool_calls"] = tool_calls
+        if clean_tool_calls:
+            append_msg["tool_calls"] = clean_tool_calls
         messages.append(append_msg)
 
-        if not tool_calls:
+        if not clean_tool_calls:
             break
 
         done = False
-        for tc in tool_calls:
-            fn = tc.get("function") or {}
-            name = fn.get("name", "")
-            raw_args = fn.get("arguments", "{}")
-            try:
-                parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
-            except json.JSONDecodeError:
-                parsed_args = {}
+        for tc in clean_tool_calls:
+            fn = tc["function"]
+            name = fn["name"]
+            parsed_args = json.loads(fn["arguments"])
             out, is_submit = env.execute_tool_call(name, parsed_args, state, task=task)
             messages.append(
                 {
                     "role": "tool",
-                    "tool_call_id": tc.get("id", f"call_{turn}"),
+                    "tool_call_id": tc["id"],
                     "name": name,
                     "content": out,
                 }
