@@ -122,7 +122,6 @@ def main() -> None:
             command=vllm_cmd,
             flavor=args.vllm_flavor,
             timeout=args.timeout,
-            name=f"vllm-{args.run_name}"[:63],
             env={"VLLM_SERVER_DEV_MODE": "1", "HF_HOME": "/tmp/hf"},
             secrets={"HF_TOKEN": token},
             volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],
@@ -199,7 +198,6 @@ echo "=== GRPO COMPLETE ==="
         command=["bash", "-lc", trainer_script],
         flavor=args.trainer_flavor,
         timeout=args.timeout,
-        name=f"grpo-{args.run_name}"[:63],
         env={
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
             "HF_HOME": "/tmp/hf",

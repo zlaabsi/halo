@@ -91,24 +91,22 @@ def _redact_function_in_file(py_path: Path, fn_name: str) -> None:
     py_path.write_text("".join(lines), encoding="utf-8")
 
 
-def _child_preexec(timeout_s: float, mem_mb: int, drop_to_nobody: bool) -> None:
+def _make_bootstrap_script(work_path: str, pkg_path: str, timeout_s: float, mem_mb: int) -> str:
+    """Generate _boot.py setting per-process rlimits and an irremovable CPython audit hook before run.py."""
     cpu_lim = max(1, int(timeout_s) + 1)
-    resource.setrlimit(resource.RLIMIT_CPU, (cpu_lim, cpu_lim))
+    mem_bytes = int(mem_mb) * 1024 * 1024
+    return f"""import os
+import platform
+import resource
+import sys
+
+try:
+    resource.setrlimit(resource.RLIMIT_CPU, ({cpu_lim}, {cpu_lim}))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 * 1024 * 1024, 16 * 1024 * 1024))
     if platform.system() == "Linux":
-        mem_bytes = mem_mb * 1024 * 1024
-        resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
-        resource.setrlimit(resource.RLIMIT_NPROC, (32, 32))
-        if drop_to_nobody and os.geteuid() == 0:
-            os.setgroups([])
-            os.setgid(65534)
-            os.setuid(65534)
-
-
-def _make_bootstrap_script(work_path: str, pkg_path: str) -> str:
-    """Generate _boot.py installing an irremovable CPython audit hook before executing run.py."""
-    return f"""import os
-import sys
+        resource.setrlimit(resource.RLIMIT_AS, ({mem_bytes}, {mem_bytes}))
+except Exception:
+    pass
 
 _WORK = os.path.realpath({work_path!r})
 _PKG = os.path.realpath({pkg_path!r})
@@ -232,6 +230,10 @@ def run_python_sandbox(
             "PATH": "/usr/bin:/bin:/usr/local/bin",
             "PYTHONDONTWRITEBYTECODE": "1",
             "PYTHONHASHSEED": "0",
+            "OMP_NUM_THREADS": "1",
+            "OPENBLAS_NUM_THREADS": "1",
+            "MKL_NUM_THREADS": "1",
+            "NUMEXPR_NUM_THREADS": "1",
         }
         use_bwrap = prefer_bwrap and _probe_bwrap()
         if use_bwrap:
@@ -242,10 +244,14 @@ def run_python_sandbox(
             pkg_path_in_sandbox = str(pkg_root)
 
         boot_path = work / "_boot.py"
-        boot_path.write_text(_make_bootstrap_script(work_path_in_sandbox, pkg_path_in_sandbox), encoding="utf-8")
+        boot_path.write_text(
+            _make_bootstrap_script(work_path_in_sandbox, pkg_path_in_sandbox, timeout_s, mem_mb),
+            encoding="utf-8",
+        )
         if drop_nobody:
             os.chmod(boot_path, 0o644)
 
+        run_kwargs: dict[str, object] = {}
         if use_bwrap:
             bwrap_bin = shutil.which("bwrap") or "bwrap"
             cmd = [
@@ -282,10 +288,10 @@ def run_python_sandbox(
                     "/work/_boot.py",
                 ]
             )
-            preexec = None
         else:
             cmd = [sys.executable, "-I", str(boot_path)]
-            preexec = lambda: _child_preexec(timeout_s, mem_mb, drop_nobody)
+            if drop_nobody:
+                run_kwargs = {"user": 65534, "group": 65534, "extra_groups": []}
 
         try:
             proc = subprocess.run(
@@ -295,7 +301,7 @@ def run_python_sandbox(
                 capture_output=True,
                 text=True,
                 timeout=timeout_s,
-                preexec_fn=preexec,
+                **run_kwargs,
             )
             return {
                 "returncode": proc.returncode,
@@ -310,5 +316,13 @@ def run_python_sandbox(
                 "stdout": _sanitize_output((exc.stdout or "")[:8192] if isinstance(exc.stdout, str) else "", str(work)),
                 "stderr": f"TIMEOUT after {timeout_s}s",
                 "timed_out": True,
+                "isolation": "bwrap+audithook" if use_bwrap else ("nobody+audithook" if drop_nobody else "audithook"),
+            }
+        except OSError as exc:
+            return {
+                "returncode": -1,
+                "stdout": "",
+                "stderr": f"SANDBOX_OS_ERROR: {type(exc).__name__}: {exc}",
+                "timed_out": False,
                 "isolation": "bwrap+audithook" if use_bwrap else ("nobody+audithook" if drop_nobody else "audithook"),
             }

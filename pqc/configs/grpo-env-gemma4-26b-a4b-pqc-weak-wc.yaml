@@ -39,8 +39,8 @@ rewards:
   max_concurrency: 2
   max_retries: 8
   on_error: invalid
-rollout_actor_budget: 32
-max_concurrent_rollouts: 32
+rollout_actor_budget: 8
+max_concurrent_rollouts: 16
 rollout_server_configs:
 - url: http://localhost:8000
   group_port: 51216
@@ -49,11 +49,10 @@ rollout_server_configs:
 rollout_connection_timeout: 180.0
 request_timeout: 600.0
 max_retries: 1
-episode_timeout: 1800
+episode_timeout: 300
 rollout_temperature: 1.0
 rollout_top_p: 1.0
 rollout_max_tokens: 4096
-rollout_max_answer_tokens: 3072
 rollout_max_episode_tokens: 20480
 rollout_reasoning_end_token: <channel|>
 enable_prefetch: true
@@ -80,7 +79,7 @@ top_entropy_quantile: 1.0
 mask_truncated_completions: false
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
-eval_rollout_batch_size: 32
+eval_rollout_batch_size: 16
 gradient_accumulation_steps: 16
 max_steps: 80
 learning_rate: 3.0e-06
