@@ -75,7 +75,7 @@ def main() -> None:
         "--reasoning-parser",
         "gemma4",
         "--chat-template",
-        "/jinja-templates/gemma4/gemma4-chat.jinja",
+        "/outputs/templates/gemma4-chat.jinja",
         "--weight-transfer-config",
         '{"backend":"nccl"}',
         "--return-tokens-as-token-ids",
@@ -110,6 +110,7 @@ import os, yaml
 cfg_path = {shlex.quote('/workspace/' + args.config)}
 cfg = yaml.safe_load(open(cfg_path))
 cfg["model_name_or_path"] = {shlex.quote(args.model)}
+cfg["chat_template"] = "/outputs/templates/gemma4-chat.jinja"
 cfg["output_dir"] = {shlex.quote('/outputs/checkpoints/' + args.run_name)}
 cfg["max_steps"] = {args.max_steps}
 cfg["rollout_server_configs"] = [{{"url": os.environ["VLLM_URL"], "group_port": 51216}}]
@@ -141,7 +142,7 @@ torchrun --nproc_per_node={nproc} /workspace/pqc/pqc_env/train_env_grpo.py /tmp/
         command=vllm_cmd,
         flavor=args.vllm_flavor,
         timeout=args.timeout,
-        env={"VLLM_SERVER_DEV_MODE": "1", "HF_HOME": "/outputs/hf"},
+        env={"VLLM_SERVER_DEV_MODE": "1", "HF_HOME": "/tmp/hf"},
         secrets={"HF_TOKEN": token},
         volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],
         network_group=args.network_group,
@@ -155,7 +156,7 @@ torchrun --nproc_per_node={nproc} /workspace/pqc/pqc_env/train_env_grpo.py /tmp/
         command=["bash", "-lc", trainer_script],
         flavor=args.trainer_flavor,
         timeout=args.timeout,
-        env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HOME": "/outputs/hf"},
+        env={"PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "HF_HOME": "/tmp/hf"},
         secrets=secrets,
         volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],
         network_group=args.network_group,

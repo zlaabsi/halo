@@ -65,7 +65,7 @@ num_train_epochs: {args.epochs}
 
 learning_rate: {args.lr}
 lr_scheduler_type: cosine
-warmup_steps: {2 if args.max_steps > 0 else 20}
+warmup_steps: {2 if args.max_steps > 0 else 8}
 
 use_peft: true
 lora_r: {args.lora_r}
@@ -77,9 +77,9 @@ lora_target_modules:
 - o_proj
 
 save_strategy: steps
-save_steps: {5 if args.max_steps > 0 else 50}
+save_steps: {5 if args.max_steps > 0 else 24}
 eval_strategy: steps
-eval_steps: {5 if args.max_steps > 0 else 50}
+eval_steps: {5 if args.max_steps > 0 else 24}
 save_total_limit: 3
 save_only_model: true
 output_dir: /outputs/checkpoints/{args.run_name}
@@ -94,7 +94,7 @@ report_to: none
 remove_unused_columns: false
 dataloader_num_workers: 2
 
-chat_template: jinja-templates/gemma4/gemma4-chat.jinja
+chat_template: /outputs/templates/gemma4-chat.jinja
 force_chat_template: true
 assistant_message_template: "<|turn>model\\n"
 pad_token: <pad>
@@ -103,11 +103,12 @@ pad_token: <pad>
     merge_block = ""
     if args.merge:
         merge_block = f"""
-echo "=== Merging PEFT adapter into standalone checkpoint ==="
-halo run merge-peft-adapters -- \\
-  --base_model_name_or_path google/gemma-4-26B-A4B-it \\
-  --adapter_path /outputs/checkpoints/{shlex.quote(args.run_name)} \\
-  --output_dir /outputs/checkpoints/{shlex.quote(args.run_name)}-merged
+echo "=== Merging PEFT adapter into standalone bf16 checkpoint ==="
+python3 scripts/after_training/merge_peft_adapters.py \\
+  --adapter_dir /outputs/checkpoints/{shlex.quote(args.run_name)} \\
+  --output_dir /outputs/checkpoints/{shlex.quote(args.run_name)}-merged \\
+  --streaming
+cp /outputs/templates/gemma4-chat.jinja /outputs/checkpoints/{shlex.quote(args.run_name)}-merged/chat_template.jinja || true
 """
 
     script = f"""set -euo pipefail
@@ -137,7 +138,7 @@ echo "=== SFT COMPLETE ==="
         timeout=args.timeout,
         env={
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
-            "HF_HOME": "/outputs/hf",
+            "HF_HOME": "/tmp/hf",
         },
         secrets={"HF_TOKEN": token},
         volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],

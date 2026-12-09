@@ -15,7 +15,7 @@ import shlex
 import tarfile
 from pathlib import Path
 
-from huggingface_hub import run_job
+from huggingface_hub import Volume, run_job
 
 EXPECTED_TEST_SHA256 = "a5988cdb324e0695b91304ffa0fa5f53a741319d3b0ca263623e094e5af3ab15"
 
@@ -203,6 +203,7 @@ def main() -> None:
     p.add_argument("--temperature", type=float, default=1.0)
     p.add_argument("--max-tokens", type=int, default=4096)
     p.add_argument("--image", default="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
+    p.add_argument("--bucket", default="", help="Optional HF bucket to mount at /outputs (e.g. zlaabsi/halo-runs)")
     p.add_argument("--no-general", action="store_true")
     p.add_argument("--probe-only", action="store_true")
     args = p.parse_args()
@@ -232,12 +233,15 @@ def main() -> None:
         probe_only=args.probe_only,
     )
 
+    volumes = [Volume(type="bucket", source=args.bucket, mount_path="/outputs")] if args.bucket else None
     job = run_job(
         image="python:3.12-slim" if args.probe_only else args.image,
         command=["bash", "-lc", script],
         flavor="cpu-basic" if args.probe_only else args.flavor,
         timeout="3m" if args.probe_only else args.timeout,
+        env={"HF_HOME": "/tmp/hf"},
         secrets={"HF_TOKEN": token},
+        volumes=volumes,
         token=token,
     )
     print(f"Submitted HF Job: {job.id} ({job.url})")
