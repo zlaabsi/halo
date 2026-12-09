@@ -153,3 +153,22 @@ def test_disjoint_splits_zero_contamination(tmp_path: Path) -> None:
     rep_fresh = check_contamination(train_p, fresh_p, jaccard_threshold=0.8)
     assert rep_test["clean"] is True, rep_test
     assert rep_fresh["clean"] is True, rep_fresh
+
+
+def test_sandbox_escape_blocked_and_t1_negative_cases() -> None:
+    """Verify sandbox blocks host reads/subprocess/ctypes/socket and T1 toy_lwe includes 50% safe negative cases."""
+    from pqc.pqc_tasks.families.t1_lattice_audit import generate_t1_tasks
+    from pqc.pqc_verify.runner import run_python_sandbox
+
+    esc = run_python_sandbox("open('/etc/passwd').read()")
+    assert esc["returncode"] != 0 and "PermissionError" in esc["stderr"]
+    esc2 = run_python_sandbox("import os; os.listdir('/')")
+    assert esc2["returncode"] != 0 and "PermissionError" in esc2["stderr"]
+    esc3 = run_python_sandbox("import subprocess; subprocess.run(['id'])")
+    assert esc3["returncode"] != 0 and "PermissionError" in esc3["stderr"]
+
+    t1_items = generate_t1_tasks("test", 18, random.Random(101))
+    toy_items = [t for t, _ in t1_items if t["subkind"] == "toy_lwe_weak_noise"]
+    vuln = sum(1 for t in toy_items if t["answer"]["vulnerable"])
+    safe = sum(1 for t in toy_items if not t["answer"]["vulnerable"])
+    assert vuln >= 2 and safe >= 2, f"Expected balanced T1 toy_lwe pos/neg, got vuln={vuln} safe={safe}"

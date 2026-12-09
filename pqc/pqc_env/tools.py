@@ -47,7 +47,7 @@ SPEC_EXCERPTS: dict[str, str] = {
     ),
     "nist_ir8547": (
         "NIST IR 8547 (Final Oct 2026): Deprecate quantum-vulnerable classical public-key algorithms (RSA, ECDSA, ECDH) "
-        "after 2030 and disallow after 2035; NIST Dec 4, 2026 statement announced accelerated timeline review."
+        "after 2030 and disallow after 2035; hybrid key agreements such as X25519MLKEM768 remain permitted during transition."
     ),
     "cirg_statement1": (
         "CIRG Statement 1 (Nov 30, 2026): Anthropic Paper 1 quantum bound n^(poly(k)*log n) has > 2^1000 quantum ops "

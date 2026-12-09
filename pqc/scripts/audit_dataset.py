@@ -25,6 +25,10 @@ def audit_jsonl(path: Path, sample_n: int = 100, seed: int = 42) -> dict[str, ob
     missing_provenance = 0
     secret_hits = 0
     injection_hits = 0
+    host_path_leaks = 0
+    missing_submit = 0
+    seen_pqc_ids: set[str] = set()
+    dup_pqc_ids = 0
 
     for r in rows:
         fam = str(r.get("family", "general"))
@@ -36,6 +40,20 @@ def audit_jsonl(path: Path, sample_n: int = 100, seed: int = 42) -> dict[str, ob
             secret_hits += 1
         if INJECTION_RE.search(blob):
             injection_hits += 1
+        if "/Users/" in blob or "/var/folders/" in blob:
+            host_path_leaks += 1
+        if fam.startswith("T") and "messages" in r:
+            tid = str(r.get("task_id") or r.get("id") or "")
+            if tid in seen_pqc_ids:
+                dup_pqc_ids += 1
+            seen_pqc_ids.add(tid)
+            has_sub = any(
+                (tc.get("function") or {}).get("name") == "submit_answer"
+                for m in (r.get("messages") or [])
+                for tc in (m.get("tool_calls") or [])
+            )
+            if not has_sub:
+                missing_submit += 1
 
     sample_ids = [r.get("id") or r.get("task_id") or f"row_{i}" for i, r in enumerate(sample)]
     return {
@@ -46,7 +64,17 @@ def audit_jsonl(path: Path, sample_n: int = 100, seed: int = 42) -> dict[str, ob
         "missing_provenance_rows": missing_provenance,
         "secret_hits": secret_hits,
         "prompt_injection_hits": injection_hits,
-        "passed": missing_provenance == 0 and secret_hits == 0 and injection_hits == 0,
+        "host_path_leaks": host_path_leaks,
+        "missing_submit_answer": missing_submit,
+        "duplicate_pqc_task_ids": dup_pqc_ids,
+        "passed": (
+            missing_provenance == 0
+            and secret_hits == 0
+            and injection_hits == 0
+            and host_path_leaks == 0
+            and missing_submit == 0
+            and dup_pqc_ids == 0
+        ),
         "sample_ids_preview": sample_ids[:15],
     }
 

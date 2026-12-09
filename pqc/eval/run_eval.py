@@ -172,6 +172,9 @@ def evaluate_item(
         "tool_calls": state["tool_calls"],
         "completion_tokens": total_completion_tokens,
         "details": grade["details"],
+        "submitted_payload": state.get("submitted_payload"),
+        "tool_codes": state.get("tool_codes", []),
+        "messages": messages,
     }
 
 

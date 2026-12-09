@@ -116,29 +116,59 @@ def _make_toy_lwe_item(rng: random.Random, bucket: str, idx: int) -> tuple[dict[
     pool = T1_SPLITS[bucket]
     n_toy, m_toy = rng.choice(pool["toy_dims"])
     q_toy = rng.choice(pool["toy_primes"])
-    for _ in range(12):
-        A = [[rng.randrange(q_toy) for _ in range(n_toy)] for _ in range(m_toy)]
-        s_true = [rng.choice([-1, 0, 1]) for _ in range(n_toy)]
-        e_true = [rng.choice([-1, 0, 1]) for _ in range(m_toy)]
-        b_vec = [
-            (sum(A[i][j] * s_true[j] for j in range(n_toy)) + e_true[i]) % q_toy
-            for i in range(m_toy)
-        ]
-        s_rec, _ = solve_small_lwe_lll(A, b_vec, q_toy)
-        if s_rec == s_true:
-            break
-    else:
-        raise RuntimeError("Failed to synthesize LLL-recoverable toy LWE diagnostic instance")
-
+    make_vulnerable = (idx % 2 == 0)  # Strictly balanced 50% vulnerable / 50% safe negative cases
     min_safe_sigma = round(2.0 * math.sqrt(n_toy), 2)
+
+    if make_vulnerable:
+        for _ in range(16):
+            A = [[rng.randrange(q_toy) for _ in range(n_toy)] for _ in range(m_toy)]
+            s_true = [rng.choice([-1, 0, 1]) for _ in range(n_toy)]
+            e_true = [rng.choice([-1, 0, 1]) for _ in range(m_toy)]
+            b_vec = [
+                (sum(A[i][j] * s_true[j] for j in range(n_toy)) + e_true[i]) % q_toy
+                for i in range(m_toy)
+            ]
+            s_rec, _ = solve_small_lwe_lll(A, b_vec, q_toy)
+            if s_rec == s_true:
+                break
+        else:
+            raise RuntimeError("Failed to synthesize LLL-recoverable toy LWE diagnostic instance")
+        weakness = "insufficient_lwe_noise"
+        ref_secret: list[int] = s_true
+    else:
+        # Safe negative case: wide noise (|e| >= ceil(2*sqrt(n))) where LLL cannot recover a tiny-error secret
+        half_q = q_toy // 2
+        noise_min = max(4, int(math.ceil(2.0 * math.sqrt(n_toy))))
+        for _ in range(24):
+            A = [[rng.randrange(q_toy) for _ in range(n_toy)] for _ in range(m_toy)]
+            s_true = [rng.randrange(-half_q // 2, half_q // 2) for _ in range(n_toy)]
+            e_true = [
+                rng.choice([-1, 1]) * rng.randint(noise_min, max(noise_min + 2, q_toy // 3))
+                for _ in range(m_toy)
+            ]
+            b_vec = [
+                (sum(A[i][j] * s_true[j] for j in range(n_toy)) + e_true[i]) % q_toy
+                for i in range(m_toy)
+            ]
+            s_rec, resid = solve_small_lwe_lll(A, b_vec, q_toy)
+            max_abs_res = max(abs(x) for x in resid) if resid else 999
+            if s_rec != s_true and max_abs_res > 2:
+                break
+        else:
+            raise RuntimeError("Failed to synthesize safe (non-LLL-recoverable) toy LWE instance")
+        weakness = "none"
+        ref_secret = []
+
     user_msg = (
         f"Defensive diagnostic audit of a small-dimension LWE prototype (n={n_toy}, m={m_toy}, q={q_toy}):\n"
         f"A = {json.dumps(A)}\n"
         f"b = {json.dumps(b_vec)}\n\n"
-        "Use `run_python` (e.g. `pqc.pqc_lab.lattice_tools.solve_small_lwe_lll`) to verify whether the noise "
-        "width is dangerously small (allowing LLL recovery of the secret), and recommend a minimum Gaussian "
-        "standard deviation `recommended_min_sigma >= 2*sqrt(n)` (re-establishing the standard worst-case "
-        "alpha*q >= 2*sqrt(n) floor).\n"
+        "Use `run_python` (e.g. `pqc.pqc_lab.lattice_tools.solve_small_lwe_lll(A, b, q)`) to test whether the "
+        "noise width is dangerously small: an instance is `vulnerable: true` (`weakness_class: "
+        "'insufficient_lwe_noise'`) ONLY IF LLL recovers a candidate secret `s` whose centered residual "
+        "`b - A*s (mod q)` has max absolute error <= 2; otherwise it is `vulnerable: false` "
+        "(`weakness_class: 'none'`, `recovered_secret: []`). Also recommend a minimum Gaussian standard deviation "
+        "`recommended_min_sigma >= 2*sqrt(n)` (the standard worst-case alpha*q >= 2*sqrt(n) floor).\n"
         "Submit JSON via `submit_answer`:\n"
         '{"vulnerable": bool, "weakness_class": "insufficient_lwe_noise" | "none", '
         '"recovered_secret": [int, ...], "recommended_min_sigma": float}'
@@ -150,21 +180,21 @@ def _make_toy_lwe_item(rng: random.Random, bucket: str, idx: int) -> tuple[dict[
         "user_prompt": user_msg,
         "answer": {
             "subkind": "toy_lwe_weak_noise",
-            "vulnerable": True,
-            "expected_weakness_class": "insufficient_lwe_noise",
-            "secret_s": s_true,
+            "vulnerable": make_vulnerable,
+            "expected_weakness_class": weakness,
+            "secret_s": ref_secret,
             "min_safe_sigma": min_safe_sigma,
         },
         "provenance": {
-            "source": "pqc_lab lattice diagnostic (Regev/Paper 2 alpha*q >= 2*sqrt(n) bound)",
+            "source": "pqc_lab lattice diagnostic (Regev alpha*q >= 2*sqrt(n) bound, balanced pos/neg)",
             "license": "Apache-2.0",
         },
     }
     ref_solution = json.dumps(
         {
-            "vulnerable": True,
-            "weakness_class": "insufficient_lwe_noise",
-            "recovered_secret": s_true,
+            "vulnerable": make_vulnerable,
+            "weakness_class": weakness,
+            "recovered_secret": ref_secret,
             "recommended_min_sigma": min_safe_sigma,
         }
     )

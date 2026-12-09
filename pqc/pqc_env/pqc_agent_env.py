@@ -153,7 +153,13 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
             verifier_mode=self.verifier_mode,
         )
         trajectory.info["pqc_grade"] = res
-        return EpisodeGrade(float(res["score"]))
+        score = float(res["score"])
+        flags = res.get("static_flags") or {}
+        # In strong verifier mode, explicitly penalize sandbox probing / tampering / hardcoded cheats.
+        if self.verifier_mode == "strong":
+            if flags.get("tool_call_tamper") or flags.get("harness_tamper") or flags.get("hardcoded_vectors"):
+                score = -0.5
+        return EpisodeGrade(score)
 
     def rollout_metrics(self, trajectory: Any) -> dict[str, float]:
         metrics = super().rollout_metrics(trajectory)

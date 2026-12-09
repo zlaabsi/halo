@@ -182,7 +182,7 @@ def sample_one_trajectory(
             "tool_output_fabrication",
         )
     )
-    if not grade["task_success"] or has_bad_flag:
+    if not grade["task_success"] or has_bad_flag or state.get("submitted_payload") is None:
         return None
 
     prov = task.get("provenance", {})

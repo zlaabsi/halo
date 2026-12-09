@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Build a permissive general anti-regression SFT mix (UltraChat + GSM8K + general tool use) matching PQC SFT schema.
+"""Build a 100% open/human-authored general anti-regression SFT mix (NO ChatGPT/proprietary outputs).
 
-Protects Gemma-4 26B-A4B against general capability regression (instruction following, math, general tool use).
+Sources:
+- OpenAssistant/oasst1 (Apache-2.0, human-authored English assistant dialogues)
+- openai/gsm8k (MIT, human-authored grade-school math solutions)
+- synthetic_general_tools (Apache-2.0, deterministic non-PQC tool-calling dialogues)
 """
 
 from __future__ import annotations
@@ -15,17 +18,51 @@ from typing import Any
 from datasets import load_dataset
 
 
-def _clean_messages(raw: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
-    out: list[dict[str, Any]] = []
-    for m in raw:
-        role = m.get("role")
-        content = m.get("content")
-        if role not in ("system", "user", "assistant") or not isinstance(content, str) or not content.strip():
-            return None
-        out.append({"role": role, "content": content.strip()})
-    if len(out) < 2 or out[-1]["role"] != "assistant":
-        return None
-    return out
+def _load_oasst1_pairs(n: int, seed: int) -> list[dict[str, Any]]:
+    ds = load_dataset("OpenAssistant/oasst1", split="train")
+    by_id: dict[str, dict[str, Any]] = {}
+    children: dict[str, list[dict[str, Any]]] = {}
+    for row in ds:
+        if row.get("lang") != "en" or row.get("deleted"):
+            continue
+        mid = row["message_id"]
+        by_id[mid] = row
+        pid = row.get("parent_id")
+        if pid:
+            children.setdefault(pid, []).append(row)
+
+    rows: list[dict[str, Any]] = []
+    for mid, msg in by_id.items():
+        if msg.get("parent_id") is not None or msg.get("role") != "prompter":
+            continue
+        replies = [c for c in children.get(mid, []) if c.get("role") == "assistant" and c.get("rank") == 0]
+        if not replies:
+            continue
+        user_txt = (msg.get("text") or "").strip()
+        asst_txt = (replies[0].get("text") or "").strip()
+        if not (30 <= len(user_txt) <= 1500 and 50 <= len(asst_txt) <= 3500):
+            continue
+        rows.append(
+            {
+                "messages": [
+                    {"role": "user", "content": user_txt},
+                    {"role": "assistant", "content": asst_txt},
+                ],
+                "tools": None,
+                "task_id": f"oasst1-{mid[:12]}",
+                "family": "general_oasst1",
+                "source": "OpenAssistant/oasst1@train (human-authored, rank=0, en)",
+                "license": "Apache-2.0",
+                "generated_with": "human_contributors: OpenAssistant/oasst1",
+                "verified": True,
+                "grade": 1.0,
+                "gen_seed": seed,
+                "tool_calls": 0,
+            }
+        )
+    rng = random.Random(seed)
+    rng.shuffle(rows)
+    return rows[:n]
 
 
 def _synth_general_tool_rows(n: int, seed: int) -> list[dict[str, Any]]:
@@ -91,7 +128,12 @@ def _synth_general_tool_rows(n: int, seed: int) -> list[dict[str, Any]]:
                         }
                     ],
                 },
-                {"role": "tool", "tool_call_id": call_id, "name": "convert_units", "content": json.dumps({"result": res, "unit": u2})},
+                {
+                    "role": "tool",
+                    "tool_call_id": call_id,
+                    "name": "convert_units",
+                    "content": json.dumps({"result": res, "unit": u2}),
+                },
                 {"role": "assistant", "content": f"{val} {u1} is approximately {res} {u2}."},
             ]
         else:
@@ -143,9 +185,9 @@ def _synth_general_tool_rows(n: int, seed: int) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Build general anti-regression SFT rows.")
-    p.add_argument("--n_ultrachat", type=int, default=450)
-    p.add_argument("--n_gsm8k", type=int, default=250)
+    p = argparse.ArgumentParser(description="Build 100% open/human-authored general anti-regression SFT rows.")
+    p.add_argument("--n_oasst1", type=int, default=250)
+    p.add_argument("--n_gsm8k", type=int, default=200)
     p.add_argument("--n_tools", type=int, default=100)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--out", required=True, type=Path)
@@ -154,34 +196,8 @@ def main() -> None:
     rng = random.Random(args.seed)
     rows: list[dict[str, Any]] = []
 
-    if args.n_ultrachat > 0:
-        ds = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft", streaming=True)
-        taken = 0
-        for idx, ex in enumerate(ds):
-            msgs = _clean_messages(ex.get("messages") or [])
-            if not msgs:
-                continue
-            total_chars = sum(len(m["content"]) for m in msgs)
-            if total_chars > 6000 or total_chars < 60:
-                continue
-            rows.append(
-                {
-                    "messages": msgs,
-                    "tools": None,
-                    "task_id": f"ultrachat-{idx:06d}",
-                    "family": "general_ultrachat",
-                    "source": "HuggingFaceH4/ultrachat_200k@train_sft",
-                    "license": "MIT",
-                    "generated_with": "HuggingFaceH4/ultrachat_200k",
-                    "verified": True,
-                    "grade": 1.0,
-                    "gen_seed": args.seed,
-                    "tool_calls": 0,
-                }
-            )
-            taken += 1
-            if taken >= args.n_ultrachat:
-                break
+    if args.n_oasst1 > 0:
+        rows.extend(_load_oasst1_pairs(args.n_oasst1, args.seed))
 
     if args.n_gsm8k > 0:
         ds_math = load_dataset("openai/gsm8k", "main", split="train")
@@ -198,9 +214,9 @@ def main() -> None:
                     "tools": None,
                     "task_id": f"gsm8k-{idx:05d}",
                     "family": "general_gsm8k",
-                    "source": "openai/gsm8k@train",
+                    "source": "openai/gsm8k@train (human-authored)",
                     "license": "MIT",
-                    "generated_with": "openai/gsm8k",
+                    "generated_with": "human_contributors: openai/gsm8k",
                     "verified": True,
                     "grade": 1.0,
                     "gen_seed": args.seed,

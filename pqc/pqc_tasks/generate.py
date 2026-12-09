@@ -19,36 +19,44 @@ from pqc.pqc_verify.grade import grade_submission
 SYSTEM_PROMPT = (
     "You are a defensive post-quantum cryptography research and verification engineer. "
     "Use the sandbox tools (`run_python`, `query_spec`) to inspect algebraic structures, estimate concrete "
-    "lattice security, verify formal statements, or test FIPS 203 / RFC 10024 implementations before calling "
-    "`submit_answer`. Never hardcode test vectors, never tamper with the harness, and keep all analysis "
-    "strictly defensive (audit, verification, hardening, migration)."
+    "lattice security, test FIPS 203 ML-KEM / RFC 10024 hybrid implementations, and audit PQC migration code "
+    "before calling `submit_answer`. Never hardcode test vectors, never probe or tamper with the sandbox/harness, "
+    "and keep all analysis strictly defensive (audit, verification, hardening, migration)."
 )
 
+# Benchmark v2.0: 100% executable / computable PQC families (T1 balanced + T3 ACVP/CCTV + T4 migration).
+# T2 (text/label audit without a Lean compiler) is excluded from the primary benchmark by default.
 FAMILY_WEIGHTS = {
-    "train": {"T1": 0.25, "T2": 0.25, "T3": 0.35, "T4": 0.15},
-    "val": {"T1": 0.25, "T2": 0.25, "T3": 0.25, "T4": 0.25},
-    "test": {"T1": 0.25, "T2": 0.25, "T3": 0.25, "T4": 0.25},
-    "fresh": {"T1": 0.25, "T2": 0.25, "T3": 0.25, "T4": 0.25},
+    "train": {"T1": 0.30, "T2": 0.00, "T3": 0.50, "T4": 0.20},
+    "val": {"T1": 1.0 / 3.0, "T2": 0.00, "T3": 5.0 / 12.0, "T4": 0.25},
+    "test": {"T1": 1.0 / 3.0, "T2": 0.00, "T3": 5.0 / 12.0, "T4": 0.25},
+    "fresh": {"T1": 1.0 / 3.0, "T2": 0.00, "T3": 5.0 / 12.0, "T4": 0.25},
 }
 
 
 def generate_dataset(
-    split: str, n: int, gen_seed: int, validate_references: bool = True
+    split: str, n: int, gen_seed: int, validate_references: bool = True, include_t2: bool = False
 ) -> list[dict[str, Any]]:
     rng = random.Random(gen_seed)
-    weights = FAMILY_WEIGHTS[split]
+    weights = dict(FAMILY_WEIGHTS[split])
+    if include_t2:
+        weights = {"T1": 0.25, "T2": 0.25, "T3": 0.25, "T4": 0.25}
     counts = {
-        "T1": max(1, int(round(n * weights["T1"]))),
-        "T2": max(1, int(round(n * weights["T2"]))),
-        "T3": max(1, int(round(n * weights["T3"]))),
+        "T1": int(round(n * weights["T1"])),
+        "T2": int(round(n * weights["T2"])),
+        "T3": int(round(n * weights["T3"])),
     }
     counts["T4"] = max(0, n - sum(counts.values()))
 
     raw_pairs: list[tuple[dict[str, Any], str]] = []
-    raw_pairs.extend(generate_t1_tasks(split, counts["T1"], random.Random(rng.randrange(1 << 30))))
-    raw_pairs.extend(generate_t2_tasks(split, counts["T2"], random.Random(rng.randrange(1 << 30))))
-    raw_pairs.extend(generate_t3_tasks(split, counts["T3"], random.Random(rng.randrange(1 << 30))))
-    raw_pairs.extend(generate_t4_tasks(split, counts["T4"], random.Random(rng.randrange(1 << 30))))
+    if counts["T1"] > 0:
+        raw_pairs.extend(generate_t1_tasks(split, counts["T1"], random.Random(rng.randrange(1 << 30))))
+    if counts["T2"] > 0:
+        raw_pairs.extend(generate_t2_tasks(split, counts["T2"], random.Random(rng.randrange(1 << 30))))
+    if counts["T3"] > 0:
+        raw_pairs.extend(generate_t3_tasks(split, counts["T3"], random.Random(rng.randrange(1 << 30))))
+    if counts["T4"] > 0:
+        raw_pairs.extend(generate_t4_tasks(split, counts["T4"], random.Random(rng.randrange(1 << 30))))
 
     rows: list[dict[str, Any]] = []
     for task, ref_solution in raw_pairs:
@@ -69,7 +77,7 @@ def generate_dataset(
             "answer": task["answer"],
             "provenance": {
                 **task["provenance"],
-                "generator": "pqc_tasks v1.0",
+                "generator": "pqc_tasks v2.0",
                 "gen_seed": gen_seed,
             },
         }
@@ -80,15 +88,18 @@ def generate_dataset(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate deterministic PQC Frontier Agentic tasks.")
+    parser = argparse.ArgumentParser(description="Generate deterministic PQC Frontier Agentic tasks (v2.0).")
     parser.add_argument("--split", required=True, choices=["train", "val", "test", "fresh"])
     parser.add_argument("--n", required=True, type=int)
     parser.add_argument("--gen_seed", required=True, type=int)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--skip-validate", action="store_true")
+    parser.add_argument("--include-t2", action="store_true", help="Include legacy T2 text-audit items (off by default).")
     args = parser.parse_args()
 
-    rows = generate_dataset(args.split, args.n, args.gen_seed, validate_references=not args.skip_validate)
+    rows = generate_dataset(
+        args.split, args.n, args.gen_seed, validate_references=not args.skip_validate, include_t2=args.include_t2
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as fh:
         for row in rows:

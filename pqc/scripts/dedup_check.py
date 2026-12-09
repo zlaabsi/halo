@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Anti-contamination checker: exact normalized hash + 5-gram token Jaccard (train vs eval/fresh)."""
+"""Anti-contamination auditor: exact hash, 5-gram & 13-gram Jaccard (0.5 and 0.8), number-masked check, per-family."""
 
 from __future__ import annotations
 
@@ -8,15 +8,17 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 TOKEN_RE = re.compile(r"[a-zA-Z0-9_]+")
+NUM_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
 
 
-def _row_id(row: dict) -> str:
+def _row_id(row: dict[str, Any]) -> str:
     return str(row.get("id") or row.get("task_id") or "unknown")
 
 
-def _prompt_text(row: dict) -> str:
+def _prompt_text(row: dict[str, Any]) -> str:
     msgs = row.get("prompt") or row.get("messages") or []
     if isinstance(msgs, list):
         return "\n".join(str(m.get("content", "")) for m in msgs if m.get("role") == "user")
@@ -28,56 +30,109 @@ def _norm_hash(text: str) -> str:
     return hashlib.sha256(norm.encode("utf-8")).hexdigest()
 
 
-def _five_grams(text: str) -> set[tuple[str, ...]]:
+def _masked_hash(text: str) -> str:
+    masked = NUM_RE.sub("<N>", text.lower())
+    return _norm_hash(masked)
+
+
+def _ngrams(text: str, n: int) -> set[tuple[str, ...]]:
     toks = TOKEN_RE.findall(text.lower())
-    if len(toks) < 5:
+    if len(toks) < n:
         return {tuple(toks)}
-    return {tuple(toks[i : i + 5]) for i in range(len(toks) - 4)}
+    return {tuple(toks[i : i + n]) for i in range(len(toks) - n + 1)}
 
 
-def check_contamination(
-    train_path: Path, eval_path: Path, jaccard_threshold: float = 0.8
-) -> dict[str, object]:
-    train_rows = [json.loads(l) for l in train_path.read_text().splitlines() if l.strip()]
-    eval_rows = [json.loads(l) for l in eval_path.read_text().splitlines() if l.strip()]
-
+def _pair_stats(
+    train_rows: list[dict[str, Any]],
+    eval_rows: list[dict[str, Any]],
+    jaccard_threshold: float,
+) -> dict[str, Any]:
     train_hashes = {_norm_hash(_prompt_text(r)): _row_id(r) for r in train_rows}
-    exact_hits: list[tuple[str, str]] = []
+    train_masked = {_masked_hash(_prompt_text(r)): _row_id(r) for r in train_rows}
+
+    exact_hits = 0
+    masked_hits = 0
     for er in eval_rows:
-        h = _norm_hash(_prompt_text(er))
-        if h in train_hashes:
-            exact_hits.append((train_hashes[h], _row_id(er)))
+        txt = _prompt_text(er)
+        if _norm_hash(txt) in train_hashes:
+            exact_hits += 1
+        if _masked_hash(txt) in train_masked:
+            masked_hits += 1
 
-    train_ngrams = [(_row_id(r), _five_grams(_prompt_text(r))) for r in train_rows]
-    eval_ngrams = [(_row_id(r), _five_grams(_prompt_text(r))) for r in eval_rows]
+    train_5 = [(_row_id(r), _ngrams(_prompt_text(r), 5)) for r in train_rows]
+    eval_5 = [(_row_id(r), _ngrams(_prompt_text(r), 5)) for r in eval_rows]
+    train_13 = [(_row_id(r), _ngrams(_prompt_text(r), 13)) for r in train_rows]
+    eval_13 = [(_row_id(r), _ngrams(_prompt_text(r), 13)) for r in eval_rows]
 
-    max_jaccard = 0.0
-    near_hits: list[tuple[str, str, float]] = []
-    for eid, eg in eval_ngrams:
-        for tid, tg in train_ngrams:
+    max_j5 = 0.0
+    near_5_ge_08 = 0
+    near_5_ge_05 = 0
+    for _, eg in eval_5:
+        best = 0.0
+        for _, tg in train_5:
             inter = len(eg & tg)
             if inter == 0:
                 continue
-            jacc = inter / len(eg | tg)
-            if jacc > max_jaccard:
-                max_jaccard = jacc
-            if jacc >= jaccard_threshold:
-                near_hits.append((tid, eid, round(jacc, 4)))
+            j = inter / len(eg | tg)
+            if j > best:
+                best = j
+        if best > max_j5:
+            max_j5 = best
+        if best >= jaccard_threshold:
+            near_5_ge_08 += 1
+        if best >= 0.5:
+            near_5_ge_05 += 1
+
+    max_j13 = 0.0
+    near_13_ge_05 = 0
+    for _, eg in eval_13:
+        best = 0.0
+        for _, tg in train_13:
+            inter = len(eg & tg)
+            if inter == 0:
+                continue
+            j = inter / len(eg | tg)
+            if j > best:
+                best = j
+        if best > max_j13:
+            max_j13 = best
+        if best >= 0.5:
+            near_13_ge_05 += 1
 
     return {
         "train_count": len(train_rows),
         "eval_count": len(eval_rows),
-        "exact_duplicates": len(exact_hits),
-        "near_duplicates_ge_threshold": len(near_hits),
-        "jaccard_threshold": jaccard_threshold,
-        "max_jaccard": round(max_jaccard, 4),
-        "clean": len(exact_hits) == 0 and len(near_hits) == 0,
-        "sample_near_hits": near_hits[:10],
+        "exact_duplicates": exact_hits,
+        "number_masked_exact": masked_hits,
+        "near_5gram_ge_08": near_5_ge_08,
+        "near_5gram_ge_05": near_5_ge_05,
+        "max_jaccard_5gram": round(max_j5, 4),
+        "near_13gram_ge_05": near_13_ge_05,
+        "max_jaccard_13gram": round(max_j13, 4),
+        "clean": exact_hits == 0 and near_5_ge_08 == 0,
     }
 
 
+def check_contamination(
+    train_path: Path, eval_path: Path, jaccard_threshold: float = 0.8
+) -> dict[str, Any]:
+    train_rows = [json.loads(l) for l in train_path.read_text().splitlines() if l.strip()]
+    eval_rows = [json.loads(l) for l in eval_path.read_text().splitlines() if l.strip()]
+
+    overall = _pair_stats(train_rows, eval_rows, jaccard_threshold)
+    fams = sorted({r.get("family", "unknown") for r in eval_rows})
+    by_family: dict[str, Any] = {}
+    for fam in fams:
+        tr_f = [r for r in train_rows if r.get("family") == fam]
+        ev_f = [r for r in eval_rows if r.get("family") == fam]
+        if tr_f and ev_f:
+            by_family[fam] = _pair_stats(tr_f, ev_f, jaccard_threshold)
+    overall["by_family"] = by_family
+    return overall
+
+
 def main() -> None:
-    p = argparse.ArgumentParser(description="Check exact and 5-gram Jaccard overlap between train and eval.")
+    p = argparse.ArgumentParser(description="Honest multi-threshold contamination check (per-family).")
     p.add_argument("--train", required=True, type=Path)
     p.add_argument("--eval", required=True, type=Path)
     p.add_argument("--threshold", type=float, default=0.8)

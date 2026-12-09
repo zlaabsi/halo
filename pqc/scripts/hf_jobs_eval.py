@@ -17,7 +17,7 @@ from pathlib import Path
 
 from huggingface_hub import Volume, run_job
 
-EXPECTED_TEST_SHA256 = "a5988cdb324e0695b91304ffa0fa5f53a741319d3b0ca263623e094e5af3ab15"
+EXPECTED_TEST_SHA256 = "e66857d73f44e60e9afa490b71cdc786aa757148655bc7dbfa8f47ed97831167"
 
 BUNDLE_PATHS = [
     "pqc/__init__.py",
@@ -110,19 +110,26 @@ print(f'Bootstrapped /work + {{len(downloads)}} pinned ACVP/CCTV files OK')
 PY_BOOT
 
 {gen_cmd}
+chmod 700 /work/pqc/data /tmp/eval_out
+mkdir -p "/outputs/evals/{run_name}" 2>/dev/null || true
 """
     if probe_only:
         return bootstrap + '\necho "PROBE_BUNDLE_SHA256_OK"\n'
 
     general_block = (
         f"""
-echo "=== Running general anti-regression check ==="
-PYTHONPATH=/work python3 -m pqc.eval.run_general_check \\
-  --model "$MODEL" --base_url http://127.0.0.1:8000/v1 --seed 1 --workers {workers} \\
-  --out "/tmp/eval_out/general_seed1.json"
-echo "===PQC_RESULT_BEGIN:general_seed1==="
-cat /tmp/eval_out/general_seed1.json
-echo "===PQC_RESULT_END:general_seed1==="
+echo "=== Running real general capability benchmark (150 MMLU-Pro + 150 MATH-500 + 100 IFEval, T=0) ==="
+python3 -c "import datasets" 2>/dev/null || pip install -q datasets
+PYTHONPATH=/work python3 -m pqc.eval.run_general_bench \\
+  --model "$MODEL" --base_url http://127.0.0.1:8000/v1 --seed 2026 --workers {workers} \\
+  --out "/tmp/eval_out/general_bench.json"
+if [ -d /outputs ]; then
+  mkdir -p "/outputs/evals/{run_name}"
+  cp "/tmp/eval_out/general_bench.json" "/outputs/evals/{run_name}/general_bench.json"
+fi
+echo "===PQC_RESULT_BEGIN:general_bench==="
+python3 -c "import json; d=json.load(open('/tmp/eval_out/general_bench.json')); print(json.dumps(d['summary']))"
+echo "===PQC_RESULT_END:general_bench==="
 """
         if run_general
         else ""
@@ -179,6 +186,10 @@ for SEED in {seed_list}; do
     --workers {workers} \\
     {limit_flag} \\
     --out "/tmp/eval_out/pqc_{split}_seed${{SEED}}.json"
+  if [ -d /outputs ]; then
+    mkdir -p "/outputs/evals/{run_name}"
+    cp "/tmp/eval_out/pqc_{split}_seed${{SEED}}.json" "/outputs/evals/{run_name}/pqc_{split}_seed${{SEED}}.json"
+  fi
   echo "===PQC_RESULT_BEGIN:pqc_{split}_seed${{SEED}}==="
   python3 -c "import json; d=json.load(open('/tmp/eval_out/pqc_{split}_seed${{SEED}}.json')); print(json.dumps(d['summary']))"
   echo "===PQC_RESULT_END:pqc_{split}_seed${{SEED}}==="
@@ -203,7 +214,7 @@ def main() -> None:
     p.add_argument("--temperature", type=float, default=1.0)
     p.add_argument("--max-tokens", type=int, default=4096)
     p.add_argument("--image", default="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0")
-    p.add_argument("--bucket", default="", help="Optional HF bucket to mount at /outputs (e.g. zlaabsi/halo-runs)")
+    p.add_argument("--bucket", default="zlaabsi/halo-runs", help="HF bucket to mount at /outputs for saving full per-item eval trajectories")
     p.add_argument("--no-general", action="store_true")
     p.add_argument("--probe-only", action="store_true")
     args = p.parse_args()

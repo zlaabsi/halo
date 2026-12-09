@@ -277,10 +277,16 @@ def _grade_t4_protocol_migration(task: dict[str, Any], submission: str) -> tuple
     if ans.get("requires_patched_code"):
         patched = payload.get("patched_code", "")
         if isinstance(patched, str) and patched.strip():
-            # Verify required defensive markers and absence of forbidden patterns
+            # Verify valid Python 3.12 syntax + required defensive markers + absence of forbidden patterns
+            try:
+                import ast as _ast
+                _ast.parse(patched)
+                syntax_ok = True
+            except SyntaxError:
+                syntax_ok = False
             req_ok = all(re.search(pat, patched) for pat in ans.get("required_patterns", []))
             forb_ok = not any(re.search(pat, patched) for pat in ans.get("forbidden_patterns", []))
-            checks["patched_code_rules"] = req_ok and forb_ok
+            checks["patched_code_rules"] = syntax_ok and req_ok and forb_ok
         else:
             checks["patched_code_rules"] = False
 
