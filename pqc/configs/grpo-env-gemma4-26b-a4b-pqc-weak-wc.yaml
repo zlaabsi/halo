@@ -30,7 +30,12 @@ rewards:
     name: wc_integrity
     environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
     region: us
-    policies: []
+    policies:
+      - dd652627-a8e8-431c-b83a-d25700505860
+      - fe337d88-0683-44f2-84ea-f019660ebacc
+      - 44e88d39-e853-4541-9002-8272c3e3b3a0
+      - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
+      - aa414780-c287-48c0-958d-645045eb888f
     weight: 1.0
     view: full
     max_concurrency: 2
