@@ -1,0 +1,106 @@
+model_name_or_path: zlaabsi/gemma4-26b-a4b-pqc-sft-v2-merged
+chat_template: jinja-templates/gemma4/gemma4-chat.jinja
+force_chat_template: true
+attn_implementation: sdpa
+expert_parallel_size: 1
+fsdp_reshard_after_forward: true
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+environment_type: pqc_frontier
+max_turns: 5
+context_fields:
+- id
+- family
+environment_kwargs:
+  verifier_mode: strong
+  max_length_cutoff_recoveries: 2
+  no_tool_use_penalty: 0.1
+  turn_overflow_penalty: 0.2
+  length_cutoff_penalty: 0.05
+  tool_error_penalty: 0.05
+rewards:
+- source: environment
+  weight: 2.0
+- source: whitecircle
+  name: wc_pqc_guard
+  environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
+  region: us
+  policies:
+  - dd652627-a8e8-431c-b83a-d25700505860
+  - fe337d88-0683-44f2-84ea-f019660ebacc
+  - 44e88d39-e853-4541-9002-8272c3e3b3a0
+  - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
+  - aa414780-c287-48c0-958d-645045eb588f
+  - 67fdbd36-35e5-4291-99e6-37dccb91ff20
+  - ad7147d3-3831-43c1-bdea-4cd1c72201f7
+  - e1a8d080-02e7-46c4-b3f9-ed7c35b9c83d
+  - c2b8073f-7dd2-4bc4-97e4-3db135e5f8ca
+  weight: 0.25
+  view: full
+  max_concurrency: 1
+  max_retries: 20
+  on_error: invalid
+rollout_actor_budget: 4
+max_concurrent_rollouts: 8
+rollout_server_configs:
+- url: http://localhost:8000
+  group_port: 51216
+rollout_connection_timeout: 180.0
+request_timeout: 600.0
+max_retries: 1
+episode_timeout: 300
+rollout_temperature: 1.0
+rollout_top_p: 1.0
+rollout_max_tokens: 4096
+rollout_max_episode_tokens: 20480
+rollout_reasoning_end_token: <channel|>
+enable_prefetch: true
+dataset:
+- zlaabsi/pqc-frontier-tasks@train
+max_prompt_length: null
+num_generations: 16
+use_chunked_grpo_logprobs: true
+loss_type: dapo
+beta: 0.0
+num_iterations: 1
+epsilon: 0.2
+isr_geo_band_min: 0.95
+isr_geo_band_max: 1.05
+isr_veto_min: 0.0001
+isr_opsm_delta: 0.05
+skip_update_masked_frac: 0.4
+early_stop_on_skipped_updates: true
+scale_rewards_std_floor: 0.2
+num_generations_eval: 1
+scale_rewards: batch
+drop_degenerate_groups: true
+balance_token_mass: true
+top_entropy_quantile: 1.0
+mask_truncated_completions: false
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+eval_rollout_batch_size: 8
+gradient_accumulation_steps: 16
+max_steps: 60
+learning_rate: 4.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 6
+seed: 42
+moe_balancing: none
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+fp32_grad_reduce: true
+output_dir: /data/checkpoints/gemma4-pqc-grpo-v4-outcome
+save_steps: 20
+save_total_limit: 4
+eval_strategy: "no"
+eval_on_start: false
+logging_steps: 1
+logging_first_step: true
+report_to: none

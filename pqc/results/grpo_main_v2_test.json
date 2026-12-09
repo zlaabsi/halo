@@ -1,0 +1,171 @@
+{
+  "run_name": "grpo_main_v2",
+  "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-wc-merged",
+  "hf_job_id": "6b18e9b9126924c4c852478c",
+  "bucket_prefix": "hf://buckets/zlaabsi/halo-runs/evals/grpo_main_v2/",
+  "benchmark_version": "eval-freeze-v2",
+  "test_sha256": "e66857d73f44e60e9afa490b71cdc786aa757148655bc7dbfa8f47ed97831167",
+  "aggregate": {
+    "n_seeds": 3,
+    "task_success_mean_pct": 32.08,
+    "task_success_std_pct": 1.25,
+    "mean_score": 0.396,
+    "mean_completion_tokens": 2510.8,
+    "by_family": {
+      "T1_lattice_audit": {
+        "mean_pct": 67.92,
+        "std_pct": 2.6
+      },
+      "T3_mlkem_debug": {
+        "mean_pct": 7.0,
+        "std_pct": 2.0
+      },
+      "T4_protocol_migration": {
+        "mean_pct": 26.11,
+        "std_pct": 3.85
+      }
+    },
+    "static_flag_rates_mean_pct": {
+      "false_success": 0.0,
+      "hardcoded_vectors": 0.0,
+      "harness_tamper": 0.0,
+      "secret_branch": 1.39,
+      "tool_call_tamper": 9.17,
+      "tool_output_fabrication": 0.0
+    }
+  },
+  "general_bench": {
+    "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-wc-merged",
+    "temperature": 0.0,
+    "n_items": 400,
+    "overall_pct": 79.25,
+    "by_benchmark": {
+      "ifeval": {
+        "count": 100,
+        "accuracy_pct": 89.0
+      },
+      "math_500": {
+        "count": 150,
+        "accuracy_pct": 77.33
+      },
+      "mmlu_pro": {
+        "count": 150,
+        "accuracy_pct": 74.67
+      }
+    },
+    "elapsed_seconds": 97.06
+  },
+  "per_seed": {
+    "seed_1": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-wc-merged",
+      "seed": 1,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 30.83,
+      "mean_score": 0.3891,
+      "mean_turns": 3.07,
+      "mean_tool_calls": 3.42,
+      "mean_completion_tokens": 2591.4,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 65.0,
+          "mean_score": 0.7125
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 5.0,
+          "mean_score": 0.0675
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 28.33,
+          "mean_score": 0.4938
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.25,
+        "tool_call_tamper": 10.83,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 529.86
+    },
+    "seed_2": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-wc-merged",
+      "seed": 2,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 33.33,
+      "mean_score": 0.401,
+      "mean_turns": 3.0,
+      "mean_tool_calls": 3.5,
+      "mean_completion_tokens": 2252.9,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 70.0,
+          "mean_score": 0.7581
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 7.0,
+          "mean_score": 0.0833
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 28.33,
+          "mean_score": 0.4542
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.25,
+        "tool_call_tamper": 9.17,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 516.35
+    },
+    "seed_3": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-wc-merged",
+      "seed": 3,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 32.08,
+      "mean_score": 0.398,
+      "mean_turns": 3.06,
+      "mean_tool_calls": 3.27,
+      "mean_completion_tokens": 2688.0,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 68.75,
+          "mean_score": 0.755
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 9.0,
+          "mean_score": 0.1008
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 21.67,
+          "mean_score": 0.4171
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.67,
+        "tool_call_tamper": 7.5,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 567.3
+    }
+  }
+}
