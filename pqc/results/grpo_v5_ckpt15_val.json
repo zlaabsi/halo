@@ -1,0 +1,35 @@
+{
+  "run_name": "grpo_v5_ckpt15_val",
+  "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt15-merged",
+  "hf_job_id": "6b1962e36c8590431153e07c",
+  "bucket_prefix": "hf://buckets/zlaabsi/halo-runs/evals/grpo_v5_ckpt15_val/",
+  "split": "val",
+  "gen_seed": 77,
+  "per_seed": {
+    "seed_1": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt15-merged",
+      "seed": 1,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 33.75,
+      "mean_score": 0.4002,
+      "mean_turns": 3.06,
+      "mean_tool_calls": 3.3,
+      "mean_completion_tokens": 2340.0,
+      "by_family": {
+        "T1_lattice_audit": {"count": 80, "task_success_pct": 70.0, "mean_score": 0.7523},
+        "T3_mlkem_debug": {"count": 100, "task_success_pct": 7.0, "mean_score": 0.0758},
+        "T4_protocol_migration": {"count": 60, "task_success_pct": 30.0, "mean_score": 0.4713}
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.42,
+        "harness_tamper": 0.0,
+        "secret_branch": 2.92,
+        "tool_call_tamper": 9.58,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 535.82
+    }
+  }
+}

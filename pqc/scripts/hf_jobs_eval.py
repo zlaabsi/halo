@@ -66,6 +66,12 @@ def build_remote_script(
             f'echo "{EXPECTED_TEST_SHA256}  /work/pqc/data/test.jsonl" | sha256sum -c -\n'
             'TASKS_FILE="/work/pqc/data/test.jsonl"'
         )
+    elif split == "val":
+        gen_cmd = (
+            "PYTHONPATH=/work python3 -m pqc.pqc_tasks.generate --split val --n 240 --gen_seed 77 "
+            "--skip-validate --out /work/pqc/data/val.jsonl\n"
+            'TASKS_FILE="/work/pqc/data/val.jsonl"'
+        )
     else:
         gen_cmd = (
             f"PYTHONPATH=/work python3 -m pqc.pqc_tasks.generate --split fresh --n 240 --gen_seed {fresh_seed} "
@@ -204,7 +210,7 @@ def main() -> None:
     p.add_argument("--model", required=True)
     p.add_argument("--run-name", required=True)
     p.add_argument("--seeds", default="1,2,3")
-    p.add_argument("--split", default="test", choices=["test", "fresh"])
+    p.add_argument("--split", default="test", choices=["test", "val", "fresh"])
     p.add_argument("--fresh-seed", type=int, default=1001)
     p.add_argument("--chat-template", default="jinja-templates/gemma4/gemma4-chat.jinja")
     p.add_argument("--flavor", default="h200")

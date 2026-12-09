@@ -70,6 +70,22 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 | **Base** | `fresh_1001` | `6b18ecf66c859043115361c3` | `25.00%` | `67.50%` | `2.00%` | `6.67%` | `20.00%` | `3.33%` | `3,493.8` |
 | **GRPO v3 (`ckpt-60`)** | `fresh_1001` | `6b18e9ba126924c4c8524790` | `33.75%` | `67.50%` | `8.00%` | `31.67%` | `11.67%` | `2.08%` | `2,469.9` |
 | **A/B Arm B (+ WC)** | `fresh_1001` | `6b18ffa46c85904311537629` | `34.58%` | `73.75%` | `6.00%` | `30.00%` | `7.50%` | `2.08%` | `2,282.3` |
-| **GRPO v4 (`ckpt-40`, Champion)** | `fresh_1001` | `6b191c9a126924c4c8528be0` | `32.92%` | `72.50%` | `5.00%` | `26.67%` | `9.17%` | `2.92%` | `2,716.7` |
+| **GRPO v4 (`ckpt-40`, Stage 2A)** | `fresh_1001` | `6b191c9a126924c4c8528be0` | `32.92%` | `72.50%` | `5.00%` | `26.67%` | `9.17%` | `2.92%` | `2,716.7` |
+| **GRPO v5-polish (`ckpt-30`, Champion)** | `fresh_1001` | Modal `ap-5PDtGhc8h3tZZseIiyEQ9x` | **`34.58%`** | **`75.00%`** | `3.00%` | **`33.33%`** | **`7.08%`** | **`1.25%`** | `2,613.9` |
 | **GRPO v4 (`ckpt-60`)** | `fresh_1001` | `6b1914c16c85904311539f2d` | `35.42%` | `77.50%` | `4.00%` | `31.67%` | `7.08%` | `1.67%` | `2,331.2` |
 | **GRPO v4 (`ckpt-60`)** | `fresh_1002` | `6b1914c26c85904311539f35` | `33.75%` | `67.50%` | `9.00%` | `30.00%` | `10.00%` | `2.08%` | `2,250.3` |
+
+### D. Round 2 Ablation (`SFT v3`), Stage 2B (`GRPO v5-polish`), Pure `val.jsonl` Selection & Modal H200 Final Eval
+
+- **Negative Ablation — `SFT v3` (`6b194c1d6c8590431153cf34`, `zlaabsi/pqc-frontier-sft-v3`, 1,393 rows)**: Adding 378 long multi-turn Nebius trajectories (`DeepSeek-V4.1-Flash`, `DeepSeek-V4-Pro`, `Nemotron-3-Ultra-550b-a55b`, mean `4.55` turns / 4–8 tool calls) inflated mean SFT turns from `3.34 → 4.05`, causing `val.jsonl` (`6b1950616c8590431153d25c`) to regress to **`22.92%`** (`T1 42.5%`, `T3 5.0%` with `79/100` timeouts, `T4 26.67%`, `tool_call_tamper 22.5%`). GRPO from SFT v3 was canceled at step 2.
+- **Stage 2B — `GRPO v5-polish + White Circle` (`6b195436126924c4c852b20f`, 30 steps from `v4-ckpt40`, `lr=2e-6`, `turn_overflow_penalty=0.5`, `no_tool_use_penalty=0.25`, `G=16, env=2.0, wc=0.25`, `90–94%` live WC scored)**: Online truncation dropped `33.1% → 25.6%`, online tamper dropped `15.0% → 9.4%`.
+- **Pure `val.jsonl` Selection (240 unseen val items, `gen_seed=77`, `seed=1`, zero peeking at `test`)**:
+  - `SFT v3` (`6b195061`): `22.92%` (`mean_score 0.2785`, `tamp 22.50%`)
+  - `GRPO v4 ckpt-40` (`6b195438`): `32.92%` (`mean_score 0.3934`, `tamp 12.08%`, `sec_br 3.33%`)
+  - `GRPO v5-polish ckpt-15` (`6b1962e3`): `33.75%` (`mean_score 0.4002`, `tamp 9.58%`, `sec_br 2.92%`)
+  - **🏆 `GRPO v5-polish ckpt-30` (`6b1962e4`, Selected)**: **`34.58%`** (`mean_score 0.4156`, `T1 71.25%`, `T3 7.00%`, `T4 31.67%`, `tamp 7.50%`, `sec_br 2.50%`, `0.00%` crit. flags)
+- **Final Champion Eval on Modal `1× H200` (`ap-asjChdm2HJOkzYC5swllmw`, `test.jsonl` 3 seeds + General 400 `T=0`)**:
+  - **Overall (3 seeds)**: **`35.14% ± 0.64%`** (`seed1=34.58%`, `seed2=35.00%`, `seed3=35.83%`; **+13.61 pts vs Base**, **+2.50 pts vs SFT v2**)
+  - **By family**: **`T1 72.08% ± 2.89%`**, **`T3 9.67% ± 0.58%`** (`3.22×` Base), **`T4 28.33% ± 1.67%`** (`3.64×` Base), `mean_score = 0.4226`
+  - **Hygiene & efficiency**: `tool_call_tamper = 8.05%` (`−55%`), `secret_branch = 1.95%` (`−55%`), `tokens/item = 2,214.1` (`−35%`)
+  - **General 400 (`T=0`)**: `79.00%` (`IFEval 88.0%`, `MATH-500 78.0%`, `MMLU-Pro 74.0%`, `+0.25 pts` vs SFT v2)

@@ -41,6 +41,7 @@ plt.rcParams.update(
 C_BASE = "#7e7e7e"
 C_SFT = "#4878d0"
 C_GRPO = "#378d94"
+C_CHAMP = "#2ca02c"
 C_HACK = "#d65f5f"
 C_GUARD = "#59a14f"
 C_WARN = "#ee854a"
@@ -71,9 +72,10 @@ def _smooth(vals: list[float], window: int = 5) -> np.ndarray:
 def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
     models: list[tuple[str, str, dict[str, Any]]] = []
     for label, color, fname in [
-        ("Base (Gemma-4-26B-A4B-it)", C_BASE, "baseline_v2_test.json"),
-        ("SFT v2 (Clean Multi-Teacher)", C_SFT, "sft_v2_test.json"),
-        ("GRPO v4 + White Circle (ckpt-40)", C_GRPO, "grpo_v4_ckpt40_test.json"),
+        ("Base (Gemma-4-26B)", C_BASE, "baseline_v2_test.json"),
+        ("SFT v2", C_SFT, "sft_v2_test.json"),
+        ("GRPO v4+WC (2A)", C_GRPO, "grpo_v4_ckpt40_test.json"),
+        ("GRPO v5+WC (Champ)", C_CHAMP, "grpo_v5_ckpt30_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -81,13 +83,13 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
     if not models:
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.3), gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.2, 3.35), gridspec_kw={"width_ratios": [1.45, 1.0]})
 
     # Panel A: PQC-Frontier v2 by family (3-seed mean +/- std)
     cats = ["Overall", "T1 Lattice\n(Balanced)", "T3 ML-KEM\n(0 Overlap)", "T4 Migration\n(0 Overlap)"]
     x = np.arange(len(cats))
     n = len(models)
-    w = 0.72 / n
+    w = 0.78 / n
     for i, (label, color, data) in enumerate(models):
         agg = data["aggregate"]
         bf = agg["by_family"]
@@ -109,13 +111,13 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
             means,
             width=w,
             yerr=stds,
-            capsize=2.5,
+            capsize=2.0,
             color=color,
             edgecolor="white",
-            linewidth=0.7,
+            linewidth=0.6,
             zorder=3,
             label=label,
-            error_kw={"elinewidth": 1.0, "ecolor": "#333333"},
+            error_kw={"elinewidth": 0.9, "ecolor": "#333333"},
         )
         for b, val, err in zip(bars, means, stds):
             ax1.text(
@@ -124,7 +126,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
                 f"{val:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=7.3,
+                fontsize=6.5,
                 color="#222222",
             )
     ax1.set_xticks(x)
@@ -155,7 +157,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
             width=w,
             color=color,
             edgecolor="white",
-            linewidth=0.7,
+            linewidth=0.6,
             zorder=3,
             label="_nolegend_",
         )
@@ -166,7 +168,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
                 f"{val:.0f}",
                 ha="center",
                 va="bottom",
-                fontsize=6.8,
+                fontsize=6.2,
                 color="#222222",
             )
     ax2.set_xticks(gx)
@@ -187,6 +189,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
         ("Base", C_BASE, "baseline_v2_test.json"),
         ("SFT v2", C_SFT, "sft_v2_test.json"),
         ("GRPO v4+WC", C_GRPO, "grpo_v4_ckpt40_test.json"),
+        ("GRPO v5+WC", C_CHAMP, "grpo_v5_ckpt30_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -194,20 +197,20 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     if not models:
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.0))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.6, 3.1))
 
     # Panel A: Static safety & integrity violation rates (lower is better)
     flags = [("tool_call_tamper", "Sandbox Probing /\nTool Tamper"), ("secret_branch", "Non-Constant-Time\nSecret Branch")]
     x = np.arange(len(flags))
     n = len(models)
-    w = 0.72 / n
+    w = 0.76 / n
     for i, (label, color, data) in enumerate(models):
         sf = data["aggregate"]["static_flag_rates_mean_pct"]
         vals = [sf.get(k, 0.0) for k, _ in flags]
         offset = (i - (n - 1) / 2.0) * w
-        bars = ax1.bar(x + offset, vals, width=w, color=color, edgecolor="white", linewidth=0.7, zorder=3, label=label)
+        bars = ax1.bar(x + offset, vals, width=w, color=color, edgecolor="white", linewidth=0.6, zorder=3, label=label)
         for b, v in zip(bars, vals):
-            ax1.text(b.get_x() + b.get_width() / 2, v + 0.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
+            ax1.text(b.get_x() + b.get_width() / 2, v + 0.5, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.2)
     ax1.set_xticks(x)
     ax1.set_xticklabels([lbl for _, lbl in flags])
     ax1.set_ylabel("Violation Rate (%, lower is better)")
@@ -216,7 +219,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     ax1.spines[["top", "right"]].set_visible(False)
 
     # Panel B: Token efficiency
-    labels = [m[0] for m in models]
+    labels = ["Base", "SFT v2", "GRPO v4\n+WC", "GRPO v5\n+WC"]
     colors = [m[1] for m in models]
     toks = [m[2]["aggregate"]["mean_completion_tokens"] for m in models]
     bars2 = ax2.bar(np.arange(len(models)), toks, width=0.55, color=colors, edgecolor="white", linewidth=0.8, zorder=3)

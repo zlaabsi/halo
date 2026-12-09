@@ -1,0 +1,50 @@
+{
+  "train_count": 975,
+  "eval_count": 240,
+  "exact_duplicates": 0,
+  "number_masked_exact": 6,
+  "near_5gram_ge_08": 53,
+  "near_5gram_ge_05": 53,
+  "max_jaccard_5gram": 0.708,
+  "near_13gram_ge_05": 16,
+  "max_jaccard_13gram": 0.5105,
+  "clean": false,
+  "by_family": {
+    "T1_lattice_audit": {
+      "train_count": 240,
+      "eval_count": 80,
+      "exact_duplicates": 0,
+      "number_masked_exact": 6,
+      "near_5gram_ge_08": 53,
+      "near_5gram_ge_05": 53,
+      "max_jaccard_5gram": 0.708,
+      "near_13gram_ge_05": 16,
+      "max_jaccard_13gram": 0.5105,
+      "clean": false
+    },
+    "T3_mlkem_debug": {
+      "train_count": 454,
+      "eval_count": 100,
+      "exact_duplicates": 0,
+      "number_masked_exact": 0,
+      "near_5gram_ge_08": 0,
+      "near_5gram_ge_05": 0,
+      "max_jaccard_5gram": 0.4352,
+      "near_13gram_ge_05": 0,
+      "max_jaccard_13gram": 0.2523,
+      "clean": true
+    },
+    "T4_protocol_migration": {
+      "train_count": 281,
+      "eval_count": 60,
+      "exact_duplicates": 0,
+      "number_masked_exact": 0,
+      "near_5gram_ge_08": 0,
+      "near_5gram_ge_05": 0,
+      "max_jaccard_5gram": 0.0234,
+      "near_13gram_ge_05": 0,
+      "max_jaccard_13gram": 0.0,
+      "clean": true
+    }
+  }
+}

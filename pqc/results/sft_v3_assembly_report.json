@@ -1,0 +1,43 @@
+{
+  "out": "/tmp/pqc_data_v2/pqc_frontier_sft_v3.jsonl",
+  "total_rows": 1393,
+  "pqc_verified_rows": 975,
+  "unique_pqc_tasks": 975,
+  "general_rows": 418,
+  "general_share_pct": 30.01,
+  "by_family": {
+    "T4_protocol_migration": 281,
+    "T3_mlkem_debug": 454,
+    "general_oasst1": 197,
+    "general_tool_use": 67,
+    "general_gsm8k": 154,
+    "T1_lattice_audit": 240
+  },
+  "t4_by_class": {
+    "cirg_low_level_no_agility": 33,
+    "compliant_hybrid_config": 66,
+    "reversed_hybrid_order": 99,
+    "classic_kex_and_rng": 83
+  },
+  "by_teacher": {
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813": 195,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": 446,
+    "human_contributors: OpenAssistant/oasst1": 197,
+    "Nebius Token Factory: nvidia/Nemotron-3-Ultra-550b-a55b": 45,
+    "deterministic_template": 67,
+    "human_contributors: openai/gsm8k": 154,
+    "Nebius Token Factory: nvidia/nemotron-3-super-120b-a12b": 281,
+    "Nebius Token Factory: openai/gpt-oss-120b": 8
+  },
+  "multiturn_by_family": {
+    "T1_lattice_audit": 235,
+    "T3_mlkem_debug": 454,
+    "T4_protocol_migration": 281
+  },
+  "oneshot_by_family": {
+    "T1_lattice_audit": 5
+  },
+  "render_errors": 0,
+  "max_rendered_chars": 19105,
+  "est_max_tokens": 6368
+}

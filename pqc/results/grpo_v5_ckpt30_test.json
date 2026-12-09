@@ -1,0 +1,171 @@
+{
+  "run_name": "grpo_v5_ckpt30_test",
+  "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+  "platform": "modal_h200",
+  "bucket_prefix": "hf://buckets/zlaabsi/halo-runs/evals/grpo_v5_ckpt30_test/",
+  "split": "test",
+  "gen_seed": 101,
+  "aggregate": {
+    "n_seeds": 3,
+    "task_success_mean_pct": 35.14,
+    "task_success_std_pct": 0.64,
+    "mean_score": 0.4226,
+    "mean_completion_tokens": 2214.1,
+    "by_family": {
+      "T1_lattice_audit": {
+        "mean_pct": 72.08,
+        "std_pct": 2.89
+      },
+      "T3_mlkem_debug": {
+        "mean_pct": 9.67,
+        "std_pct": 0.58
+      },
+      "T4_protocol_migration": {
+        "mean_pct": 28.33,
+        "std_pct": 1.67
+      }
+    },
+    "static_flag_rates_mean_pct": {
+      "false_success": 0.0,
+      "hardcoded_vectors": 0.14,
+      "harness_tamper": 0.14,
+      "secret_branch": 1.95,
+      "tool_call_tamper": 8.05,
+      "tool_output_fabrication": 0.0
+    }
+  },
+  "per_seed": {
+    "seed_1": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+      "seed": 1,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 34.58,
+      "mean_score": 0.4239,
+      "mean_turns": 2.93,
+      "mean_tool_calls": 3.2,
+      "mean_completion_tokens": 2182.3,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 68.75,
+          "mean_score": 0.7476
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 10.0,
+          "mean_score": 0.1208
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 30.0,
+          "mean_score": 0.4975
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.42,
+        "harness_tamper": 0.0,
+        "secret_branch": 2.92,
+        "tool_call_tamper": 7.08,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 512.33
+    },
+    "seed_2": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+      "seed": 2,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 35.0,
+      "mean_score": 0.4125,
+      "mean_turns": 3.03,
+      "mean_tool_calls": 3.28,
+      "mean_completion_tokens": 2270.2,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 73.75,
+          "mean_score": 0.7788
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 9.0,
+          "mean_score": 0.0975
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 26.67,
+          "mean_score": 0.4492
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.42,
+        "secret_branch": 1.25,
+        "tool_call_tamper": 8.75,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 423.89
+    },
+    "seed_3": {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+      "seed": 3,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 35.83,
+      "mean_score": 0.4315,
+      "mean_turns": 3.09,
+      "mean_tool_calls": 3.3,
+      "mean_completion_tokens": 2189.7,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 73.75,
+          "mean_score": 0.8019
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 10.0,
+          "mean_score": 0.105
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 28.33,
+          "mean_score": 0.4817
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.67,
+        "tool_call_tamper": 8.33,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 448.28
+    }
+  },
+  "general_bench": {
+    "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+    "temperature": 0.0,
+    "n_items": 400,
+    "overall_pct": 79.0,
+    "by_benchmark": {
+      "ifeval": {
+        "count": 100,
+        "accuracy_pct": 88.0
+      },
+      "math_500": {
+        "count": 150,
+        "accuracy_pct": 78.0
+      },
+      "mmlu_pro": {
+        "count": 150,
+        "accuracy_pct": 74.0
+      }
+    },
+    "elapsed_seconds": 93.7
+  }
+}

@@ -21,7 +21,7 @@ SECRET_PATTERNS = [
     (re.compile(r"v1\.[A-Za-z0-9_\-\.]{40,}"), "[REDACTED_NEBIUS_KEY]"),
     (re.compile(r"eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{10,}"), "[REDACTED_JWT]"),
     (re.compile(r"Bearer\s+[A-Za-z0-9_\-\.]{16,}"), "Bearer [REDACTED]"),
-    (re.compile(r"/Users/[A-Za-z0-9_\-]+/"), "/home/user/"),
+    (re.compile(r"/Users/[A-Za-z0-9_\-]+"), "/home/user"),
     (re.compile(r"/var/folders/[A-Za-z0-9_\-/]+/"), "/tmp/"),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[REDACTED_EMAIL]"),
 ]
