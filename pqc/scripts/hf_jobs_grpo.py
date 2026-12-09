@@ -57,6 +57,7 @@ def main() -> None:
     p.add_argument("--save-steps", type=int, default=25)
     p.add_argument("--timeout", default="3h")
     p.add_argument("--bucket", default="zlaabsi/halo-runs")
+    p.add_argument("--reuse-vllm-job", default="", help="Reuse an already-running vLLM job ID in the same network group.")
     p.add_argument("--smoke", action="store_true", help="Fast 6-step smoke test (no eval, grad_accum=4).")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args()
@@ -112,25 +113,30 @@ def main() -> None:
     if os.environ.get("WHITECIRCLE_API_KEY"):
         secrets["WHITECIRCLE_API_KEY"] = os.environ["WHITECIRCLE_API_KEY"]
 
-    vllm_job = run_job(
-        image="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
-        command=vllm_cmd,
-        flavor=args.vllm_flavor,
-        timeout=args.timeout,
-        name=f"vllm-{args.run_name}"[:63],
-        env={"VLLM_SERVER_DEV_MODE": "1", "HF_HOME": "/tmp/hf"},
-        secrets={"HF_TOKEN": token},
-        volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],
-        network_group=args.network_group,
-        network_aliases=["vllm"],
-        token=token,
-    )
-    print(f"Submitted vLLM rollout server job: {vllm_job.id} ({vllm_job.url})")
+    if args.reuse_vllm_job:
+        vllm_job_id = args.reuse_vllm_job
+        print(f"Reusing already-running vLLM rollout server job: {vllm_job_id}")
+    else:
+        vllm_job = run_job(
+            image="public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0",
+            command=vllm_cmd,
+            flavor=args.vllm_flavor,
+            timeout=args.timeout,
+            name=f"vllm-{args.run_name}"[:63],
+            env={"VLLM_SERVER_DEV_MODE": "1", "HF_HOME": "/tmp/hf"},
+            secrets={"HF_TOKEN": token},
+            volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],
+            network_group=args.network_group,
+            network_aliases=["vllm"],
+            token=token,
+        )
+        vllm_job_id = vllm_job.id
+        print(f"Submitted vLLM rollout server job: {vllm_job.id} ({vllm_job.url})")
 
     trainer_script = f"""set -euo pipefail
 cleanup_vllm() {{
   echo "=== Auto-cancelling companion vLLM job $VLLM_JOB_ID ==="
-  python3 -c 'import os; from huggingface_hub import HfApi; HfApi(token=os.environ["HF_TOKEN"]).cancel_job(os.environ["VLLM_JOB_ID"])' || true
+  python3 -c 'import os; from huggingface_hub import HfApi; HfApi(token=os.environ["HF_TOKEN"]).cancel_job(job_id=os.environ["VLLM_JOB_ID"])' || true
 }}
 trap cleanup_vllm EXIT
 
@@ -161,11 +167,11 @@ fi
 export VLLM_URL
 python3 - <<'PY_PATCH'
 import os, yaml
-cfg_path = {shlex.quote('/workspace/' + args.config)}
+cfg_path = {('/workspace/' + args.config)!r}
 cfg = yaml.safe_load(open(cfg_path))
-cfg["model_name_or_path"] = {shlex.quote(args.model)}
+cfg["model_name_or_path"] = {args.model!r}
 cfg["chat_template"] = "/outputs/templates/gemma4-chat.jinja"
-cfg["output_dir"] = {shlex.quote('/outputs/checkpoints/' + args.run_name)}
+cfg["output_dir"] = {('/outputs/checkpoints/' + args.run_name)!r}
 cfg["max_steps"] = {args.max_steps}
 cfg["gradient_accumulation_steps"] = {args.grad_accum}
 cfg["save_steps"] = {args.save_steps}
@@ -196,7 +202,7 @@ echo "=== GRPO COMPLETE ==="
         env={
             "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
             "HF_HOME": "/tmp/hf",
-            "VLLM_JOB_ID": vllm_job.id,
+            "VLLM_JOB_ID": vllm_job_id,
         },
         secrets=secrets,
         volumes=[Volume(type="bucket", source=args.bucket, mount_path="/outputs")],

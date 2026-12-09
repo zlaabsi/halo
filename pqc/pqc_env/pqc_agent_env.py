@@ -8,7 +8,6 @@ from typing import Any
 from halo.environments.episodes.episode_scoring import EpisodeGrade
 from halo.environments.episodes.messages import (
     EPISODE_INVALID_KEY,
-    EPISODE_INVALID_REASON_KEY,
     StepOutcome,
 )
 from halo.environments.protocols.native_tool_use import NativeToolUseEnvironment, _ACTIVE_TRAJECTORY
@@ -131,7 +130,7 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
         task = trajectory.info.get("pqc_task") or {}
         if not task.get("answer"):
             trajectory.info[EPISODE_INVALID_KEY] = True
-            trajectory.info[EPISODE_INVALID_REASON_KEY] = "missing_answer"
+            trajectory.info["episode_invalid_reason"] = "missing_answer"
             return EpisodeGrade(0.0)
         # Collect run_python code arguments across turns for anti-tamper checks
         tool_codes: list[str] = list(trajectory.info.get("pqc_tool_codes") or [])
