@@ -63,9 +63,9 @@ def main() -> None:
     args = p.parse_args()
 
     if args.smoke:
-        args.max_steps = 6
-        args.grad_accum = 4
-        args.save_steps = 6
+        args.max_steps = 5
+        args.grad_accum = 8
+        args.save_steps = 5
         args.timeout = "45m"
 
     repo_root = Path(__file__).resolve().parents[2]
