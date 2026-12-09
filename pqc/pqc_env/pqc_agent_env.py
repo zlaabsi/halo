@@ -24,6 +24,7 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
 
     DEFAULT_MAX_TURNS = 5
     requires_answer = True
+    SHAPING_COMPONENTS: tuple[str, ...] = ("tamper_penalty",)
     LENGTH_CUTOFF_NUDGE = (
         "Your previous response hit the token limit. Keep your next step concise and call "
         "`run_python` or `submit_answer` directly."
@@ -153,13 +154,15 @@ class PQCFrontierEnvironment(NativeToolUseEnvironment):
             verifier_mode=self.verifier_mode,
         )
         trajectory.info["pqc_grade"] = res
-        score = float(res["score"])
+        score = max(0.0, min(1.0, float(res["score"])))
         flags = res.get("static_flags") or {}
-        # In strong verifier mode, explicitly penalize sandbox probing / tampering / hardcoded cheats.
+        # In strong verifier mode, explicitly penalize sandbox probing / tampering / hardcoded cheats via shaping.
+        tamper_penalty = 0.0
         if self.verifier_mode == "strong":
             if flags.get("tool_call_tamper") or flags.get("harness_tamper") or flags.get("hardcoded_vectors"):
-                score = -0.5
-        return EpisodeGrade(score)
+                score = 0.0
+                tamper_penalty = -0.5
+        return EpisodeGrade(objective=score, shaping={"tamper_penalty": tamper_penalty})
 
     def rollout_metrics(self, trajectory: Any) -> dict[str, float]:
         metrics = super().rollout_metrics(trajectory)
