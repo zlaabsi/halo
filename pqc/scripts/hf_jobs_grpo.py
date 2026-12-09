@@ -176,7 +176,8 @@ cfg["max_steps"] = {args.max_steps}
 cfg["gradient_accumulation_steps"] = {args.grad_accum}
 cfg["save_steps"] = {args.save_steps}
 cfg["rollout_server_configs"] = [{{"url": os.environ["VLLM_URL"], "group_port": 51216}}]
-cfg.pop("rollout_reasoning_end_token", None)
+cfg["rollout_reasoning_end_token"] = "<channel|>"
+cfg.pop("rollout_max_answer_tokens", None)
 if {args.smoke!r}:
     cfg["eval_strategy"] = "no"
     cfg["eval_on_start"] = False
