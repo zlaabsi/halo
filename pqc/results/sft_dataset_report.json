@@ -1,0 +1,37 @@
+{
+  "out": "/tmp/pqc_data_final/pqc_frontier_sft_train.jsonl",
+  "total_rows": 2057,
+  "pqc_verified_rows": 1481,
+  "unique_pqc_tasks": 1304,
+  "general_rows": 576,
+  "general_share_pct": 28.0,
+  "by_family": {
+    "T2_formal_audit": 448,
+    "general_ultrachat": 327,
+    "T3_mlkem_debug": 412,
+    "T4_protocol_migration": 249,
+    "T1_lattice_audit": 372,
+    "general_gsm8k": 173,
+    "general_tool_use": 76
+  },
+  "by_teacher": {
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": 502,
+    "HuggingFaceH4/ultrachat_200k": 327,
+    "Nebius Token Factory: nvidia/nemotron-3-super-120b-a12b": 588,
+    "openai/gsm8k": 173,
+    "Nebius Token Factory: openai/gpt-oss-120b": 160,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813": 227,
+    "deterministic_template": 76,
+    "Nebius Token Factory: Qwen/Qwen3.8-27B": 2,
+    "Nebius Token Factory: moonshotai/Kimi-K3.1-Pro": 2
+  },
+  "gemma4_jinja_check": {
+    "rows_checked": 2057,
+    "rows_rendered_ok": 2057,
+    "render_errors": 0,
+    "sample_errors": [],
+    "p95_rendered_chars": 9483,
+    "max_rendered_chars": 16080,
+    "est_max_tokens": 4594
+  }
+}

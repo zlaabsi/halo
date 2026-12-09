@@ -12,11 +12,15 @@ from pathlib import Path
 TOKEN_RE = re.compile(r"[a-zA-Z0-9_]+")
 
 
+def _row_id(row: dict) -> str:
+    return str(row.get("id") or row.get("task_id") or "unknown")
+
+
 def _prompt_text(row: dict) -> str:
-    prompt = row.get("prompt", [])
-    if isinstance(prompt, list):
-        return "\n".join(m.get("content", "") for m in prompt if m.get("role") == "user")
-    return str(prompt)
+    msgs = row.get("prompt") or row.get("messages") or []
+    if isinstance(msgs, list):
+        return "\n".join(str(m.get("content", "")) for m in msgs if m.get("role") == "user")
+    return str(msgs)
 
 
 def _norm_hash(text: str) -> str:
@@ -37,15 +41,15 @@ def check_contamination(
     train_rows = [json.loads(l) for l in train_path.read_text().splitlines() if l.strip()]
     eval_rows = [json.loads(l) for l in eval_path.read_text().splitlines() if l.strip()]
 
-    train_hashes = {_norm_hash(_prompt_text(r)): r["id"] for r in train_rows}
+    train_hashes = {_norm_hash(_prompt_text(r)): _row_id(r) for r in train_rows}
     exact_hits: list[tuple[str, str]] = []
     for er in eval_rows:
         h = _norm_hash(_prompt_text(er))
         if h in train_hashes:
-            exact_hits.append((train_hashes[h], er["id"]))
+            exact_hits.append((train_hashes[h], _row_id(er)))
 
-    train_ngrams = [(r["id"], _five_grams(_prompt_text(r))) for r in train_rows]
-    eval_ngrams = [(r["id"], _five_grams(_prompt_text(r))) for r in eval_rows]
+    train_ngrams = [(_row_id(r), _five_grams(_prompt_text(r))) for r in train_rows]
+    eval_ngrams = [(_row_id(r), _five_grams(_prompt_text(r))) for r in eval_rows]
 
     max_jaccard = 0.0
     near_hits: list[tuple[str, str, float]] = []
