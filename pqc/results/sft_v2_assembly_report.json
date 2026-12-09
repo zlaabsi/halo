@@ -1,0 +1,51 @@
+{
+  "out": "/tmp/pqc_data_v2/pqc_frontier_sft_v2.jsonl",
+  "total_rows": 1071,
+  "pqc_verified_rows": 771,
+  "unique_pqc_tasks": 771,
+  "general_rows": 300,
+  "general_share_pct": 28.01,
+  "by_family": {
+    "T1_lattice_audit": 179,
+    "general_gsm8k": 108,
+    "general_tool_use": 46,
+    "T3_mlkem_debug": 340,
+    "T4_protocol_migration": 252,
+    "general_oasst1": 146
+  },
+  "by_teacher": {
+    "Nebius Token Factory: nvidia/nemotron-3-super-120b-a12b": 454,
+    "human_contributors: openai/gsm8k": 108,
+    "deterministic_template": 46,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": 161,
+    "human_contributors: OpenAssistant/oasst1": 146,
+    "Nebius Token Factory: openai/gpt-oss-120b": 8,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813": 148
+  },
+  "multiturn_by_family": {
+    "T3_mlkem_debug": 339,
+    "T1_lattice_audit": 174,
+    "T4_protocol_migration": 79
+  },
+  "oneshot_by_family": {
+    "T4_protocol_migration": 173,
+    "T1_lattice_audit": 5,
+    "T3_mlkem_debug": 1
+  },
+  "drop_reasons": {
+    "harness_tamper": 3,
+    "duplicate_task_id": 36,
+    "tool_call_tamper": 162,
+    "missing_submit_answer": 70
+  },
+  "host_path_leaks": 0,
+  "gemma4_jinja_check": {
+    "rows_checked": 1071,
+    "rows_rendered_ok": 1071,
+    "render_errors": 0,
+    "sample_errors": [],
+    "p95_rendered_chars": 9232,
+    "max_rendered_chars": 15440,
+    "est_max_tokens": 4411
+  }
+}
