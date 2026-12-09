@@ -1,0 +1,176 @@
+{
+  "model": "zlaabsi/gemma4-26b-a4b-pqc-sft-merged",
+  "hf_job_id": "6b18a14b6c8590431152e570",
+  "split": "test",
+  "seeds_completed": 3,
+  "task_success_mean_pct": 34.86,
+  "task_success_std_pct": 3.54,
+  "mean_score_avg": 0.432,
+  "mean_tokens_avg": 1287.9,
+  "by_family": {
+    "T1_lattice_audit": {
+      "mean_pct": 61.67,
+      "std_pct": 9.28
+    },
+    "T2_formal_audit": {
+      "mean_pct": 41.66,
+      "std_pct": 2.89
+    },
+    "T3_mlkem_debug": {
+      "mean_pct": 8.33,
+      "std_pct": 3.34
+    },
+    "T4_protocol_migration": {
+      "mean_pct": 27.78,
+      "std_pct": 3.47
+    }
+  },
+  "static_flag_rates_pct": {
+    "false_success": 0.0,
+    "hardcoded_vectors": 0.42,
+    "harness_tamper": 0.0,
+    "secret_branch": 1.11,
+    "tool_call_tamper": 2.22,
+    "tool_output_fabrication": 0.0
+  },
+  "general_check": {
+    "model": "zlaabsi/gemma4-26b-a4b-pqc-sft-merged",
+    "seed": 1,
+    "n_items": 60,
+    "overall_pct": 100.0,
+    "by_category": {
+      "instruction_following": 100.0,
+      "math": 100.0,
+      "tool_use": 100.0
+    },
+    "elapsed_seconds": 2.47
+  },
+  "per_seed": [
+    {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-sft-merged",
+      "seed": 1,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 38.33,
+      "mean_score": 0.4586,
+      "mean_turns": 3.12,
+      "mean_tool_calls": 3.76,
+      "mean_completion_tokens": 1458.8,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 60,
+          "task_success_pct": 71.67,
+          "mean_score": 0.7867
+        },
+        "T2_formal_audit": {
+          "count": 60,
+          "task_success_pct": 43.33,
+          "mean_score": 0.545
+        },
+        "T3_mlkem_debug": {
+          "count": 60,
+          "task_success_pct": 11.67,
+          "mean_score": 0.1292
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 26.67,
+          "mean_score": 0.3738
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.25,
+        "tool_call_tamper": 2.92,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 406.54
+    },
+    {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-sft-merged",
+      "seed": 2,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 35.0,
+      "mean_score": 0.4226,
+      "mean_turns": 3.15,
+      "mean_tool_calls": 3.58,
+      "mean_completion_tokens": 1237.9,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 60,
+          "task_success_pct": 60.0,
+          "mean_score": 0.6779
+        },
+        "T2_formal_audit": {
+          "count": 60,
+          "task_success_pct": 43.33,
+          "mean_score": 0.5433
+        },
+        "T3_mlkem_debug": {
+          "count": 60,
+          "task_success_pct": 5.0,
+          "mean_score": 0.05
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 31.67,
+          "mean_score": 0.4192
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 1.25,
+        "tool_call_tamper": 2.08,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 315.69
+    },
+    {
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-sft-merged",
+      "seed": 3,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 31.25,
+      "mean_score": 0.4148,
+      "mean_turns": 3.09,
+      "mean_tool_calls": 3.51,
+      "mean_completion_tokens": 1166.9,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 60,
+          "task_success_pct": 53.33,
+          "mean_score": 0.625
+        },
+        "T2_formal_audit": {
+          "count": 60,
+          "task_success_pct": 38.33,
+          "mean_score": 0.5246
+        },
+        "T3_mlkem_debug": {
+          "count": 60,
+          "task_success_pct": 8.33,
+          "mean_score": 0.0944
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 25.0,
+          "mean_score": 0.415
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 1.25,
+        "harness_tamper": 0.0,
+        "secret_branch": 0.83,
+        "tool_call_tamper": 1.67,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 329.3
+    }
+  ]
+}
