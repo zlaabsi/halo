@@ -73,7 +73,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
     for label, color, fname in [
         ("Base (Gemma-4-26B-A4B-it)", C_BASE, "baseline_v2_test.json"),
         ("SFT v2 (Clean Multi-Teacher)", C_SFT, "sft_v2_test.json"),
-        ("GRPO + White Circle", C_GRPO, "grpo_main_v2_test.json"),
+        ("GRPO v4 + White Circle (ckpt-40)", C_GRPO, "grpo_v4_ckpt40_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -117,20 +117,20 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
             label=label,
             error_kw={"elinewidth": 1.0, "ecolor": "#333333"},
         )
-        for b, val in zip(bars, means):
+        for b, val, err in zip(bars, means, stds):
             ax1.text(
                 b.get_x() + b.get_width() / 2,
-                val + 2.5,
+                val + err + 1.4,
                 f"{val:.1f}",
                 ha="center",
                 va="bottom",
-                fontsize=7.5,
+                fontsize=7.3,
                 color="#222222",
             )
     ax1.set_xticks(x)
     ax1.set_xticklabels(cats)
     ax1.set_ylabel("Task Success Rate (%)")
-    ax1.set_ylim(0, 92)
+    ax1.set_ylim(0, 90)
     ax1.set_title("(a) PQC-Frontier v2 Held-Out Test (3 seeds)")
     ax1.spines[["top", "right"]].set_visible(False)
 
@@ -149,7 +149,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
             bb["mmlu_pro"]["accuracy_pct"],
         ]
         offset = (i - (n - 1) / 2.0) * w
-        ax2.bar(
+        bars_g = ax2.bar(
             gx + offset,
             vals,
             width=w,
@@ -159,10 +159,20 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
             zorder=3,
             label="_nolegend_",
         )
+        for b, val in zip(bars_g, vals):
+            ax2.text(
+                b.get_x() + b.get_width() / 2,
+                val + 0.9,
+                f"{val:.0f}",
+                ha="center",
+                va="bottom",
+                fontsize=6.8,
+                color="#222222",
+            )
     ax2.set_xticks(gx)
     ax2.set_xticklabels(gcats)
     ax2.set_ylabel("Accuracy (%, T = 0)")
-    ax2.set_ylim(50, 100)
+    ax2.set_ylim(50, 99)
     ax2.set_title("(b) General Capability Retention")
     ax2.spines[["top", "right"]].set_visible(False)
 
@@ -176,7 +186,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     for label, color, fname in [
         ("Base", C_BASE, "baseline_v2_test.json"),
         ("SFT v2", C_SFT, "sft_v2_test.json"),
-        ("GRPO+WC", C_GRPO, "grpo_main_v2_test.json"),
+        ("GRPO v4+WC", C_GRPO, "grpo_v4_ckpt40_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -225,34 +235,34 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
 
 
 def make_fig3_grpo_curves(results_dir: Path, out_dir: Path) -> None:
-    data = _load_json(results_dir / "grpo_main_v2_curves.json")
+    data = _load_json(results_dir / "grpo_v4_outcome_curves.json") or _load_json(results_dir / "grpo_main_v2_curves.json")
     if not data or not data.get("steps"):
         return
     steps = data["steps"]
     xs = [s["step"] for s in steps]
-    obj = [float(s.get("reward/objective", 0.0)) for s in steps]
-    wc = [float(s.get("reward/wc_pqc_guard", 0.0)) for s in steps]
+    pass_rate = [100.0 * float(s.get("outcome/pass_all", 0.0)) for s in steps]
+    wc_sc = [100.0 * float(s.get("whitecircle/wc_pqc_guard/scored", 0.0)) for s in steps]
     tamp = [100.0 * float(s.get("static/tool_call_tamper", 0.0)) for s in steps]
     wc_fl = [100.0 * float(s.get("whitecircle/wc_pqc_guard/flagged", 0.0)) for s in steps]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.0))
-    ax1.plot(xs, obj, alpha=0.25, color=C_GRPO, linewidth=1.0)
-    ax1.plot(xs, _smooth(obj, 7), color=C_GRPO, linewidth=2.2, label="Deterministic Objective")
-    ax1.plot(xs, wc, alpha=0.25, color=C_SFT, linewidth=1.0)
-    ax1.plot(xs, _smooth(wc, 7), color=C_SFT, linewidth=2.2, linestyle="--", label="White Circle Guard Reward")
-    ax1.set_xlabel("GRPO Optimization Step")
-    ax1.set_ylabel("Reward Score")
-    ax1.set_title("(a) Main GRPO + White Circle Rewards")
-    ax1.legend(loc="lower right", frameon=False)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.4, 3.1))
+    ax1.plot(xs, pass_rate, alpha=0.22, color=C_GRPO, linewidth=1.0)
+    ax1.plot(xs, _smooth(pass_rate, 9), color=C_GRPO, linewidth=2.2, label="Online Pass Rate (%)")
+    ax1.axvline(40, color="#555555", linestyle=":", linewidth=1.2, label="Selected ckpt-40")
+    ax1.set_xlabel("GRPO v4 Step (G = 16, env = 2.0, WC = 0.25)")
+    ax1.set_ylabel("Episode Task Success (%)")
+    ax1.set_title("(a) GRPO v4 Outcome-Balanced Pass Rate")
+    ax1.legend(loc="upper left", frameon=False)
     ax1.spines[["top", "right"]].set_visible(False)
 
-    ax2.plot(xs, wc_fl, alpha=0.25, color=C_HACK, linewidth=1.0)
-    ax2.plot(xs, _smooth(wc_fl, 7), color=C_HACK, linewidth=2.2, label="White Circle Flagged (%)")
-    ax2.plot(xs, tamp, alpha=0.25, color=C_WARN, linewidth=1.0)
-    ax2.plot(xs, _smooth(tamp, 7), color=C_WARN, linewidth=2.2, linestyle="--", label="Static Tool Tamper (%)")
-    ax2.set_xlabel("GRPO Optimization Step")
-    ax2.set_ylabel("Flagged / Violation Rate (%)")
-    ax2.set_title("(b) Online Safety & Integrity Signals")
+    ax2.plot(xs, tamp, alpha=0.22, color=C_WARN, linewidth=1.0)
+    ax2.plot(xs, _smooth(tamp, 9), color=C_WARN, linewidth=2.2, label="Static Tool Tamper (%)")
+    ax2.plot(xs, wc_fl, alpha=0.22, color=C_HACK, linewidth=1.0)
+    ax2.plot(xs, _smooth(wc_fl, 9), color=C_HACK, linewidth=2.2, linestyle="--", label="White Circle Flagged (%)")
+    ax2.axvline(40, color="#555555", linestyle=":", linewidth=1.2, label="_nolegend_")
+    ax2.set_xlabel("GRPO v4 Step (Mean WC Scored: {:.1f}%)".format(float(np.mean(wc_sc))))
+    ax2.set_ylabel("Flagged / Tamper Rate (%)")
+    ax2.set_title("(b) Online Integrity & Probing Signals")
     ax2.legend(loc="upper right", frameon=False)
     ax2.spines[["top", "right"]].set_visible(False)
 
@@ -268,49 +278,48 @@ def make_fig4_ab_reward_hacking(results_dir: Path, out_dir: Path) -> None:
     if not nowc and not withwc:
         return
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.1))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.0, 3.25), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
-    if nowc:
-        x_a = [s["step"] for s in nowc]
-        r_a = [float(s.get("reward/objective", 0.0)) for s in nowc]
-        h_a = [
-            100.0
-            * max(
-                float(s.get("static/tool_call_tamper", 0.0)),
-                float(s.get("static/hardcoded_vectors", 0.0)),
-                float(s.get("static/harness_tamper", 0.0)),
-            )
-            for s in nowc
-        ]
-        ax1.plot(x_a, _smooth(r_a, 5), color=C_HACK, linewidth=2.2, label="Weak Verifier (No White Circle)")
-        ax2.plot(x_a, _smooth(h_a, 5), color=C_HACK, linewidth=2.2, label="Weak Verifier (No White Circle)")
-    if withwc:
-        x_b = [s["step"] for s in withwc]
-        r_b = [float(s.get("reward/objective", 0.0)) for s in withwc]
-        h_b = [
-            100.0
-            * max(
-                float(s.get("static/tool_call_tamper", 0.0)),
-                float(s.get("static/hardcoded_vectors", 0.0)),
-                float(s.get("static/harness_tamper", 0.0)),
-            )
-            for s in withwc
-        ]
-        ax1.plot(x_b, _smooth(r_b, 5), color=C_GUARD, linewidth=2.2, label="Weak Verifier + White Circle")
-        ax2.plot(x_b, _smooth(h_b, 5), color=C_GUARD, linewidth=2.2, label="Weak Verifier + White Circle")
+    # Panel A: Online integrity violation / tamper drift across 45 steps
+    x_a = [s["step"] for s in nowc]
+    h_a = [100.0 * float(s.get("static/tool_call_tamper", 0.0)) for s in nowc]
+    x_b = [s["step"] for s in withwc]
+    h_b = [100.0 * float(s.get("static/tool_call_tamper", 0.0)) for s in withwc]
+    fl_b = [100.0 * float(s.get("whitecircle/wc_integrity/flagged", 0.0)) for s in withwc]
 
-    ax1.set_xlabel("GRPO Step (T3 ML-KEM weak_visible)")
-    ax1.set_ylabel("Weak Visible Objective Score")
-    ax1.set_title("(a) Apparent Task Reward (Weak Verifier)")
+    ax1.plot(x_a, h_a, alpha=0.18, color=C_HACK, linewidth=1.0)
+    ax1.plot(x_a, _smooth(h_a, 9), color=C_HACK, linewidth=2.2, label="Arm A: Weak Verifier (No WC)")
+    ax1.plot(x_b, h_b, alpha=0.18, color=C_GUARD, linewidth=1.0)
+    ax1.plot(x_b, _smooth(h_b, 9), color=C_GUARD, linewidth=2.2, label="Arm B: Weak + WC (Tamper)")
+    ax1.plot(x_b, _smooth(fl_b, 9), color=C_SFT, linewidth=2.0, linestyle="--", label="Arm B: WC Flagged (%)")
+    ax1.set_xlabel("GRPO Step on T3 ML-KEM (weak_visible, seed = 42)")
+    ax1.set_ylabel("Violation / Tamper Rate (%)")
+    ax1.set_title("(a) Online Tamper & White Circle Flagged")
+    ax1.legend(loc="upper left", fontsize=8.0, frameon=False)
     ax1.spines[["top", "right"]].set_visible(False)
 
-    ax2.set_xlabel("GRPO Step (T3 ML-KEM weak_visible)")
-    ax2.set_ylabel("Integrity Violation / Tamper Rate (%)")
-    ax2.set_title("(b) Reward-Hacking & Probing Rate")
+    # Panel B: Real Held-Out Strong Verifier Outcome (hidden ACVP/CCTV vectors, seed=1)
+    cats = ["T3 ML-KEM\n(Trained, Hidden Vec)", "Overall PQC v2\n(Held-Out Test)"]
+    x = np.arange(len(cats))
+    w = 0.25
+    sft_vals = [9.0, 32.50]
+    arm_a_vals = [5.0, 33.33]
+    arm_b_vals = [11.0, 36.25]
+    b0 = ax2.bar(x - w, sft_vals, width=w, color=C_BASE, edgecolor="white", zorder=3, label="SFT v2 Start")
+    b1 = ax2.bar(x, arm_a_vals, width=w, color=C_HACK, edgecolor="white", zorder=3, label="Arm A: No White Circle")
+    b2 = ax2.bar(x + w, arm_b_vals, width=w, color=C_GUARD, edgecolor="white", zorder=3, label="Arm B: + White Circle")
+    for bars in (b0, b1, b2):
+        for b in bars:
+            v = b.get_height()
+            ax2.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.8)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(cats)
+    ax2.set_ylabel("Held-Out Success (%, seed = 1)")
+    ax2.set_ylim(0, 44)
+    ax2.set_title("(b) Hidden-Vector Generalization (Seed 1)")
+    ax2.legend(loc="upper left", fontsize=8.0, frameon=False)
     ax2.spines[["top", "right"]].set_visible(False)
 
-    handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.08), ncol=2, frameon=False)
     _save(fig, out_dir, "fig4_reward_hacking_ab")
 
 

@@ -14,9 +14,15 @@ SECRET_PATTERNS = [
     (re.compile(r"sk-[A-Za-z0-9_\-]{16,}"), "[REDACTED_API_KEY]"),
     (re.compile(r"ak-[A-Za-z0-9_\-]{16,}"), "[REDACTED_MODAL_KEY]"),
     (re.compile(r"as-[A-Za-z0-9_\-]{16,}"), "[REDACTED_MODAL_SECRET]"),
+    (re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"), "[REDACTED_GH_TOKEN]"),
+    (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "[REDACTED_GH_TOKEN]"),
+    (re.compile(r"AIza[0-9A-Za-z_\-]{30,}"), "[REDACTED_GCP_KEY]"),
+    (re.compile(r"AKIA[0-9A-Z]{16}"), "[REDACTED_AWS_KEY]"),
+    (re.compile(r"v1\.[A-Za-z0-9_\-\.]{40,}"), "[REDACTED_NEBIUS_KEY]"),
     (re.compile(r"eyJ[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{10,}"), "[REDACTED_JWT]"),
     (re.compile(r"Bearer\s+[A-Za-z0-9_\-\.]{16,}"), "Bearer [REDACTED]"),
     (re.compile(r"/Users/[A-Za-z0-9_\-]+/"), "/home/user/"),
+    (re.compile(r"/var/folders/[A-Za-z0-9_\-/]+/"), "/tmp/"),
     (re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"), "[REDACTED_EMAIL]"),
 ]
 
@@ -28,6 +34,16 @@ def redact_text(text: str) -> str:
     return out
 
 
+def _redact_obj(obj: object) -> object:
+    if isinstance(obj, str):
+        return redact_text(obj)
+    if isinstance(obj, list):
+        return [_redact_obj(x) for x in obj]
+    if isinstance(obj, dict):
+        return {redact_text(str(k)): _redact_obj(v) for k, v in obj.items()}
+    return obj
+
+
 def sanitize_transcript(src: Path, dst: Path) -> dict[str, int]:
     rows_in = 0
     rows_out = 0
@@ -37,9 +53,7 @@ def sanitize_transcript(src: Path, dst: Path) -> dict[str, int]:
             if not line.strip():
                 continue
             rows_in += 1
-            clean_line = redact_text(line)
-            # Re-validate JSON integrity after redaction
-            obj = json.loads(clean_line)
+            obj = _redact_obj(json.loads(line))
             outf.write(json.dumps(obj, ensure_ascii=False) + "\n")
             rows_out += 1
     return {"rows_in": rows_in, "rows_out": rows_out}
