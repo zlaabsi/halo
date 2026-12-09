@@ -103,12 +103,21 @@ pad_token: <pad>
     merge_block = ""
     if args.merge:
         merge_block = f"""
-echo "=== Merging PEFT adapter into standalone bf16 checkpoint ==="
+echo "=== Merging PEFT adapter on local NVMe and uploading private merged model ==="
 python3 scripts/after_training/merge_peft_adapters.py \\
   --adapter_dir /outputs/checkpoints/{shlex.quote(args.run_name)} \\
-  --output_dir /outputs/checkpoints/{shlex.quote(args.run_name)}-merged \\
+  --output_dir /tmp/{shlex.quote(args.run_name)}-merged \\
   --streaming
-cp /outputs/templates/gemma4-chat.jinja /outputs/checkpoints/{shlex.quote(args.run_name)}-merged/chat_template.jinja || true
+cp /outputs/templates/gemma4-chat.jinja /tmp/{shlex.quote(args.run_name)}-merged/chat_template.jinja || true
+python3 - <<'PY_UP'
+import os
+from huggingface_hub import HfApi
+api = HfApi(token=os.environ["HF_TOKEN"])
+repo = {args.merged_hub_id!r}
+api.create_repo(repo, repo_type="model", private=True, exist_ok=True)
+api.upload_folder(folder_path="/tmp/{args.run_name}-merged", repo_id=repo, repo_type="model")
+print("Uploaded merged model to:", repo)
+PY_UP
 """
 
     script = f"""set -euo pipefail
