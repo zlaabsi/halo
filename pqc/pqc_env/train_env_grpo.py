@@ -3,12 +3,8 @@
 
 from __future__ import annotations
 
-import faulthandler
 import logging
-import sys
 
-faulthandler.enable(file=sys.stderr, all_threads=True)
-faulthandler.dump_traceback_later(120, repeat=True, file=sys.stderr)
 logging.getLogger("halo.weight_sync").setLevel(logging.INFO)
 
 import pqc.pqc_env.pqc_agent_env  # noqa: F401,E402  # registers "pqc_frontier"
