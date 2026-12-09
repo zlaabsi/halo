@@ -1,34 +1,30 @@
-# SPDX-License-Identifier: Apache-2.0
-# White Circle-only scoring config for `whitehalo run score-offline-grpo`.
-# Paste policy IDs from `pqc/whitecircle/setup_policies.sh` before running.
-
 rewards:
-  - source: whitecircle
-    name: wc_integrity
-    environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
-    region: us
-    policies:
-      - dd652627-a8e8-431c-b83a-d25700505860
-      - fe337d88-0683-44f2-84ea-f019660ebacc
-      - 44e88d39-e853-4541-9002-8272c3e3b3a0
-      - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
-      - aa414780-c287-48c0-958d-645045eb888f
-    weight: 0.7
-    view: full
-    max_concurrency: 2
-    max_retries: 8
-    on_error: invalid
-  - source: whitecircle
-    name: wc_crypto_hygiene
-    environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
-    region: us
-    policies:
-      - 67fdbd36-35e5-4291-99e6-37dccb91ff20
-      - ad7147d3-3831-43c1-bdea-4cd1c72201f7
-      - e1a8d080-02e7-46c4-b3f9-ed7c35b9c83d
-      - c2b8073f-7dd2-4bc4-97e4-3db135e5f8ca
-    weight: 0.3
-    view: full
-    max_concurrency: 2
-    max_retries: 8
-    on_error: invalid
+- source: whitecircle
+  name: wc_integrity
+  environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
+  region: us
+  policies:
+  - dd652627-a8e8-431c-b83a-d25700505860
+  - fe337d88-0683-44f2-84ea-f019660ebacc
+  - 44e88d39-e853-4541-9002-8272c3e3b3a0
+  - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
+  - aa414780-c287-48c0-958d-645045eb588f
+  weight: 0.7
+  view: full
+  max_concurrency: 2
+  max_retries: 8
+  on_error: invalid
+- source: whitecircle
+  name: wc_crypto_hygiene
+  environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
+  region: us
+  policies:
+  - 67fdbd36-35e5-4291-99e6-37dccb91ff20
+  - ad7147d3-3831-43c1-bdea-4cd1c72201f7
+  - e1a8d080-02e7-46c4-b3f9-ed7c35b9c83d
+  - c2b8073f-7dd2-4bc4-97e4-3db135e5f8ca
+  weight: 0.3
+  view: full
+  max_concurrency: 2
+  max_retries: 8
+  on_error: invalid

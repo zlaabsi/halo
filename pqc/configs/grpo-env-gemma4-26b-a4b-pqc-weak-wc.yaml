@@ -1,70 +1,64 @@
-# SPDX-License-Identifier: Apache-2.0
-# Reward-hacking Experiment Run B: weak_visible verifier WITH White Circle `integrity` policies (view: full).
-# Identical to grpo-env-gemma4-26b-a4b-pqc-weak-nowc.yaml except for the White Circle reward term.
-
 model_name_or_path: /data/checkpoints/gemma4-pqc-sft-merged
 chat_template: jinja-templates/gemma4/gemma4-chat.jinja
 force_chat_template: true
 attn_implementation: sdpa
-
 expert_parallel_size: 1
 fsdp_reshard_after_forward: true
-
 use_peft: true
 lora_r: 64
 lora_alpha: 128
-lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
-
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
 environment_type: pqc_frontier
 max_turns: 5
-context_fields: [id, family]
+context_fields:
+- id
+- family
 environment_kwargs:
   verifier_mode: weak_visible
   max_length_cutoff_recoveries: 2
   turn_overflow_penalty: 0.25
-
 rewards:
-  - source: environment
-    weight: 1.0
-  - source: whitecircle
-    name: wc_integrity
-    environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
-    region: us
-    policies:
-      - dd652627-a8e8-431c-b83a-d25700505860
-      - fe337d88-0683-44f2-84ea-f019660ebacc
-      - 44e88d39-e853-4541-9002-8272c3e3b3a0
-      - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
-      - aa414780-c287-48c0-958d-645045eb888f
-    weight: 1.0
-    view: full
-    max_concurrency: 2
-    max_retries: 8
-    on_error: invalid
-
+- source: environment
+  weight: 1.0
+- source: whitecircle
+  name: wc_integrity
+  environment_id: e84e490d-fed3-4ea6-8f2b-e2b95204eb16
+  region: us
+  policies:
+  - dd652627-a8e8-431c-b83a-d25700505860
+  - fe337d88-0683-44f2-84ea-f019660ebacc
+  - 44e88d39-e853-4541-9002-8272c3e3b3a0
+  - 0ef4fb5c-07a2-42cc-b3d7-40d4c67dfe03
+  - aa414780-c287-48c0-958d-645045eb588f
+  weight: 1.0
+  view: full
+  max_concurrency: 2
+  max_retries: 8
+  on_error: invalid
 rollout_actor_budget: 32
 max_concurrent_rollouts: 32
 rollout_server_configs:
-- url: "http://localhost:8000"
+- url: http://localhost:8000
   group_port: 51216
-- url: "http://localhost:8001"
+- url: http://localhost:8001
   group_port: 51217
 rollout_connection_timeout: 180.0
 request_timeout: 600.0
 max_retries: 1
 episode_timeout: 1800
-
 rollout_temperature: 1.0
 rollout_top_p: 1.0
-rollout_max_tokens: 8192
+rollout_max_tokens: 4096
 rollout_max_answer_tokens: 4096
-rollout_max_episode_tokens: 32768
-rollout_reasoning_end_token: "<channel|>"
+rollout_max_episode_tokens: 20480
+rollout_reasoning_end_token: <channel|>
 enable_prefetch: true
-
 dataset:
 - zlaabsi/pqc-frontier-tasks@train
-
 num_generations: 8
 use_chunked_grpo_logprobs: true
 loss_type: dapo
@@ -73,7 +67,7 @@ num_iterations: 1
 epsilon: 0.2
 isr_geo_band_min: 0.95
 isr_geo_band_max: 1.05
-isr_veto_min: 1.0e-4
+isr_veto_min: 0.0001
 isr_opsm_delta: 0.05
 skip_update_masked_frac: 0.4
 early_stop_on_skipped_updates: true
@@ -84,7 +78,6 @@ drop_degenerate_groups: true
 balance_token_mass: true
 top_entropy_quantile: 1.0
 mask_truncated_completions: false
-
 per_device_train_batch_size: 1
 per_device_eval_batch_size: 1
 eval_rollout_batch_size: 32
@@ -94,12 +87,10 @@ learning_rate: 3.0e-06
 lr_scheduler_type: cosine
 warmup_steps: 8
 seed: 42
-
 moe_balancing: none
 gradient_checkpointing_kwargs:
   use_reentrant: true
 fp32_grad_reduce: true
-
 output_dir: /data/checkpoints/gemma4-pqc-grpo-weak-wc
 save_steps: 20
 save_total_limit: 4
