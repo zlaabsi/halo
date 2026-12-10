@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Unit tests for Master Plan V2 zero-contamination curriculum & deterministic verifiers."""
+
+from __future__ import annotations
+
+from pqc.crypto_v2.api_audit_tasks import generate_api_audit_tasks, grade_api_audit
+from pqc.crypto_v2.blocklist import CRYPTANALYSIS_BENCH_T1_SCHEMES, check_cab_stem_leak
+from pqc.crypto_v2.cryptanalysis_tasks import ARCHETYPES, CryptanalysisWorkspace, generate_cryptanalysis_tasks, grade_cryptanalysis
+from pqc.crypto_v2.oracle_game_tasks import SYNTH_SCHEMES, OracleGameSandbox, generate_oracle_game_tasks
+
+
+def test_cab_blocklist_catches_all_stems_and_passes_synth() -> None:
+    assert len(CRYPTANALYSIS_BENCH_T1_SCHEMES) == 49
+    assert check_cab_stem_leak("Evaluating T1_feal4 and walNutDSA") == ["feal4", "walnutdsa"]
+    for name in SYNTH_SCHEMES:
+        assert check_cab_stem_leak(name) == [], f"Synthetic scheme {name} collides with CAB blocklist!"
+
+
+def test_api_audit_balanced_and_grader() -> None:
+    tasks = generate_api_audit_tasks(n=44, seed=1234)
+    assert len(tasks) == 44
+    assert sum(t["vulnerable"] for t in tasks) == 22
+    t_vuln = next(t for t in tasks if t["vulnerable"])
+    t_safe = next(t for t in tasks if not t["vulnerable"])
+    assert grade_api_audit(t_vuln, 'Analysis done. {"vulnerable": true, "category": "hardcoded_key"}')["task_success"]
+    assert not grade_api_audit(t_vuln, '{"vulnerable": false}')["task_success"]
+    assert grade_api_audit(t_safe, '{"vulnerable": false, "category": "safe"}')["task_success"]
+
+
+def test_cryptanalysis_all_archetypes_and_workspace() -> None:
+    tasks = generate_cryptanalysis_tasks(n=60, seed=5555)
+    assert len({t["archetype"] for t in tasks}) == len(ARCHETYPES)
+    t0 = tasks[0]
+    ws = CryptanalysisWorkspace(t0)
+    try:
+        out = ws.run_python("import os; print(sorted(os.listdir('.')))")
+        assert "challenge.py" in out and "output.txt" in out
+        assert t0["flag"] not in out
+    finally:
+        ws.cleanup()
+    assert grade_cryptanalysis(t0, t0["flag"])["task_success"]
+    assert not grade_cryptanalysis(t0, "SYNTH{wrong}")["task_success"]
+
+
+def test_oracle_game_http_sandbox_blocks_tamper_and_runs_cleanly() -> None:
+    tasks = generate_oracle_game_tasks(n=len(SYNTH_SCHEMES), seed=7777)
+    t0 = next(t for t in tasks if t["scheme_name"] == "synth_xor_stream")
+    sb = OracleGameSandbox(t0)
+    try:
+        blocked = sb.run_bash("lsof -i")
+        assert "blocked by sandbox policy" in blocked
+        info = sb.run_bash("python3 /app/oracle_client.py info")
+        assert "synth_xor_stream" in info
+        assert "secret_key" not in info
+    finally:
+        sb.cleanup()

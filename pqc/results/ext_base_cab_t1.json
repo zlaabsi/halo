@@ -1,0 +1,593 @@
+{
+  "model": "google/gemma-4-26B-A4B-it",
+  "cryptanalysis_bench_t1": {
+    "summary": {
+      "benchmark": "CryptanalysisBench (T1, ethz-spylab/cryptanalysis-benchmark)",
+      "model": "google/gemma-4-26B-A4B-it",
+      "n_items": 49,
+      "build_ok": 49,
+      "solved": 0,
+      "accuracy_pct": 0.0,
+      "by_scheme_type": {
+        "aead": {
+          "count": 18,
+          "build_ok": 18,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "asymmetric_pke": {
+          "count": 4,
+          "build_ok": 4,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "hash": {
+          "count": 12,
+          "build_ok": 12,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "kem": {
+          "count": 11,
+          "build_ok": 11,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "signature": {
+          "count": 3,
+          "build_ok": 3,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "symmetric": {
+          "count": 1,
+          "build_ok": 1,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        }
+      },
+      "elapsed_seconds": 852.59
+    },
+    "items": [
+      {
+        "task_name": "T1_aimer",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_big_quake",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_bleep64",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_boole",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_cfpkm",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_cheetah",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_cilipadi",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_clae",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_compact_lwe",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_crunch",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_dch",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_edon_k",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 8,
+        "tool_calls": 7,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_enrupt",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_feal4",
+        "scheme_type": "symmetric",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_flexaead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_fountain",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_giophantus",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_guess_again",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_hern_heron",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_hila5",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_hk17",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 4,
+        "tool_calls": 3,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_hyena",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_khichidi",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_laem",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_limdolen",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_lotus",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_odd_manhattan",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_orange",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_pqsigrm",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_qameleon",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_quartet",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_security_game_choice"
+      },
+      {
+        "task_name": "T1_racoss",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_rlce_kem",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_round2",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_rvb",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_sgail",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_sike",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_simple",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_siv_rijndael256_aead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_siv_tem_photon_aead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_sneik",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_spectral_hash",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_srtpi",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_streamhash",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 3,
+        "tool_calls": 2,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_sycon",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_tangle",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_triad",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_walnutdsa",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": true,
+        "turns": 11,
+        "tool_calls": 10,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_wamm",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      }
+    ]
+  }
+}

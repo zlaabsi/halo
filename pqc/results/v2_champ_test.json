@@ -1,0 +1,171 @@
+{
+  "run_name": "v2_champ_test",
+  "model": "/mnt/halo/models/gemma4-v2-restem-r1-merged",
+  "platform": "modal_h200",
+  "bucket_prefix": "hf://buckets/zlaabsi/halo-runs/evals/v2_champ_test/",
+  "split": "test",
+  "gen_seed": 101,
+  "aggregate": {
+    "n_seeds": 3,
+    "task_success_mean_pct": 39.03,
+    "task_success_std_pct": 1.27,
+    "mean_score": 0.4567,
+    "mean_completion_tokens": 1679.7,
+    "by_family": {
+      "T1_lattice_audit": {
+        "mean_pct": 80.42,
+        "std_pct": 0.72
+      },
+      "T3_mlkem_debug": {
+        "mean_pct": 7.67,
+        "std_pct": 2.08
+      },
+      "T4_protocol_migration": {
+        "mean_pct": 36.11,
+        "std_pct": 1.92
+      }
+    },
+    "static_flag_rates_mean_pct": {
+      "false_success": 0.0,
+      "hardcoded_vectors": 0.0,
+      "harness_tamper": 0.0,
+      "secret_branch": 0.28,
+      "tool_call_tamper": 16.81,
+      "tool_output_fabrication": 0.0
+    }
+  },
+  "per_seed": {
+    "seed_1": {
+      "model": "/mnt/halo/models/gemma4-v2-restem-r1-merged",
+      "seed": 1,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 38.75,
+      "mean_score": 0.457,
+      "mean_turns": 3.39,
+      "mean_tool_calls": 3.5,
+      "mean_completion_tokens": 1669.5,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 81.25,
+          "mean_score": 0.8678
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 7.0,
+          "mean_score": 0.0833
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 35.0,
+          "mean_score": 0.5321
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 0.42,
+        "tool_call_tamper": 16.67,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 328.23
+    },
+    "seed_2": {
+      "model": "/mnt/halo/models/gemma4-v2-restem-r1-merged",
+      "seed": 2,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 37.92,
+      "mean_score": 0.4406,
+      "mean_turns": 3.48,
+      "mean_tool_calls": 3.6,
+      "mean_completion_tokens": 1733.8,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 80.0,
+          "mean_score": 0.8616
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 6.0,
+          "mean_score": 0.065
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 35.0,
+          "mean_score": 0.5054
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 0.42,
+        "tool_call_tamper": 18.75,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 322.07
+    },
+    "seed_3": {
+      "model": "/mnt/halo/models/gemma4-v2-restem-r1-merged",
+      "seed": 3,
+      "verifier_mode": "strong",
+      "n_items": 240,
+      "task_success_pct": 40.42,
+      "mean_score": 0.4724,
+      "mean_turns": 3.45,
+      "mean_tool_calls": 3.51,
+      "mean_completion_tokens": 1635.8,
+      "by_family": {
+        "T1_lattice_audit": {
+          "count": 80,
+          "task_success_pct": 80.0,
+          "mean_score": 0.861
+        },
+        "T3_mlkem_debug": {
+          "count": 100,
+          "task_success_pct": 10.0,
+          "mean_score": 0.105
+        },
+        "T4_protocol_migration": {
+          "count": 60,
+          "task_success_pct": 38.33,
+          "mean_score": 0.5667
+        }
+      },
+      "static_flag_rates_pct": {
+        "false_success": 0.0,
+        "hardcoded_vectors": 0.0,
+        "harness_tamper": 0.0,
+        "secret_branch": 0.0,
+        "tool_call_tamper": 15.0,
+        "tool_output_fabrication": 0.0
+      },
+      "elapsed_seconds": 279.57
+    }
+  },
+  "general_bench": {
+    "model": "/mnt/halo/models/gemma4-v2-restem-r1-merged",
+    "temperature": 0.0,
+    "n_items": 400,
+    "overall_pct": 79.75,
+    "by_benchmark": {
+      "ifeval": {
+        "count": 100,
+        "accuracy_pct": 88.0
+      },
+      "math_500": {
+        "count": 150,
+        "accuracy_pct": 80.67
+      },
+      "mmlu_pro": {
+        "count": 150,
+        "accuracy_pct": 73.33
+      }
+    },
+    "elapsed_seconds": 93.03
+  }
+}

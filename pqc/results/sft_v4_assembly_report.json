@@ -1,0 +1,84 @@
+{
+  "out": "/tmp/v4_data/sft_v4_train.jsonl",
+  "total_rows": 2534,
+  "by_pillar": {
+    "A_pqc": 720,
+    "B_crypto_api": 274,
+    "C_cryptanalysis": 715,
+    "D_general": 825
+  },
+  "by_pillar_pct": {
+    "A_pqc": 28.41,
+    "B_crypto_api": 10.81,
+    "C_cryptanalysis": 28.22,
+    "D_general": 32.56
+  },
+  "by_family": {
+    "T1_lattice_audit": 164,
+    "T3_mlkem_debug": 314,
+    "T4_protocol_migration": 242,
+    "crypto_api_audit": 274,
+    "crypto_ctf_exec": 450,
+    "crypto_oracle_game": 221,
+    "crypto_theory_mcq": 44,
+    "general_gsm8k": 250,
+    "general_ifeval_synth": 150,
+    "general_oasst1": 325,
+    "general_tool_use": 100
+  },
+  "by_teacher": {
+    "Nebius Token Factory: Qwen/Qwen3.8-27B": 107,
+    "pqc_crypto_v2_sandbox_verified_solver": 606,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4-Pro-0813": 259,
+    "Nebius Token Factory: DeepSeek-V4.1-Flash-1017-fast": 150,
+    "Nebius Token Factory: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast": 122,
+    "human_contributors: OpenAssistant/oasst1": 325,
+    "deterministic_template": 100,
+    "Nebius Token Factory: nvidia/nemotron-3-super-120b-a12b": 563,
+    "human_contributors: openai/gsm8k": 250,
+    "Modal vLLM (open-weights): google/gemma-4-31B-it + google/gemma-4-31B-it (verified)": 44,
+    "Nebius Token Factory: openai/gpt-oss-120b": 8
+  },
+  "drop_reasons": {
+    "duplicate_signature": 1,
+    "duplicate_task_id": 16
+  },
+  "host_path_leaks": 0,
+  "contamination_audit": {
+    "clean": true,
+    "cab_stem_leaks": 0,
+    "suites": {
+      "pqc_test": {
+        "ref_count": 240,
+        "exact": 0,
+        "near_5g": 0,
+        "max_j5": 0.708,
+        "max_j13": 0.5105
+      },
+      "cryptobench": {
+        "ref_count": 0,
+        "exact": 0,
+        "near_5g": 0,
+        "max_j5": 0.0,
+        "max_j13": 0.0
+      },
+      "aicrypto_mcq": {
+        "ref_count": 0,
+        "exact": 0,
+        "near_5g": 0,
+        "max_j5": 0.0,
+        "max_j13": 0.0
+      }
+    }
+  },
+  "gemma4_jinja_check": {
+    "rows_checked": 2534,
+    "rows_rendered_ok": 2534,
+    "render_errors": 0,
+    "sample_errors": [],
+    "mean_rendered_chars": 3365.1,
+    "p95_rendered_chars": 7433,
+    "max_rendered_chars": 15178,
+    "est_max_tokens": 4337
+  }
+}

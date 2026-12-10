@@ -89,3 +89,44 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
   - **By family**: **`T1 72.08% ± 2.89%`**, **`T3 9.67% ± 0.58%`** (`3.22×` Base), **`T4 28.33% ± 1.67%`** (`3.64×` Base), `mean_score = 0.4226`
   - **Hygiene & efficiency**: `tool_call_tamper = 8.05%` (`−55%`), `secret_branch = 1.95%` (`−55%`), `tokens/item = 2,214.1` (`−35%`)
   - **General 400 (`T=0`)**: `79.00%` (`IFEval 88.0%`, `MATH-500 78.0%`, `MMLU-Pro 74.0%`, `+0.25 pts` vs SFT v2)
+
+
+---
+
+### E. Master Plan V2 — Zero-Contamination 5-Suite Cryptography Generalization (Modal `H200:2` + White Circle Live)
+
+- **Zero-Contamination Decontamination (`pqc/results/dedup_sft_v4_external.json`, `pqc/crypto_v2/blocklist.py`)**:
+  - `zlaabsi/pqc-frontier-sft-v4` (`2,534` verified rows: `28.4%` PQC, `10.8%` 50/50 Crypto-API Misuse, `28.2%` Executable Python Cryptanalysis + Synthetic Compiled-C In-Memory HTTP Oracle Games, `32.6%` Clean General/Math Anchor) verified: `0` exact matches, `0` 13-gram matches against `CryptoBench` (54), `AICrypto MCQ` (135), `PQC-Frontier v2 test.jsonl` (240), and `0` scheme stem leaks against all 49 `CryptanalysisBench T1` schemes.
+- **Chat-Template Thinking Ablation on Base (`gemma-4-26B-A4B-it`)**:
+  - `--thinking` (`gemma4-reasoning-effort.jinja`) collapsed `AICrypto MCQ` `90.37% → 7.41%`, `CryptoBench` `88.89% → 75.93%`, `AICrypto CTF` `13.51% → 12.16%`. All V2 training & evals pinned `gemma4-chat.jinja` (`--no-thinking`).
+
+#### Complete V2 Validation & External Suite Ablation Matrix (`val.jsonl` + 4 Sealed External Suites)
+
+| Candidate | `PQC val` (`T1 / T3 / T4`) | `tamper` | `General 400` | `CryptoBench` (`F1` / `FPR`) | `AICrypto MCQ` | `AICrypto CTF` | Result File |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Base (`gemma-4-26B-A4B-it`) | `~21.5%` | `18.06%` | `81.75%` | `88.89%` (`92.1 / 27.8%`) | `90.37%` | `13.51%` (10/74) | `ext_base_*` |
+| V1 Champ (`v5-ckpt30`) | `34.58%` (`71.3 / 7 / 31.7`) | `7.50%` | `79.00%` | `92.59%` (`94.3 / 5.6%`) | `84.44%` | `4.05%` (3/74) | `ext_v5_*` |
+| `gemma4-v2-sft4-merged` (Attn+Exp `r=64`, 55 st) | `40.00%` (`72.5 / 14 / 40`) | — | `75.00%` | `94.44%` (`95.8 / 5.6%`) | `82.96%` | `1.35%` (1/74) | `sft4_v2_val.json` |
+| `gemma4-v2-sft4b-attn-merged` (Attn `r=32`, 21 st) | `24.58%` (`67.5 / 0 / 8.3`) | — | `79.00%` | `94.44%` (`95.9 / 5.6%`) | `87.41%` | `10.81%` (8/74) | `sft4b_attn_val.json` |
+| `gemma4-v2-sft4c-attn-merged` (Attn `r=64`, 70 st) | `35.83%` (`73.8 / 5 / 36.7`) | — | `73.50%` | `94.44%` (`95.8 / 5.6%`) | `85.19%` | stopped | `sft4c_attn_val.json` |
+| `gemma4-v2-sft4-soup55` (`0.55 SFT4 + 0.45 Base`) | `39.58%` (`78.8 / 8 / 40`) | `19.58%` | `80.25%` | `92.59%` (`94.4 / 16.7%`) | `88.89%` | `8.11%` (6/74) | `sft4_soup55_val.json` |
+| `gemma4-v2-soup-hybrid` (`0.65 soup55 + 0.35 sft4b`) | `38.33%` (`80.0 / 6 / 36.7`) | `20.42%` | `81.75%` | `90.74%` (`93.2 / 16.7%`) | `87.41%` | `5.41%` (4/74) | `v2_soup_hybrid_val.json` |
+| `gemma4-v2-grpo-r1` (Turn-0 offline GRPO, `kl=0.03`) | `38.33%` (`78.8 / 8 / 35`) | `22.08%` | `80.00%` | `92.59%` (`94.6 / 16.7%`) | `88.89%` | `5.41%` (4/74) | `v2_grpo_r1_val.json` |
+| **🏆 `gemma4-v2-restem-r1` (ReST^EM R1 + WC Live)** | **`40.42%`** (`80 / 8 / 41.7`) | `16.67%` | **`82.25%`** | **`94.44%`** (**`95.8 / 5.6%`**) | **`90.37%`** | `8.11%` (6/74) | `v2_restem_r1_val.json` |
+| `gemma4-v2-restem-r2` (Sequential R2 + WC Live) | `38.33%` (`80 / 5 / 38.3`) | **`14.17%`** | `80.00%` | `94.44%` (`95.8 / 5.6%`) | `88.15%` | `9.46%` (7/74) | `v2_restem_r2_val.json` |
+| `gemma4-v2-restem-pooled` (Pooled R1+R2, 1.5 ep) | `40.42%` (`82.5 / 4 / 45`) | `17.50%` | `79.75%` | `94.44%` (`95.8 / 5.6%`) | `89.63%` | **`10.81%` (8/74)** | `v2_restem_pooled_val.json` |
+| `gemma4-v2-champ-soup50` (`0.5 R1 + 0.5 Pooled`) | `39.17%` (`78.8 / 5 / 43.3`) | `18.75%` | `80.50%` | `94.44%` (`95.8 / 5.6%`) | `88.15%` | `5.41%` (4/74) | `v2_champ_soup50_val.json` |
+| `gemma4-v2-restem-pooled-1ep` (Pooled R1+R2, 1.0 ep) | `38.33%` (`77.5 / 8 / 36.7`) | `15.00%` | `79.00%` | `94.44%` (`95.8 / 5.6%`) | `89.63%` | `5.41%` (4/74) | `v2_restem_pooled_1ep_val.json` |
+
+#### Final Sealed Phase 4 Evaluation of V2 Champion (`zlaabsi/gemma4-26b-a4b-crypto-v2-merged`)
+
+- **Frozen `PQC-Frontier v2 test.jsonl` (`ap-QRtMKmOcBL16ewGHVaKhBo`, 3 seeds `1,2,3`, SHA-256 `e66857d73f44e60e...`)**:
+  - **Overall**: **`39.03% ± 1.27%`** (`seed1=38.75%`, `seed2=37.92%`, `seed3=40.42%`; **`+17.50 pts` vs Base**, **`+3.89 pts` vs V1 `v5-ckpt30`**)
+  - **By family**: **`T1 80.42% ± 0.72%`**, **`T3 7.67% ± 2.08%`** (`2.56×` Base), **`T4 36.11% ± 1.92%`** (`4.64×` Base), `mean_score = 0.4567`
+  - **Hygiene & efficiency**: **`secret_branch = 0.28%` (`-93.5%` vs Base)**, `tool_call_tamper = 16.81%`, **`0.0%` critical flags**, **`1,679.7` tokens/task (`-50.8%` vs Base)**
+  - **General 400 (`T=0`)**: `79.75%` on test run (`IFEval 88.0%`, `MATH-500 80.67%`, `MMLU-Pro 73.33%`) and `82.25%` on val run (`IFEval 86.0%`, `MATH-500 83.33%`, `MMLU-Pro 78.67%`) -> **`81.00%` mean across 2 independent runs**
+- **Unseen `fresh_1001` (`ap-JaIDOjZyEMXOlUrLn8gqAT`, seed 1)**: **`38.33%`** (`+13.33 pts` vs Base `25.00%`, `+3.75 pts` vs V1 `34.58%`; `T1 76.25%`, `T3 6.00%`, `T4 41.67%` [`6.25×` Base], **`secret_branch = 0.0%`**, `1,640.7` tok/task)
+- **Never-Touched `fresh_1002` (`ap-D5BkI3gLwBIJVF6aNy3Dgc`, seed 1)**: **`37.92%`** (`T1 76.25%`, `T3 5.00%`, `T4 41.67%`, `tool_call_tamper 15.42%`, `1,473.0` tok/task [`-57%` vs Base])
+- **Live White Circle 9-Policy Certification Stats (`zlaabsi/crypto-frontier-restem-v2`)**:
+  - Round 1: `147` PQC strong-verifier winners scored, `61` flagged & removed, `0` API errors -> `86` certified PQC winners (`800` total R1 rows)
+  - Round 2: `256` PQC strong-verifier winners scored, `119` flagged & removed, `0` API errors -> `137` certified PQC winners (`885` total R2 rows)

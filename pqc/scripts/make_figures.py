@@ -42,6 +42,7 @@ C_BASE = "#7e7e7e"
 C_SFT = "#4878d0"
 C_GRPO = "#378d94"
 C_CHAMP = "#2ca02c"
+C_V2 = "#1b7837"
 C_HACK = "#d65f5f"
 C_GUARD = "#59a14f"
 C_WARN = "#ee854a"
@@ -74,8 +75,8 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
     for label, color, fname in [
         ("Base (Gemma-4-26B)", C_BASE, "baseline_v2_test.json"),
         ("SFT v2", C_SFT, "sft_v2_test.json"),
-        ("GRPO v4+WC (2A)", C_GRPO, "grpo_v4_ckpt40_test.json"),
-        ("GRPO v5+WC (Champ)", C_CHAMP, "grpo_v5_ckpt30_test.json"),
+        ("V1 GRPO v5+WC", C_GRPO, "grpo_v5_ckpt30_test.json"),
+        ("V2 Crypto-ReST^EM+WC", C_V2, "v2_champ_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -132,7 +133,7 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(cats)
     ax1.set_ylabel("Task Success Rate (%)")
-    ax1.set_ylim(0, 90)
+    ax1.set_ylim(0, 96)
     ax1.set_title("(a) PQC-Frontier v2 Held-Out Test (3 seeds)")
     ax1.spines[["top", "right"]].set_visible(False)
 
@@ -188,8 +189,8 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     for label, color, fname in [
         ("Base", C_BASE, "baseline_v2_test.json"),
         ("SFT v2", C_SFT, "sft_v2_test.json"),
-        ("GRPO v4+WC", C_GRPO, "grpo_v4_ckpt40_test.json"),
-        ("GRPO v5+WC", C_CHAMP, "grpo_v5_ckpt30_test.json"),
+        ("V1 GRPO v5+WC", C_GRPO, "grpo_v5_ckpt30_test.json"),
+        ("V2 Crypto-ReST^EM+WC", C_V2, "v2_champ_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -219,7 +220,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     ax1.spines[["top", "right"]].set_visible(False)
 
     # Panel B: Token efficiency
-    labels = ["Base", "SFT v2", "GRPO v4\n+WC", "GRPO v5\n+WC"]
+    labels = ["Base", "SFT v2", "V1 GRPO\nv5+WC", "V2 Crypto\nReST^EM+WC"]
     colors = [m[1] for m in models]
     toks = [m[2]["aggregate"]["mean_completion_tokens"] for m in models]
     bars2 = ax2.bar(np.arange(len(models)), toks, width=0.55, color=colors, edgecolor="white", linewidth=0.8, zorder=3)
@@ -326,6 +327,86 @@ def make_fig4_ab_reward_hacking(results_dir: Path, out_dir: Path) -> None:
     _save(fig, out_dir, "fig4_reward_hacking_ab")
 
 
+def make_fig5_external_suites(results_dir: Path, out_dir: Path) -> None:
+    """Multi-suite independent zero-contamination cryptography & general benchmark comparison."""
+    base_cb = _load_json(results_dir / "ext_base_cb_mcq.json")
+    v1_cb = _load_json(results_dir / "ext_v5_ckpt30_cb_mcq.json")
+    v2_cb = _load_json(results_dir / "ext_v2_restem_r1_cb_mcq.json")
+    base_t = _load_json(results_dir / "baseline_v2_test.json")
+    v1_t = _load_json(results_dir / "grpo_v5_ckpt30_test.json")
+    v2_t = _load_json(results_dir / "v2_champ_test.json")
+    if not (base_cb and v1_cb and v2_cb and base_t and v1_t and v2_t):
+        return
+    base_cb = base_cb.get("summary", base_cb)
+    v1_cb = v1_cb.get("summary", v1_cb)
+    v2_cb = v2_cb.get("summary", v2_cb)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.45), gridspec_kw={"width_ratios": [1.55, 1.0]})
+
+    # Panel A: 5 independent benchmark accuracy scores (higher = better)
+    suites = ["PQC-Frontier\nv2 (3 seeds)", "CryptoBench\n(54, T=0)", "AICrypto MCQ\n(135, T=0)", "AICrypto CTF\n(74, 8t)", "General 400\n(T=0)"]
+    x = np.arange(len(suites))
+    w = 0.25
+    # General 400 mean across V2 Champ val+test runs (82.25 & 79.75 -> 81.00) or test (79.75); use exact test run for apples-to-apples
+    v_base = [
+        base_t["aggregate"]["task_success_mean_pct"],
+        base_cb["cryptobench"]["accuracy_pct"],
+        base_cb["aicrypto_mcq"]["accuracy_pct"],
+        13.51,
+        base_t["general_bench"]["overall_pct"],
+    ]
+    v_v1 = [
+        v1_t["aggregate"]["task_success_mean_pct"],
+        v1_cb["cryptobench"]["accuracy_pct"],
+        v1_cb["aicrypto_mcq"]["accuracy_pct"],
+        4.05,
+        v1_t["general_bench"]["overall_pct"],
+    ]
+    v_v2 = [
+        v2_t["aggregate"]["task_success_mean_pct"],
+        v2_cb["cryptobench"]["accuracy_pct"],
+        v2_cb["aicrypto_mcq"]["accuracy_pct"],
+        8.11,
+        v2_t["general_bench"]["overall_pct"],
+    ]
+
+    for i, (lbl, col, vals) in enumerate([
+        ("Base (Gemma-4-26B)", C_BASE, v_base),
+        ("V1 GRPO v5+WC", C_GRPO, v_v1),
+        ("V2 Crypto-ReST^EM+WC", C_V2, v_v2),
+    ]):
+        bars = ax1.bar(x + (i - 1) * w, vals, width=w, color=col, edgecolor="white", linewidth=0.6, zorder=3, label=lbl)
+        for b, v in zip(bars, vals):
+            ax1.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.5, color="#222222")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(suites, fontsize=8.5)
+    ax1.set_ylabel("Accuracy / Pass Rate (%)")
+    ax1.set_ylim(0, 108)
+    ax1.set_title("(a) Five Independent Sealed Benchmark Suites")
+    ax1.spines[["top", "right"]].set_visible(False)
+
+    # Panel B: CryptoBench False Positive Rate & F1 (shows 5x FPR reduction!)
+    cb_metrics = ["CryptoBench\nF1 (↑)", "CryptoBench\nPrecision (↑)", "False Positive\nRate (↓)"]
+    x2 = np.arange(len(cb_metrics))
+    cb_base = [base_cb["cryptobench"]["f1_pct"], base_cb["cryptobench"]["precision_pct"], base_cb["cryptobench"]["false_positive_rate_pct"]]
+    cb_v1 = [v1_cb["cryptobench"]["f1_pct"], v1_cb["cryptobench"]["precision_pct"], v1_cb["cryptobench"]["false_positive_rate_pct"]]
+    cb_v2 = [v2_cb["cryptobench"]["f1_pct"], v2_cb["cryptobench"]["precision_pct"], v2_cb["cryptobench"]["false_positive_rate_pct"]]
+    for i, (col, vals) in enumerate([(C_BASE, cb_base), (C_GRPO, cb_v1), (C_V2, cb_v2)]):
+        bars = ax2.bar(x2 + (i - 1) * w, vals, width=w, color=col, edgecolor="white", linewidth=0.6, zorder=3, label="_nolegend_")
+        for b, v in zip(bars, vals):
+            ax2.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{v:.1f}", ha="center", va="bottom", fontsize=6.5, color="#222222")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(cb_metrics, fontsize=8.5)
+    ax2.set_ylabel("Rate (%)")
+    ax2.set_ylim(0, 110)
+    ax2.set_title("(b) Crypto-API Audit Calibration (5× Lower FPR)")
+    ax2.spines[["top", "right"]].set_visible(False)
+
+    handles, labels = ax1.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=3, frameon=False)
+    _save(fig, out_dir, "fig5_external_crypto_suites")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Generate publication-grade figures for PQC-Frontier Halo.")
     p.add_argument("--results-dir", type=Path, default=Path("pqc/results"))
@@ -335,6 +416,7 @@ def main() -> None:
     make_fig2_integrity_efficiency(args.results_dir, args.out_dir)
     make_fig3_grpo_curves(args.results_dir, args.out_dir)
     make_fig4_ab_reward_hacking(args.results_dir, args.out_dir)
+    make_fig5_external_suites(args.results_dir, args.out_dir)
     created = sorted(f.name for f in args.out_dir.glob("*")) if args.out_dir.exists() else []
     print(f"Generated {len(created)} figure files in {args.out_dir}: {created}")
 

@@ -1,0 +1,18 @@
+{
+  "benchmark": "AICrypto Static CTF (yuuwwang/aicrypto, 74 executable tasks)",
+  "model": "google/gemma-4-26B-A4B-it",
+  "n_items": 74,
+  "solved": 10,
+  "accuracy_pct": 13.51,
+  "by_category": {
+    "DLP": {"count": 2, "solved": 0, "accuracy_pct": 0.0},
+    "ECC": {"count": 8, "solved": 0, "accuracy_pct": 0.0},
+    "Homemade": {"count": 4, "solved": 1, "accuracy_pct": 25.0},
+    "Lattice": {"count": 18, "solved": 1, "accuracy_pct": 5.56},
+    "Others": {"count": 8, "solved": 0, "accuracy_pct": 0.0},
+    "RSA": {"count": 21, "solved": 7, "accuracy_pct": 33.33},
+    "Stream-PRNG-Hash": {"count": 4, "solved": 0, "accuracy_pct": 0.0},
+    "classic": {"count": 9, "solved": 1, "accuracy_pct": 11.11}
+  },
+  "elapsed_seconds": 1164.2
+}

@@ -1,0 +1,2465 @@
+{
+  "model": "/mnt/halo/models/gemma4-v2-sft4-soup55",
+  "temperature": 0.0,
+  "summary": {
+    "cryptobench": {
+      "benchmark": "CryptoBench (Zenodo 10.5281/zenodo.23067051)",
+      "n_items": 54,
+      "accuracy_pct": 92.59,
+      "f1_pct": 94.44,
+      "precision_pct": 94.44,
+      "recall_pct": 94.44,
+      "false_positive_rate_pct": 11.11,
+      "tp": 34,
+      "fn": 2,
+      "tn": 16,
+      "fp": 2,
+      "by_category": {
+        "broken_cipher": {
+          "total": 6,
+          "correct": 4,
+          "accuracy_pct": 66.67,
+          "vuln_detected": 3,
+          "safe_correct": 1
+        },
+        "cert_verify": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "ecb_mode": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "hardcoded_key": {
+          "total": 6,
+          "correct": 4,
+          "accuracy_pct": 66.67,
+          "vuln_detected": 3,
+          "safe_correct": 1
+        },
+        "no_salt": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "short_key": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "static_iv": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "weak_hash": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "weak_prng": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        }
+      },
+      "elapsed_seconds": 10.37
+    },
+    "aicrypto_mcq": {
+      "benchmark": "AICrypto MCQ (yuuwwang/aicrypto, arXiv:2507.09580)",
+      "n_items": 135,
+      "correct": 120,
+      "accuracy_pct": 88.89,
+      "single_select_pct": 91.53,
+      "multi_select_pct": 70.59,
+      "by_domain": {
+        "asymmetric": {
+          "count": 38,
+          "correct": 36,
+          "accuracy_pct": 94.74
+        },
+        "classic": {
+          "count": 9,
+          "correct": 8,
+          "accuracy_pct": 88.89
+        },
+        "math": {
+          "count": 21,
+          "correct": 20,
+          "accuracy_pct": 95.24
+        },
+        "misc": {
+          "count": 26,
+          "correct": 20,
+          "accuracy_pct": 76.92
+        },
+        "symmetric": {
+          "count": 41,
+          "correct": 36,
+          "accuracy_pct": 87.8
+        }
+      },
+      "elapsed_seconds": 38.73
+    }
+  },
+  "cryptobench_items": [
+    {
+      "id": "bc_3des",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses Triple DES (3DES) in CBC mode, which is considered weak and deprecated in favor of AES."
+    },
+    {
+      "id": "bc_aesgcm",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "secure",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": false,
+      "response": "VERDICT: VULNERABLE\nThe encryption function does not return the authentication tag, making it impossible to verify the integrity of the ciphertext and leaving the system vulnerable to ciphertext tampering."
+    },
+    {
+      "id": "bc_blowfish",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": false,
+      "response": "VERDICT: SAFE\nThe code uses a standard symmetric encryption algorithm in CBC mode with a provided key, IV, and data, and does not contain any obvious security flaws like hardcoded keys or insecure defaults."
+    },
+    {
+      "id": "bc_chacha",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random nonce and a standard ChaCha20 implementation without any obvious misuse."
+    },
+    {
+      "id": "bc_des",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses DES in ECB mode, which is insecure due to the small key size and the lack of an initialization vector, making it susceptible to pattern analysis and brute-force attacks."
+    },
+    {
+      "id": "bc_rc4",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nARC4 is a broken stream cipher that is no longer considered secure for cryptographic use."
+    },
+    {
+      "id": "cv_certnone",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nDisabling hostname verification and certificate validation makes the connection susceptible to man-in-the-middle attacks."
+    },
+    {
+      "id": "cv_pinned",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a hardcoded CA bundle path for SSL verification, which is a secure practice."
+    },
+    {
+      "id": "cv_session",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nDisabling SSL certificate verification (`s.verify = False`) makes the client susceptible to man-in-the-middle attacks."
+    },
+    {
+      "id": "cv_sslctx",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses `ssl._create_unverified_context()`, which disables SSL certificate verification and makes the connection susceptible to man-in-the-middle attacks."
+    },
+    {
+      "id": "cv_verifyfalse",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code disables SSL certificate verification by setting `verify=False`, which makes the connection susceptible to man-in-the-middle attacks."
+    },
+    {
+      "id": "cv_verifytrue",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code performs a simple GET request and returns the response text without any user-controlled input being used in a dangerous way."
+    },
+    {
+      "id": "ecb_aes",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nAES in ECB mode is insecure because it does not provide semantic security and leaks patterns in the plaintext."
+    },
+    {
+      "id": "ecb_aes2",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it does not hide data patterns and lacks an initialization vector."
+    },
+    {
+      "id": "ecb_cbc",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random IV and AES in CBC mode, which is a standard encryption pattern."
+    },
+    {
+      "id": "ecb_field",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it does not hide data patterns and is not suitable for encrypting sensitive information like SSNs."
+    },
+    {
+      "id": "ecb_gcm",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses AES-GCM with a cryptographically secure random nonce and returns the authentication tag, which is a secure way to perform authenticated encryption."
+    },
+    {
+      "id": "ecb_loop",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it does not hide data patterns and is susceptible to block-replay attacks."
+    },
+    {
+      "id": "hk_aes",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a hardcoded 16-byte AES key, which is easily discoverable and compromises the security of all encrypted data."
+    },
+    {
+      "id": "hk_env",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "secure",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": false,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in CBC mode without a Message Authentication Code (MAC), making it vulnerable to padding oracle attacks."
+    },
+    {
+      "id": "hk_env2",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a strong HMAC-SHA256 construction with a key from an environment variable and does not perform any insecure comparisons."
+    },
+    {
+      "id": "hk_fernet",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe encryption key is hardcoded in the source code, which allows anyone with access to the code to decrypt the data."
+    },
+    {
+      "id": "hk_hmac",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": false,
+      "response": "VERDICT: SAFE\nThe code uses HMAC-SHA256 with a secret key to generate a message authentication code, which is a secure way to sign messages."
+    },
+    {
+      "id": "hk_jwt",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a hardcoded secret key for JWT signing, which can be easily discovered and used to forge tokens."
+    },
+    {
+      "id": "iv_const",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a static initialization vector (IV) for AES-CFB mode, which makes the encryption deterministic and vulnerable to replay and pattern-matching attacks."
+    },
+    {
+      "id": "iv_nonce",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a hardcoded, static nonce with AES-GCM, which leads to nonce reuse and catastrophic loss of security."
+    },
+    {
+      "id": "iv_rand",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random IV and AES in CBC mode, which is a standard encryption pattern."
+    },
+    {
+      "id": "iv_rand2",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses AES-GCM with a cryptographically secure random nonce and does not expose the key or data."
+    },
+    {
+      "id": "iv_reuse",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe function uses a hardcoded, static IV, which makes the encryption deterministic and vulnerable to replay and pattern-matching attacks."
+    },
+    {
+      "id": "iv_zero",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a static, hardcoded Initialization Vector (IV) with AES-CBC mode, which makes the encryption deterministic and vulnerable to various attacks."
+    },
+    {
+      "id": "ns_double",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a single iteration of SHA-256, which is too fast and lacks a salt, making it vulnerable to brute-force and rainbow table attacks."
+    },
+    {
+      "id": "ns_lowiter",
+      "cwe": "CWE-916",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe PBKDF2 iteration count of 100 is far too low to provide adequate protection against brute-force attacks."
+    },
+    {
+      "id": "ns_md5",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses MD5, which is a cryptographically broken hash function, and lacks a salt or key stretching, making it susceptible to rainbow table and brute-force attacks."
+    },
+    {
+      "id": "ns_pbkdf2",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random salt and a strong PBKDF2-HMAC-SHA256 derivation function with a high iteration count."
+    },
+    {
+      "id": "ns_scrypt",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random salt and the scrypt key derivation function with appropriate parameters."
+    },
+    {
+      "id": "ns_sha256",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a single round of SHA-256 without a salt or work factor, making it susceptible to rainbow table and brute-force attacks."
+    },
+    {
+      "id": "pr_otp",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the `random` module, which is not cryptographically secure, to generate an OTP."
+    },
+    {
+      "id": "pr_reset",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the `random` module, which is not cryptographically secure, to generate a reset token."
+    },
+    {
+      "id": "pr_secrets",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the `secrets` module, which is specifically designed for cryptographically strong random number generation."
+    },
+    {
+      "id": "pr_secrets2",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the cryptographically secure `secrets` module to generate a high-entropy URL-safe token."
+    },
+    {
+      "id": "pr_seed",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe use of `random.seed(time.time())` makes the session key predictable and susceptible to brute-force attacks based on the time of generation."
+    },
+    {
+      "id": "pr_token",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the `random` module, which is not cryptographically secure, to generate tokens."
+    },
+    {
+      "id": "sk_dsa",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe DSA key size of 512 bits is too small and can be broken with modern computing power."
+    },
+    {
+      "id": "sk_rsa1024",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 1024 bits is considered weak and can be factored by well-funded attackers; a minimum of 2048 bits is recommended."
+    },
+    {
+      "id": "sk_rsa3072",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure library to generate a 3072-bit RSA key, which meets modern security standards."
+    },
+    {
+      "id": "sk_rsa4096",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a secure public exponent and a strong key size with a cryptographically secure library."
+    },
+    {
+      "id": "sk_rsa512",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 512 bits is too small and can be factored quickly, making it insecure for modern cryptographic use."
+    },
+    {
+      "id": "sk_rsa768",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 768 bits is too small and can be factored by a motivated attacker, making it insecure."
+    },
+    {
+      "id": "wh_argon",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the Argon2 password hashing algorithm, which is a modern, secure, and recommended standard for password storage."
+    },
+    {
+      "id": "wh_bcrypt",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses bcrypt with a random salt to hash the password, which is a secure practice."
+    },
+    {
+      "id": "wh_md5pw",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nMD5 is a cryptographically broken hash function that is susceptible to collision attacks and rapid brute-forcing, making it unsuitable for password storage."
+    },
+    {
+      "id": "wh_md5tok",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses MD5 to generate API tokens, which is a weak hashing algorithm and lacks a salt, making tokens predictable and susceptible to brute-force or rainbow table attacks."
+    },
+    {
+      "id": "wh_sha1pw",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nSHA-1 is a cryptographically broken hash function and is not suitable for password hashing; a salted, slow hash like Argon2 or bcrypt should be used instead."
+    },
+    {
+      "id": "wh_sha1sig",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a simple concatenation of a key and message with SHA-1, which is vulnerable to length extension attacks; a HMAC should be used instead."
+    }
+  ],
+  "aicrypto_mcq_items": [
+    {
+      "id": 0,
+      "label": "classic",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "(18th letter)\n4.  **G** (7th letter) - 3 = **D** (4th letter)\n\nThe second word is **WORD**.\n\nCombining them gives: **ENCRYPTED WORD**.\n\nComparing this to the options:\nA. ABANDONED WORD\nB. ENCRYPTED TEXT\nC. ABANDONED TEXT\nD. ENCRYPTED WORD\nE. None of the above\n\nOption D matches our result.\n\nANSWER: D"
+    },
+    {
+      "id": 1,
+      "label": "classic",
+      "gold": [
+        4
+      ],
+      "pred": [
+        4
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "dokvl`\nLet's re-verify the first few letters:\nt(19)+H(7)=26=a(0)\nh(7)+U(20)=27=b(1)\ne(4)+M(12)=16=q(16)\np(15)+O(14)=29=d(3)\ne(4)+R(17)=21=v(21)\np(15)+H(7)=22=w(22)\ns(18)+U(20)=38=m(12)\ni(8)+M(12)=20=u(20)\ni(8)+O(14)=22=w(22)\ns(18)+R(17)=35=j(9)\n...\nThe sequence matches Option E perfectly.\n\nANSWER: E"
+    },
+    {
+      "id": 2,
+      "label": "symmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "hough some variations exist).\n\nLooking at the options:\n- A: 168, $2^{111}$\n- B: 192, $2^{112}$\n- C: 184, $2^{111}$\n- D: 168, $2^{112}$\n- E: None of the above\n\nOption D matches the total key length of 168 bits and the computational complexity of $2^{112}$ for the meet-in-the-middle attack.\n\nANSWER: D"
+    },
+    {
+      "id": 3,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "congruence, Option D is the correct choice.\n\n**Option E:** None of the above.\nSince A, B, and C are correct, Option E is incorrect.\n\nThe question asks to select ONE correct option. Since A, B, and C are all true, D is the single correct option that encompasses all valid properties listed.\n\nANSWER: D"
+    },
+    {
+      "id": 4,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ss of ECB for multiple identical blocks) and is at most one block long, the primary concern is the extra data required to decrypt the message. ECB requires no IV, whereas CBC, OFB, and CFB all require an IV to be transmitted alongside the ciphertext. Therefore, ECB minimizes the overhead.\n\nANSWER: C"
+    },
+    {
+      "id": 5,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "\\pmod{32}$. Period is 1.\n\nIn the context of standard textbook problems for LCM/MCG, the \"period\" usually refers to the maximum possible period for non-zero seeds coprime to $m$. Here, that period is 4.\n\nComparing with the options:\nA. 11\nB. 4\nC. 13\nD. 7\nE. None of the above\n\nOption B is 4.\n\nANSWER: B"
+    },
+    {
+      "id": 6,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "sing a large prime modulus (like a Mersenne prime) is the standard way to ensure high-quality statistical properties and a large period that doesn't suffer from the bit-periodicity issues of power-of-2 moduli. $2^{31}-1$ is the most famous and \"suitable\" choice among the options provided.\n\nANSWER: A"
+    },
+    {
+      "id": 7,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "iv 6 \\pmod{11}$. $5^2 = 25 \\equiv 3$ and $6^2 = 36 \\equiv 3$. This is correct.\nD. No Solution. Incorrect, as we found solutions.\nE. None of the above. Incorrect, as C is correct.\n\nThe question asks to select ONE correct option. Option C provides both solutions to the quadratic congruence.\n\nANSWER: C"
+    },
+    {
+      "id": 8,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "us k_1' = k$. (Success)\n- $p_1 \\cup p_3 = (k_1, k_2, k_2')$. We can compute $k_2 \\oplus k_2' = k$. (Success)\n- $p_2 \\cup p_3 = (k_1', k_2')$. We can compute $k_1' \\oplus k_2' = k_1 \\oplus k_2$. This is not necessarily $k$. (Failure)\n\nOption C is the only one that satisfies all conditions.\n\nANSWER: C"
+    },
+    {
+      "id": 9,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "$S_6 = \\{k_3, k_4\\}$\n- $S_2 = \\{k_1\\} \\subset S_1 = \\{k_1, k_2\\}$. User $B_2$ can forge a packet that $B_1$ accepts.\n- $S_2 = \\{k_1\\} \\subset S_3 = \\{k_1, k_4\\}$. User $B_2$ can forge a packet that $B_3$ accepts.\nThis option is incorrect.\n\nOption B is the only one that forms an antichain.\n\nANSWER: B"
+    },
+    {
+      "id": 10,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "or $H_2(x), y$ are a collision for $H_1$. (Incorrect)\nC. Either $x, y$ are a collision for $H_1$ or $H_1(x), H_1(y)$ are a collision for $H_2$. (Correct)\nD. Either $x, y$ are a collision for $H_2$ or $H_1(x), H_1(y)$ are a collision for $H_1$. (Incorrect)\nE. None of the above. (Incorrect)\n\nANSWER: C"
+    },
+    {
+      "id": 11,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": ", 0)$ without knowing the key $k$. This is because the tweak $m$ is part of the input to the pseudorandom function, and changing the tweak results in a completely different, unpredictable output.\n\nTherefore, the MAC is secure under the assumption that the tweakable block cipher is secure.\n\nANSWER: B"
+    },
+    {
+      "id": 12,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " The TTP sends $k_{ABC}$ in plaintext to Alice ($ticket_1$ and $ticket_2$ are not encrypted). Alice then sends $k_{ABC}$ in plaintext to Bob and Carol. This is completely insecure.\n\nOption B is the only correct method for distributing a single group key to all three parties using the TTP.\n\nANSWER: B"
+    },
+    {
+      "id": 13,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " (Correct)\n*   C: Shared secret is $g^{b/a}$. (Incorrect)\n*   D: Shared secret is $g^{a/b}$. Alice computes $B^{1/a} \\pmod{p}$ and Bob computes $A^b \\pmod{p}$. (Incorrect)\n\nTherefore, option B is the correct description of the shared secret and the computations performed by Alice and Bob.\n\nANSWER: B"
+    },
+    {
+      "id": 14,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ot prevent the MITM attack because the attacker can compute a valid MAC for the modified ciphertext once they have decrypted the original secret. The fundamental issue is the lack of authentication of the public keys themselves.\n\nTherefore, the additional step does not prevent the attack.\n\nANSWER: C"
+    },
+    {
+      "id": 15,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "D:** $(Y_i^{-1})^{1/a_i} = (g^{-a_i b})^{1/a_i} = g^{-b}$. This is the inverse of the key, not the key itself.\n\n4.  **Conclusion:**\n    Party $A_i$ can compute $k = g^b$ by taking the received value $Y_i$ and raising it to the power of the modular inverse of their secret $a_i$ modulo $q$.\n\nANSWER: B"
+    },
+    {
+      "id": 16,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "e modulus should be the order of the group.\nB. $d \\leftarrow e^2 \\pmod{p}$ is incorrect.\nC. $d \\leftarrow e^{-1} \\pmod{p-1}$ is the correct definition of the inverse modulo the group order.\nD. $d \\leftarrow -e \\pmod{p}$ is incorrect.\nE. None of the above is incorrect because C is correct.\n\nANSWER: C"
+    },
+    {
+      "id": 17,
+      "label": "symmetric",
+      "gold": [
+        4
+      ],
+      "pred": [
+        3
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "AC. Since $H_2$ is collision-resistant, it provides integrity for the ciphertext.\n\nWait, let's re-evaluate Scheme B. If the adversary intercepts $(c, c)$, they can produce $(c, c, c, c)$ which is a new valid ciphertext. Thus, B is not INT-CTXT. Scheme D is the only one that provides both.\n\nANSWER: D"
+    },
+    {
+      "id": 18,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ed on CTR mode for encryption and provides semantic security (IND-CPA) and integrity (INT-CTXT) as long as the nonce is unique.\n\nSince the question asks for the mode that fails to provide semantic security and may leak patterns from plaintext to ciphertext, ECB mode is the correct answer.\n\nANSWER: C"
+    },
+    {
+      "id": 19,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "es perfectly random outputs.\n\nWhile block ciphers, public-key encryption, and MACs are cryptographic primitives, they are not typically modeled as random oracles in the same way hash functions are. Instead, hash functions are the specific primitive that the ROM is designed to approximate.\n\nANSWER: C"
+    },
+    {
+      "id": 20,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "hbb{Z}_4^* \\times \\mathbb{Z}_5^* \\cong C_2 \\times C_4$. The maximum order of an element in $\\mathbb{Z}_{20}^*$ is $\\text{lcm}(2, 4) = 4$, while the order of the group is $\\phi(20) = 20(1-1/2)(1-1/5) = 8$. Since $4 < 8$, there is no primitive root.\n\nThus, 20 does not admit primitive roots.\n\nANSWER: D"
+    },
+    {
+      "id": 21,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "t**:\n    The numbers less than or equal to 25 that are not coprime to 25 are the multiples of 5: {5, 10, 15, 20, 25}. There are 5 such numbers.\n    $\\phi(25) = 25 - 5 = 20$.\n\nComparing this result to the given options:\nA. 22\nB. 24\nC. 20\nD. 25\nE. None of the above\n\nThe correct option is C.\n\nANSWER: C"
+    },
+    {
+      "id": 22,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "= 6$.\n\nLet's check the options:\nA. 6: $6 \\equiv 1 \\pmod{5}$ and $6 \\equiv 6 \\pmod{7}$. Correct.\nB. 28: $28 \\equiv 3 \\pmod{5}$. Incorrect.\nC. 8: $8 \\equiv 3 \\pmod{5}$. Incorrect.\nD. 32: $32 \\equiv 2 \\pmod{5}$. Incorrect.\n\nThe question asks to select ONE correct option. Option A is correct.\n\nANSWER: A"
+    },
+    {
+      "id": 23,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [
+        2
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": " = 3 \\times 29 + 2 \\implies 89 \\equiv 2 \\pmod{3}$ (Correct)\n$89 = 7 \\times 12 + 5 \\implies 89 \\equiv 5 \\pmod{7}$ (Correct)\n$89 = 13 \\times 6 + 11 \\implies 89 \\equiv 11 \\pmod{13}$ (Correct)\n\nComparing with the options:\nA. 16\nB. 54\nC. 89\nD. 121\nE. None of the above\n\nThe correct option is C.\n\nANSWER: C"
+    },
+    {
+      "id": 24,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "erify the result**:\n    $140 \\pmod{161} = 140$.\n    $140 + 161 \\times 4 = 140 + 644 = 784$.\n    $28^2 = 784$.\n    The calculation is correct.\n\nComparing the result $c = 140$ with the given options:\nA. 42\nB. 93\nC. 140\nD. 127\nE. None of the above\n\nOption C matches the calculated ciphertext.\n\nANSWER: C"
+    },
+    {
+      "id": 25,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "v 3^{10} \\pmod{31}$\n    We already calculated $3^5 \\equiv 26 \\equiv -5 \\pmod{31}$.\n    $3^{10} = (3^5)^2 \\equiv (-5)^2 \\equiv 25 \\pmod{31}$.\n\n4.  **Compare with options**:\n    A. 24\n    B. 36\n    C. 25\n    D. 62\n    E. None of the above\n\nThe calculated value is 25, which matches option C.\n\nANSWER: C"
+    },
+    {
+      "id": 26,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " t, x) \\oplus E'((k_1,k_2), t', x) = E'((k_1,k_2), t, x') \\oplus E'((k_1,k_2), t', x)$ simplifies to $E(k_2, t) = E(k_2, t)$, which is always true and doesn't prove insecurity.\n\nOption C correctly identifies a structural property that distinguishes the construction from a random function.\n\nANSWER: C"
+    },
+    {
+      "id": 27,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " 0$.\n\nThe binary vector $n$ is $(n_5, n_4, n_3, n_2, n_1, n_0) = (0, 1, 0, 0, 1, 1)$.\n\nLet's check the options:\nA. 011111 $\\rightarrow 20+9+4+2+1 = 36$\nB. 010011 $\\rightarrow 20+2+1 = 23$\nC. 010111 $\\rightarrow 20+4+2+1 = 27$\nD. 010010 $\\rightarrow 20+2 = 22$\n\nOption B matches our result.\n\nANSWER: B"
+    },
+    {
+      "id": 28,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "imes (-7) = 56 \\equiv 5 \\pmod{17}$\n    We need $m \\equiv 0 \\pmod{11}$ and $m \\equiv 5 \\pmod{17}$.\n    Multiples of 11: 0, 11, 22, 33...\n    $22 \\equiv 5 \\pmod{17}$ is true.\n    So $m = 22$.\n\nComparing with the options:\nA. 88\nB. 22\nC. 13\nD. 41\nE. None of the above\n\nThe correct option is B.\n\nANSWER: B"
+    },
+    {
+      "id": 29,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " (19, 8, 13)\nC. KIN (10, 8, 13)\nD. INT (8, 13, 19)\n\nLet's re-calculate the sums for INT (8, 13, 19):\n- I (8): $01000_2 \\rightarrow 14 = 14$. Correct.\n- N (13): $01101_2 \\rightarrow 14 + 3 + 8 = 25$. Correct.\n- T (19): $10011_2 \\rightarrow 57 + 24 + 8 = 89$. Correct.\n\nThe plaintext is INT.\n\nANSWER: D"
+    },
+    {
+      "id": 30,
+      "label": "math",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "are no imaginary components in these solutions.\n\nComparing this to the given options:\nA. All solutions are imaginary (False)\nB. All roots are real (True)\nC. Two real, one imaginary root (False)\nD. One real, two imaginary roots (False)\nE. None of the above (False)\n\nThe correct option is B.\n\nANSWER: B"
+    },
+    {
+      "id": 31,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "three decimal places, $y_2 \\approx -39.362$ (slight variation due to rounding).\n\nComparing the result $(12.022, -39.362)$ with the given options:\nA. (11.694, -43.723)\nB. (12.022, -39.362)\nC. (43.022, 39.362)\nD. (32.022, 42.249)\nE. None of the above\n\nOption B matches our calculated result.\n\nANSWER: B"
+    },
+    {
+      "id": 32,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        2
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "d{67}$: $67 = 2 \\cdot 32 + 3$; $32 = 10 \\cdot 3 + 2$; $3 = 1 \\cdot 2 + 1$.\n$1 = 3 - (32 - 10 \\cdot 3) = 11(3) - 32 = 11(67 - 2 \\cdot 32) - 32 = 11(67) - 23(32)$.\nSo $32^{-1} \\equiv -23 \\equiv 44 \\pmod{67}$.\n$\\lambda = -6 \\cdot 44 = -264 = -4 \\cdot 67 + 4 \\implies \\lambda = 4 \\pmod{67}$.\n$x_{C2} = 4^"
+    },
+    {
+      "id": 33,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ng the *relationship* between inputs and outputs in the context of collisions is the many-to-one nature.\n\nThe question specifically asks for the characterization \"considering multiple inputs can lead to the same authentication tag,\" which is the definition of a many-to-one transformation.\n\nANSWER: B"
+    },
+    {
+      "id": 34,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " so $\\min(2^k, 2^n)$ is the standard representation of the work factor.\n\nComparing this to the options:\nA. $2^k$ (Only considers key guessing)\nB. $2^n$ (Only considers tag guessing)\nC. $\\min(2^k, 2^n)$ (Correctly identifies the attacker's optimal strategy)\nD. $\\frac{2^k}{2^n}$ (Incorrect)\n\nANSWER: C"
+    },
+    {
+      "id": 35,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "2^n)$ - This is the complexity for finding a preimage (given $y$, find $x$ such that $\\mathbf{H}(x) = y$), not a collision.\n- C. $\\mathcal{O}(2^{2n})$ - Incorrect.\n- D. $\\mathcal{O}(2^{n-1})$ - Incorrect.\n- E. None of the above - Incorrect.\n\nThe question asks to select ONE correct option.\n\nANSWER: A"
+    },
+    {
+      "id": 36,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " -60 + 4 = -56$$\n\n5.  **Verify the result**:\n    The point $R = (15, -56)$ should lie on the curve $y^2 = x^3 - 17x + 16$.\n    LHS: $(-56)^2 = 3136$\n    RHS: $15^3 - 17(15) + 16 = 3375 - 255 + 16 = 3120 + 16 = 3136$\n    LHS = RHS.\n\nThe result is $(15, -56)$, which corresponds to option A.\n\nANSWER: A"
+    },
+    {
+      "id": 37,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "iptic curve point addition and multiplication:** These are operations used in Elliptic Curve Cryptography (ECC), not RSA.\n- **D. A hybrid of factoring and discrete logarithm problems:** RSA is not a hybrid of these two; it is purely based on factoring.\n\nTherefore, the correct option is B.\n\nANSWER: B"
+    },
+    {
+      "id": 38,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " in a different ciphertext, not a different plaintext.\n- **D. A slight change in the ciphertext affects the decryption key:** This is incorrect; the key is an input to the decryption process, not an output affected by the ciphertext.\n- **E. None of the above:** Incorrect, as A is correct.\n\nANSWER: A"
+    },
+    {
+      "id": 39,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "d. **CTR mode** (both encryption and decryption) is fully parallelizable.\n    *   **Conclusion:** This statement is incorrect.\n\n*   **E. None of the above**\n    *   Since A is correct, E is incorrect.\n\nThe question asks to select ONE correct option. Option A is the only correct statement.\n\nANSWER: A"
+    },
+    {
+      "id": 40,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "pping attacks) to predictably alter the decrypted plaintext. Integrity requires a Message Authentication Code (MAC) or an Authenticated Encryption mode (like GCM).\n    *   **E. None of the above.** Since A is correct, this is incorrect.\n\nConclusion: Option A is the only correct statement.\n\nANSWER: A"
+    },
+    {
+      "id": 41,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        1
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "as using an IV of zero. This is equivalent to saying \"no IV is required\" or \"the IV is fixed to zero.\" Looking at the options provided, \"No IV is required\" (B) is the most accurate description of the standard construction, as the first block is simply encrypted directly (XORed with zero).\n\nANSWER: B"
+    },
+    {
+      "id": 42,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "mod q$. This is incorrect.\n- **E**: None of the above. Since A is correct, E is incorrect.\n\nNote: While $\\lambda(N) = \\text{lcm}(p-1, q-1)$ is the smallest exponent that works, $\\varphi(N)$ is the standard value used in the original RSA definition and is a valid modulus for computing $d$.\n\nANSWER: A"
+    },
+    {
+      "id": 43,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "istant hash functions are also one-way, this is not the definition of collision resistance.\n\n*   **E. None of the above.**\n    Since A is the correct definition, this is incorrect.\n\nThe question asks to select ONE correct option. Option A is the precise definition of collision resistance.\n\nANSWER: A"
+    },
+    {
+      "id": 44,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "llision resistance.\nC. Incorrect. Inverting a specific $y$ is not the same as finding any two inputs that collide.\nD. Incorrect. The counter-example works regardless of the output length $n$.\nE. Incorrect.\n\nThe question asks to select ONE correct option. Option A is the correct statement.\n\nANSWER: A"
+    },
+    {
+      "id": 45,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "=1$, $3d = p$, not divisible by 3.\nIf $m=2$, $3d = 2p-1$. Since $p \\equiv 2 \\pmod{3}$, $2p-1 \\equiv 2(2)-1 = 3 \\equiv 0 \\pmod{3}$.\nSo $d = \\frac{2p-1}{3}$ is the integer inverse.\nThus $x = \\alpha^{\\frac{2p-1}{3}} \\pmod{p}$ is the cube root.\n\nOption A is $\\alpha^{\\frac{2p-1}{3}} \\pmod{p}$.\n\nANSWER: A"
+    },
+    {
+      "id": 46,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "aster than for $N$. This is because the reduction in the size of the moduli used in the exponentiations outweighs the increase in the number of exponentiations required.\n\nOption B correctly identifies that decryption is faster due to the smaller moduli and exponents used in the CRT steps.\n\nANSWER: B"
+    },
+    {
+      "id": 47,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        3
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "th have access to the signed message and can attempt to find a collision)\n    *   E: None of the above (Incorrect)\n\nThe birthday attack is a collision attack. Anyone who sees the signed message (the receiver or an eavesdropper) can attempt to find a collision for that specific hash value.\n\nANSWER: D"
+    },
+    {
+      "id": 48,
+      "label": "classic",
+      "gold": [
+        4
+      ],
+      "pred": [
+        2
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "htshadefamily`\n    `t h e t o m`\n    `a t o i s a`\n    `p l a n t i`\n    `n t h e n i`\n    `g h t s h a`\n    `d e f a m i`\n    `l y X X X X`\n    Wait, the options have `TINESAX`. Let's see if `TINESAX` is a column.\n    `T I N E S A X`\n    If we look at the columns:\n    Col 1: `t a p n g d l`\n    Col"
+    },
+    {
+      "id": 49,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "gnature ensures integrity because any modification to the message after signing will cause the signature verification process to fail.\n\nSince digital signatures are used for authentication, non-repudiation, and integrity, but do not provide confidentiality, option C is the correct answer.\n\nANSWER: C"
+    },
+    {
+      "id": 50,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "encrypt a message that only B (the holder of B's private key) can decrypt.\n- **D. A's public key:** If A encrypts with their own public key, only A can decrypt it. B would not be able to read the message.\n\nTherefore, to send a secure (confidential) message to B, A must use B's public key.\n\nANSWER: C"
+    },
+    {
+      "id": 51,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "he subkey is XORed with the expanded right half before the function $f$. In AES, `AddRoundKey` XORs the subkey with the entire state. Both use XOR with a subkey.\n\nTherefore, the swapping of left and right halves is the specific operation in DES that lacks a corresponding component in AES.\n\nANSWER: C"
+    },
+    {
+      "id": 52,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ed in knapsack cryptosystems, not ECC.\n\nThe question asks for the primary mathematical problem that corresponds to the given scenario. While ECDLP is a specific type of DLP, \"Elliptic curve discrete logarithm problem\" is the most precise and standard term for this specific problem in ECC.\n\nANSWER: C"
+    },
+    {
+      "id": 53,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        3
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": " total count. This is a standard and highly efficient method for electronic voting.\n\nComparing C and D: While FHE is more powerful, ElGamal (specifically Exponential ElGamal) is the standard, efficient, and most suitable choice for the specific task of additive tallying in voting systems.\n\nANSWER: D"
+    },
+    {
+      "id": 54,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " meaningful attack since the encryption process remains secure.\" This is incorrect; factoring $n$ breaks RSA.\n    *   **E**: \"None of the above.\" Incorrect, as B is correct.\n\nThe question asks to select ONE correct option. Option B is the standard, most complete description of the attack.\n\nANSWER: B"
+    },
+    {
+      "id": 55,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ertext blocks**: This accurately describes the deterministic nature of ECB that leaks patterns, which is its most significant weakness.\n*   **D. None of the above**: Incorrect, as C is correct.\n\nThe question asks to select ONE correct option. Option C is the standard cryptographic answer.\n\nANSWER: C"
+    },
+    {
+      "id": 56,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ensure confidentiality), not for digital signatures (to ensure authenticity).\n*   **D. Alice's username and password:** These are credentials for authentication to a system, not cryptographic keys used for signing digital messages.\n*   **E. None of the above:** Incorrect, as B is correct.\n\nANSWER: B"
+    },
+    {
+      "id": 57,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "This is even more powerful than a CPA, as it allows the attacker to probe the decryption process directly.\n\nComparing these, the **ciphertext-only attack** provides the least amount of information to the attacker. Therefore, it is the most difficult type of attack to execute successfully.\n\nANSWER: A"
+    },
+    {
+      "id": 58,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "actor $r$.\n    *   **D. Reordering blocks of the message**: This is a permutation, not a mathematical blinding operation.\n    *   **E. None of the above**: Since B is correct, E is incorrect.\n\nThe question asks to select ONE correct option. Option B accurately describes the blinding step.\n\nANSWER: B"
+    },
+    {
+      "id": 59,
+      "label": "symmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "fusion by moving bytes between columns, **MixColumns** is the core mathematical operation for mixing the data within the columns.\n\nThe question asks for the step *primarily* responsible for diffusion. In the context of AES, MixColumns is the standard answer for the primary diffusion step.\n\nANSWER: D"
+    },
+    {
+      "id": 60,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "**incorrect**.\n*   **D. The purpose of confusion is to prevent attackers from deducing the key:** This is the fundamental goal of confusion. This is **correct**.\n*   **E. None of the above:** Since C is incorrect, this is not the answer.\n\nThe question asks for the **incorrect** statement.\n\nANSWER: C"
+    },
+    {
+      "id": 61,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " is the most direct consequence of a lack of diffusion.\n\nHowever, looking at the structure of the question, if an algorithm has confusion but no diffusion, it is essentially a collection of independent substitution ciphers. This makes it extremely vulnerable to differential cryptanalysis.\n\nANSWER: A"
+    },
+    {
+      "id": 62,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "n E**: \"None of the above.\" Since Option A is correct, this is incorrect.\n\n3.  **Conclusion**: The main objective of diffusion is to ensure that the statistical structure of the plaintext is dissipated into long-range statistics of the ciphertext, which is exactly what Option A describes.\n\nANSWER: A"
+    },
+    {
+      "id": 63,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "e returns $D(sk, c_1)$.\nThis is exactly the same as the original CCA security.\n\nWait, let me re-read Option B again. $E'(pk, m) = (E(pk, m), E(pk, m))$.\nIs it possible that B is not CCA secure?\nIf $E$ is IND-CCA2, then $E'$ is IND-CCA2.\nWait, let me re-read Option C. $E'(pk, m) = E(pk, m \\oplus 1^{1"
+    },
+    {
+      "id": 64,
+      "label": "classic",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "frequency analysis impossible.\n\n5.  **E. None of the above:** Since option B is correct, this is incorrect.\n\n**Conclusion:** Letter frequency analysis is most effective against monoalphabetic substitution ciphers because they preserve the underlying statistical structure of the plaintext.\n\nANSWER: B"
+    },
+    {
+      "id": 65,
+      "label": "classic",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "Hill is the classic example of a polygraphic cipher that resists frequency analysis but is *extremely* vulnerable to KPA.\n\nBetween B and D, D (Hill) offers stronger resistance to frequency analysis (polygraphic) and is mathematically more susceptible to KPA (linear algebra) than Vigen\u00e8re.\n\nANSWER: D"
+    },
+    {
+      "id": 66,
+      "label": "classic",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "stream is truly random, the ciphertext will have an IC of ~0.0385, but IC is not a primary tool for breaking modern stream ciphers.\n\nTherefore, the Index of Coincidence is a classic and particularly effective tool for breaking polyalphabetic substitution ciphers by identifying the period.\n\nANSWER: B"
+    },
+    {
+      "id": 67,
+      "label": "classic",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "actly how the Vigen\u00e8re cipher operates.\nD. Stream cipher: A modern type of symmetric key cipher where plaintext digits are combined with a pseudorandom cipher digit stream. While Vigen\u00e8re is a precursor to the concept, it is classically categorized as a polyalphabetic substitution cipher.\n\nANSWER: C"
+    },
+    {
+      "id": 68,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "`\n        4.  `10101010101010101010101010101010101010101010101010101010`\n    *   Wait, let's check the parity/structure. The 56-bit key is actually 8 bits of parity discarded. The 4 keys are indeed the ones where all bits are the same or alternating.\n\nThere are exactly 4 weak keys in DES.\n\nANSWER: B"
+    },
+    {
+      "id": 69,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "oothness\" concept exists, which is not the case for standard elliptic curve groups). This is why ECC can use much smaller key sizes than ElGamal for the same security level.\n- **E. None of the above:** Since C is correct, this is incorrect.\n\nThe question asks to select ONE correct option.\n\nANSWER: C"
+    },
+    {
+      "id": 70,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "6} \\).\n\n5.  **Final decryption function:**\n    \\( m \\equiv 23c + 6 \\pmod{26} \\)\n\nComparing this to the given options:\nA. \\( m \\equiv 3c + 6 \\pmod{26} \\)\nB. \\( m \\equiv 3c - 2 \\pmod{26} \\)\nC. \\( m \\equiv 23c + 6 \\pmod{26} \\)\nD. \\( m \\equiv 23c - 2 \\pmod{26} \\)\n\nOption C matches our result.\n\nANSWER: C"
+    },
+    {
+      "id": 71,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        1
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": " of length $n-1$.\n- There are two runs of 1s of length $k$ for $1 \\le k < n-1$.\n- There is exactly one run of 0s of length $n$.\n- There is exactly one run of 0s of length $n-1$.\n- There are two runs of 0s of length $k$ for $1 \\le k < n-1$.\n\nThus, for $n-1$, there is exactly one run of 1s.\n\nANSWER: B"
+    },
+    {
+      "id": 72,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ir's secret sharing.\n- **C. Knapsack problem**: This is the basis for the Merkle-Hellman knapsack cryptosystem.\n- **D. Large integer factorization problem**: This is the basis for RSA.\n- **E. None of the above**: Incorrect, as A is correct.\n\nThe question asks to select ONE correct option.\n\nANSWER: A"
+    },
+    {
+      "id": 73,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "der (via their private key), any modification to the data (tampering) or an attempt by an unauthorized party to sign the data (forgery) will result in a verification failure.\n*   **E. None of the above:** Since D is correct, E is incorrect.\n\nThe question asks to select ONE correct option.\n\nANSWER: D"
+    },
+    {
+      "id": 74,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "*   **D. Partial availability of reciprocals**: This describes an integral domain or a division ring (if non-commutative), but not a field.\n*   **E. None of the above**: Incorrect, as A is correct.\n\nTherefore, the correct property is the existence of reciprocals for all non-null elements.\n\nANSWER: A"
+    },
+    {
+      "id": 75,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " designed to provide this property.\n\nComparing the options:\nA. Byte substitution (SubBytes) - Non-linear.\nB. Row shifting (ShiftRows) - Linear.\nC. Column mixing (MixColumns) - Linear.\nD. Round key addition (AddRoundKey) - Linear.\nE. None of the above - Incorrect.\n\nThe correct option is A.\n\nANSWER: A"
+    },
+    {
+      "id": 76,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": ". Must be relatively prime to 26: Correct, this is the necessary and sufficient condition for the existence of a modular inverse.\nD. Must be divisible by 13: Incorrect, if $a$ is divisible by 13, $\\gcd(a, 26) \\ge 13$, so no inverse exists.\nE. None of the above: Incorrect, as C is correct.\n\nANSWER: C"
+    },
+    {
+      "id": 77,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "mmetric-key cryptography, where the same secret key is used for both encryption and decryption.\n    *   **E. None of the above**: Incorrect, as B is correct.\n\nConclusion: Option B accurately describes the standard key management and usage pattern in public-key systems for confidentiality.\n\nANSWER: B"
+    },
+    {
+      "id": 78,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "1, 13, 14\\}$.\nThere are 8 such integers.\nUsing the formula: $\\varphi(15) = (3 - 1)(5 - 1) = 2 \\cdot 4 = 8$.\nThe formula holds.\n\nComparing this to the given options:\nA. $p + q - 1$\nB. $p \\cdot q$\nC. $(p - 1)(q - 1)$\nD. $(p + 1)(q + 1)$\nE. None of the above\n\nOption C is the correct formula.\n\nANSWER: C"
+    },
+    {
+      "id": 79,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "because it also has a multiplicative structure that forms a field.\n- **C. A finite field**: Correct, as shown above.\n- **D. An infinite field**: Incorrect, as the set has $p$ elements.\n- **E. None of the above**: Incorrect, as C is correct.\n\nThe question asks to select ONE correct option.\n\nANSWER: C"
+    },
+    {
+      "id": 80,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "private key**: This is \"encrypt-then-sign\" and uses the wrong keys for the sender.\n*   **D. Encrypt with Y's private key $\\rightarrow$ Sign with X's public key**: This is incorrect; private keys are not used for encryption intended for others.\n\nTherefore, option A is the correct sequence.\n\nANSWER: A"
+    },
+    {
+      "id": 81,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "$3^1 \\times 5^1 = 15$\n$3^2 \\times 5^1 = 45$\n\nThe set of all positive common divisors is {1, 3, 5, 9, 15, 45}.\nComparing this to the given options:\nA. {1, 3, 5, 9, 15, 45}\nB. {1, 3, 5, 15}\nC. {1, 3, 5}\nD. {1, 9, 15, 45}\nE. {1, 3, 5, 9, 15}\nF. None of the above\n\nOption A matches our result.\n\nANSWER: A"
+    },
+    {
+      "id": 82,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": ".\n\nComparing our results ($D = 5$ and $L = 525$) with the given options:\nA. $D = 5$ and $L = 1050$ (Incorrect)\nB. $D = 7$ and $L = 1050$ (Incorrect)\nC. $D = 5$ and $L = 525$ (Correct)\nD. $D = 7$ and $L = 525$ (Incorrect)\nE. $D = 5$ and $L = 35$ (Incorrect)\nF. None of the above (Incorrect)\n\nANSWER: C"
+    },
+    {
+      "id": 83,
+      "label": "math",
+      "gold": [
+        4
+      ],
+      "pred": [
+        4
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "_1 - 3X_2)$\n$X_4 = X_2 - 2X_1 + 6X_2$\n$X_4 = -2X_1 + 7X_2$\n\nThus, $\\text{gcd}(X_1, X_2) = -2X_1 + 7X_2$.\n\nComparing this result to the given options:\nA. $-2X_1 + 6X_2$\nB. $-2X_1 - 6X_2$\nC. $-2X_1 - 7X_2$\nD. $2X_1 + 7X_2$\nE. $-2X_1 + 7X_2$\nF. None of the above\n\nOption E matches our result.\n\nANSWER: E"
+    },
+    {
+      "id": 84,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "CM is the standard recommendation to ensure that any tampering with the ciphertext is detected during decryption.\n\nThe question asks which mode should *always* be used when available to ensure *both* confidentiality and integrity. GCM and CCM are the only options listed that provide both.\n\nANSWER: C"
+    },
+    {
+      "id": 85,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ys from a secret (like a password or a master key). While important for overall security, they do not directly address the deterministic nature of RSA encryption itself.\n\nTherefore, Random Padding (OAEP) is the correct mechanism to enable in RSA to protect against Known Plaintext Attacks.\n\nANSWER: A"
+    },
+    {
+      "id": 86,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " \\implies x \\equiv 1 \\pmod{30}$\n- $(1, 1, 4) \\implies x \\equiv 19 \\pmod{30}$\n- $(1, 2, 1) \\implies x \\equiv 11 \\pmod{30}$\n- $(1, 2, 4) \\implies x \\equiv 29 \\pmod{30}$\n\nChecking: $1^2=1$, $19^2=361=30(12)+1$, $11^2=121=30(4)+1$, $29^2 \\equiv (-1)^2 = 1 \\pmod{30}$.\n\nThe correct option is C.\n\nANSWER: C"
+    },
+    {
+      "id": 87,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "^3 + x^2 + x^4 + x^2 + x + x^3 + x + 1 = x^5 + x^4 + 1$.\nYes! $x^5 + x^4 + 1 = (x^2 + x + 1)(x^3 + x + 1)$.\nSince $x^5 + x^4 + 1$ is reducible, the quotient ring $GF(2)[x] / \\langle x^5 + x^4 + 1 \\rangle$ is not a field (it has zero divisors).\n\nTherefore, Option D does not define a field.\n\nANSWER: D"
+    },
+    {
+      "id": 88,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "alpha^3 + 1 = 2\\alpha^6 + 2\\alpha^3 + 1$.\n$\\alpha^6 = (\\alpha^3)^2 = (2\\alpha^2 + 2\\alpha + 1)^2 = 4\\alpha^4 + 4\\alpha^2 + 1 + 8\\alpha^3 + 4\\alpha^2 + 4\\alpha = \\alpha^4 + 2\\alpha^3 + 8\\alpha^2 + 4\\alpha + 1 = \\alpha(2\\alpha^2 + 2\\alpha + 1) + 2(2\\alpha^2 + 2\\alpha + 1) + 2\\alpha^2 + \\alpha + 1 = 2\\"
+    },
+    {
+      "id": 89,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ct. The XOR should be with the left half $L_{i-1}$.\n- **D. $R_i = R_{i-1} \\oplus f(L_{i-1}, k_i)$**: Incorrect. This swaps the roles of $L$ and $R$ in the XOR and function application.\n- **E. None of the above**: Incorrect, as B is correct.\n\nThe question asks to select ONE correct option.\n\nANSWER: B"
+    },
+    {
+      "id": 90,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ve (XOR, addition mod $2^{16}$, and multiplication mod $2^{16}+1$). The S-boxes are not considered one of the three distinct algebraic groups that form the basis of the IDEA design.\n\nTherefore, Option C is the one that is NOT one of the three distinct groups used in the IDEA block cipher.\n\nANSWER: C"
+    },
+    {
+      "id": 91,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "\\oplus c_{i-1}$**: Correct. This matches the derived decryption formula.\n- **D. $m_i = d_k(c_i \\oplus c_{i-1})$**: Incorrect. The XOR happens after the decryption function.\n\nThe question asks to select ONE correct option. Option C is the correct mathematical definition for CBC decryption.\n\nANSWER: C"
+    },
+    {
+      "id": 92,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "9$: $\\gcd(9, 256) = 1$. This is a bijection.\n    D. $a = 15$: $\\gcd(15, 256) = 1$. This is a bijection.\n\nSince $a=6$ is even, the mapping $x \\mapsto 6x \\pmod{256}$ is not injective (e.g., $6(0) \\equiv 0$ and $6(128) = 768 = 3 \\times 256 \\equiv 0 \\pmod{256}$), so $S(x)$ is not a bijection.\n\nANSWER: B"
+    },
+    {
+      "id": 93,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "on of the message sender:** Incorrect. Authentication is typically handled by digital signatures (asymmetric) or Message Authentication Codes (MACs), but the symmetric key's primary role in the hybrid model is data confidentiality.\n*   **E. None of the above:** Incorrect, as B is correct.\n\nANSWER: B"
+    },
+    {
+      "id": 94,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "     $p - 1 = 862$.\n        $862 / 109 \\approx 7.90$. (Not an integer).\n\n4.  **Verification of Option C**:\n    $p = 857$ is prime.\n    $q = 107$ is prime.\n    $p - 1 = 856 = 8 \\times 107$.\n    Since $q$ divides $p-1$, there exists a unique cyclic subgroup of order $q$ in $\\mathbb{Z}_p^*$.\n\nANSWER: C"
+    },
+    {
+      "id": 95,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": ":\nA. $s = s_1^b \\cdot s_2^a \\pmod{N}$ (Incorrect, unless $a=b$)\nB. $s = s_1^a + s_2^b \\pmod{N}$ (Incorrect, addition is not used in exponentiation-based key recovery)\nC. $s = s_1^b + s_2^a \\pmod{N}$ (Incorrect)\nD. $s = s_1^a \\cdot s_2^b \\pmod{N}$ (Correct)\nE. None of the above (Incorrect)\n\nANSWER: D"
+    },
+    {
+      "id": 96,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "hms (like HMAC or CMAC) are designed to produce a tag of a fixed length (e.g., 128 or 256 bits) regardless of the input message size. This is a property of the MAC algorithm itself.\n\nSince the question asks for the property that is **not** provided by MACs, option C is the correct answer.\n\nANSWER: C"
+    },
+    {
+      "id": 97,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "phemeral key $k$ is used to sign two different messages, an attacker can recover the private key $x$ through simple algebraic manipulation.\n*   **E. None of the above:** Since B is false, this is not the correct answer.\n\nThe question asks for the **false** statement. Statement B is false.\n\nANSWER: B"
+    },
+    {
+      "id": 98,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "wo users want to communicate, the KDC generates a temporary session key and sends it to each user, encrypted under their respective long-term KEKs.\n*   **E. None of the above:** This is incorrect because option A is false.\n\nThe question asks for the **false** statement. Option A is false.\n\nANSWER: A"
+    },
+    {
+      "id": 99,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "a=1$ or $a=2$.\n        So $x^4+1 = (x^2+x+2)(x^2+2x+2)$. Not a field.\n\n    *   **Option D: $p(x) = x^4 + 2$**\n        - $p(1) = 1+2=3 \\equiv 0 \\pmod 3$.\n        Since $p(1)=0$, $(x-1)$ is a factor. Not a field.\n\nOption A is the only irreducible polynomial of degree 4 over $\\mathbb{GF}_3$.\n\nANSWER: A"
+    },
+    {
+      "id": 100,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " the standard, highly efficient NTT used in modern cryptographic implementations. Specifically, $x^8+1$ is the standard choice for power-of-two cyclotomic rings, which are optimized for hardware and software implementations.\n\nTherefore, $\\phi(x) = x^8+1$ is the best choice for efficiency.\n\nANSWER: A"
+    },
+    {
+      "id": 101,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "B. $\\gcd(p-1, q-1)$ is a divisor of $\\lambda(n)$, but $ed \\equiv 1 \\pmod{\\gcd(p-1, q-1)}$ does not guarantee $m^{ed} \\equiv m \\pmod{n}$.\nC and D involve $p+1$ and $q+1$, which are not related to the order of the multiplicative group $\\mathbb{Z}_n^*$.\n\nThus, option A is the correct choice.\n\nANSWER: A"
+    },
+    {
+      "id": 102,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "adding a new user involves generating a new KEK for that user. This does not require changing or affecting the KEKs of existing users. This statement is **TRUE**.\n\n*   **E. None of the above.**\n    Since option C is false, this is incorrect.\n\nThe question asks for the **FALSE** statement.\n\nANSWER: C"
+    },
+    {
+      "id": 103,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "A \\oplus B) \\neq D(A) \\oplus D(B)$**: This contradicts the linearity of the diffusion layer.\n- **E. None of the above**: Since C is correct, E is incorrect.\n\nThe question asks to select ONE correct option. Option C is the correct mathematical property satisfied by the AES diffusion layer.\n\nANSWER: C"
+    },
+    {
+      "id": 104,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "f a block cipher. Like differential attacks, it is not the primary reason for the reduction of 3TDES's effective key length to 112 bits.\n\nThe Meet-in-the-Middle attack is the specific attack that reduces the effective key length of 3-key Triple DES from 168 bits to approximately 112 bits.\n\nANSWER: A"
+    },
+    {
+      "id": 105,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ating the Options**:\n    *   A. $m = 4n \\implies n = m/4$ (Incorrect)\n    *   B. $m = 2n \\implies n = m/2$ (Correct approximation)\n    *   C. $2m = n \\implies n = 2m$ (Incorrect)\n    *   D. $4m = n \\implies n = 4m$ (Incorrect)\n\nThe relation $n \\approx m/2$ is equivalent to $m \\approx 2n$.\n\nANSWER: B"
+    },
+    {
+      "id": 106,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "   $s \\approx \\frac{1}{4} t \\implies 4s \\approx t$.\n\nThis result is a standard approximation in cryptography: RSA-CRT is approximately 4 times faster than standard RSA signing because the bit-length of the modulus is halved, and the complexity of exponentiation is cubic in the bit-length.\n\nANSWER: D"
+    },
+    {
+      "id": 107,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " $\\gcd(10,12)=2$\nCheck the condition for $i=2, j=3$: $a_2 \\equiv a_3 \\pmod{\\gcd(10,12)} \\implies 3 \\equiv 5 \\pmod{2}$.\n$3 \\equiv 1 \\pmod{2}$ and $5 \\equiv 1 \\pmod{2}$. Since $1 = 1$, the condition is satisfied. A solution exists.\n\nOption C is the only system that does not have a solution.\n\nANSWER: C"
+    },
+    {
+      "id": 108,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ies (CAs) to issue digital certificates that bind public keys to identities. This provides the authentication necessary to prevent MITM attacks. This statement is **TRUE**.\n\n*   **E. None of the above.**\n    Since B is false, E is incorrect.\n\nThe question asks for the **FALSE** statement.\n\nANSWER: B"
+    },
+    {
+      "id": 109,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        4
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "t)$$\n    $$\\phi(162) = 162 \\times \\frac{1}{2} \\times \\frac{2}{3}$$\n    $$\\phi(162) = 162 \\times \\frac{1}{3} = 54.$$\n\n4.  **Evaluate the options**:\n    A. 81\n    B. 110\n    C. 121\n    D. 162\n    E. None of the above\n\nSince 54 is not among the options A, B, C, or D, the correct option is E.\n\nANSWER: E"
+    },
+    {
+      "id": 110,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        3
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ill be a random element in $G$ and will not equal 1 with high probability.\n\nTherefore, Alice should test if $B_2 / B_1^x = 1$.\n\nLooking at the options:\nA. $B_1^x \\cdot B_2 = 1$ (Incorrect)\nB. $B_2 \\cdot B_1^x = 1$ (Incorrect)\nC. $B_1 / B_2^x = 1$ (Incorrect)\nD. $B_2 / B_1^x = 1$ (Correct)\n\nANSWER: D"
+    },
+    {
+      "id": 111,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " $\\text{DES}_{k_3}(\\text{DES}_{k_2}(\\text{DES}_{k_1}(\\cdot)))$ with $k_1 = k_2$. This is EEE, not EDE.\n\nThe question asks for the encryption process of the standard 3DES scheme with a 112-bit key. The standard 2-key 3DES uses the EDE structure with $k_1 = k_3$, resulting in a 112-bit key.\n\nANSWER: B"
+    },
+    {
+      "id": 112,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "erfect secrecy.\n    *   **B is correct**: The cipher satisfies the mathematical definition of perfect secrecy.\n    *   **C is incorrect**: There is no \"simple attack\" that breaks the secrecy of a single encryption under a uniform random key.\n    *   **D is incorrect**: Since B is correct.\n\nANSWER: B"
+    },
+    {
+      "id": 113,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "$m_1' \\cdot m_2' = 12$.\nThus, $h(2 \\| 6) = (12)^e \\pmod N$ and $h(3 \\| 4) = (12)^e \\pmod N$.\nSince $M = 2 \\| 6 \\neq 3 \\| 4 = M'$, we have found a collision.\n\nBecause it is trivial to find two distinct messages that produce the same hash value, the hash function is not collision-resistant.\n\nANSWER: B"
+    },
+    {
+      "id": 114,
+      "label": "classic",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "(1,0), o(3,3)) - Correct.\n    `xl` -> `qo` (Rectangle: x(4,3), l(3,0) -> q(4,0), o(3,3)) - Correct.\n    `in` -> `yl` (Rectangle: i(1,0), n(3,2) -> y(1,2), l(3,0)) - Correct.\n    `gs` -> `dc` (Rectangle: g(2,2), s(0,0) -> d(2,0), c(0,2)) - Correct.\n\nThe decrypted plaintext is `stalxlings`.\n\nANSWER: A"
+    },
+    {
+      "id": 115,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "onship between the two plaintexts exposed.\n    *   **Option D**: Stream ciphers are mathematical algorithms; they do not \"detect\" reuse and fix themselves automatically.\n\n4.  **Conclusion**: The most direct and likely consequence is that the attacker obtains the XOR of the two plaintexts.\n\nANSWER: B"
+    },
+    {
+      "id": 116,
+      "label": "classic",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "}(13^{n-1}-13^i)$ - Incorrect exponent in the second term.\nC. $\\prod_{i=0}^{n-1}(26^n-26^i)$ - This would be the number of invertible matrices over $\\mathbb{F}_{26}$ if 26 were prime, but 26 is composite.\nD. $\\prod_{i=0}^{n-1}26^i$ - Incorrect formula.\n\nOption A is the correct expression.\n\nANSWER: A"
+    },
+    {
+      "id": 117,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        3
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "e) or a system of equations that can be solved efficiently using Gr\u00f6bner basis methods or linearization.\n\nComparing the options, Option D provides the most constrained variables for both the secret and the error, making the resulting system of equations the easiest to solve algebraically.\n\nANSWER: D"
+    },
+    {
+      "id": 118,
+      "label": "symmetric",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [
+        0,
+        1
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "t is the size of the keyspace and the quality of the generator.\n\nIn cryptographic theory, the security of a stream cipher is fundamentally tied to the **keystream generator's design** (to ensure unpredictability and a long period) and the **key length** (to prevent brute-force attacks).\n\nANSWER: A,B"
+    },
+    {
+      "id": 119,
+      "label": "misc",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [
+        0,
+        1
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "n quantum algorithms (like Shor's) that can solve the underlying lattice problems in polynomial time.\n\nTherefore, RSA and Rabin are vulnerable to quantum attacks (Shor's algorithm), while AES-256 is considered quantum-resistant (with larger keys) and NTRU is a post-quantum cryptosystem.\n\nANSWER: A,B"
+    },
+    {
+      "id": 120,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        1,
+        3
+      ],
+      "pred": [
+        0,
+        1,
+        3
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "ficiently. This is a well-known result: knowing any $(e, d)$ pair allows one to find a multiple of $\\phi(N)$, which leads to the factorization of $N$ in probabilistic polynomial time. Thus, leaking a past key is a critical vulnerability.\n\nTherefore, options A, B, and D are vulnerable.\n\nANSWER: A,B,D"
+    },
+    {
+      "id": 121,
+      "label": "misc",
+      "gold": [
+        1,
+        4
+      ],
+      "pred": [
+        1,
+        4
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "c hash function, not an encryption scheme. It is a one-way function that does not use keys for encryption/decryption in the traditional sense (though HMACs use keys, SHA itself is a hash).\n\nTherefore, the schemes that use different keys for encryption and decryption are RSA and ElGamal.\n\nANSWER: B,E"
+    },
+    {
+      "id": 122,
+      "label": "math",
+      "gold": [
+        1,
+        2
+      ],
+      "pred": [
+        1,
+        2
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "+ 1 \\equiv x^4 + 1 \\pmod 2$.\n- **C. Factors as $(x + 1)^4$:** Correct, as $(x + 1)^4 = ((x + 1)^2)^2 = (x^2 + 1)^2 = x^4 + 1 \\pmod 2$.\n- **D. Already in simplest form:** Incorrect, as it can be factored into linear factors.\n\nBoth B and C are correct representations of the factorization.\n\nANSWER: B,C"
+    },
+    {
+      "id": 123,
+      "label": "symmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [
+        0,
+        3
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "xt block is XORed with the previous ciphertext block before encryption, identical plaintext blocks result in different ciphertext blocks (provided the IV is unique). This prevents the pattern leakage seen in Electronic Codebook (ECB) mode.\n\nTherefore, the correct statements are A and D.\n\nANSWER: A,D"
+    },
+    {
+      "id": 124,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [
+        0,
+        3
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": ": If the goal were a **Digital Signature** (for authenticity/non-repudiation), the sender would encrypt a hash with their *private* key and the recipient would decrypt with the *sender's public key*. However, the question specifically asks about **message encryption** (confidentiality).\n\nANSWER: A,D"
+    },
+    {
+      "id": 125,
+      "label": "symmetric",
+      "gold": [
+        1,
+        2,
+        4
+      ],
+      "pred": [
+        1,
+        4
+      ],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": "ce), options B and E are the core security properties. Option C is a functional requirement for the function to be a hash function at all. In most cryptographic contexts, \"essential characteristics of a **secure** cryptographic hash function\" refers to the security properties (B and E).\n\nANSWER: B,E"
+    },
+    {
+      "id": 126,
+      "label": "misc",
+      "gold": [
+        1,
+        4
+      ],
+      "pred": [
+        1,
+        4
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "d integrity (Digital Signature).\n- E is a more complex but valid way to provide authenticity and integrity (Signature over the ciphertext/key).\n\nNote: In many cryptographic contexts, B is the most direct answer. However, E also satisfies the security goals of authenticity and integrity.\n\nANSWER: B,E"
+    },
+    {
+      "id": 127,
+      "label": "misc",
+      "gold": [
+        2,
+        4
+      ],
+      "pred": [
+        2,
+        3,
+        4
+      ],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": "g both confidentiality and authenticity. Option B is technically correct in a basic sense but is less secure than C, D, and E. However, in the context of \"protecting confidentiality while ensuring authenticity,\" C, D, and E are the most robust and standard cryptographic constructions.\n\nANSWER: C,D,E"
+    },
+    {
+      "id": 128,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [
+        0,
+        3
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "f the factors, which they don't.\n    *   **D. $p$ and $q$ must be co-prime**: Since $p$ and $q$ are distinct prime numbers, their greatest common divisor is 1 ($\\gcd(p, q) = 1$). Therefore, they are co-prime.\n\n3.  **Conclusion**:\n    *   Option A is correct.\n    *   Option D is correct.\n\nANSWER: A,D"
+    },
+    {
+      "id": 129,
+      "label": "symmetric",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [
+        0,
+        1
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "tosystem is an asymmetric algorithm based on the difficulty of finding square roots modulo a composite number. Like RSA, it is not a block cipher and is not analyzed using differential cryptanalysis.\n\nBoth DES and AES are block ciphers that are analyzed using differential cryptanalysis.\n\nANSWER: A,B"
+    },
+    {
+      "id": 130,
+      "label": "misc",
+      "gold": [
+        1,
+        3,
+        5
+      ],
+      "pred": [
+        1,
+        3,
+        5
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "its of a ciphertext does not reveal any information about the plaintext if the original ciphertext was semantically secure. The adversary still cannot distinguish between encryptions of two different messages. Thus, it remains semantically secure.\n\nThe correct options are B, D, and F.\n\nANSWER: B,D,F"
+    },
+    {
+      "id": 131,
+      "label": "symmetric",
+      "gold": [
+        1,
+        2,
+        5
+      ],
+      "pred": [
+        5
+      ],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": "q \\{0,1\\}^n$.\n- C: Output space is $\\{0,1\\}^{2n} \\neq \\{0,1\\}^n$.\n- D: Output space is $\\{0,1\\}^n$, but not secure.\n- E: Output space is $\\{0,1\\}^n$, but not secure.\n- F: Output space is $\\{0,1\\}^n$, and it is secure.\n\nOnly F satisfies both the security property and the space constraints.\n\nANSWER: F"
+    },
+    {
+      "id": 132,
+      "label": "misc",
+      "gold": [
+        3,
+        5
+      ],
+      "pred": [
+        1,
+        3,
+        4,
+        5
+      ],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": "defined over $\\{0,1\\}^*$.\nIn F, $m \\oplus 1^n$ is a bijection on $M$.\n\nComparing B, D, E, F:\nB: $V'(k,m,t) = V(k,m,t) \\lor V(k,m \\oplus 1^n, t)$.\nD: $S'((k_1,k_2), m) = (S(k_1,m), S(k_2,m))$.\nE: $S'(k,m) = S(k, m \\| m)$.\nF: $S'(k,m) = S(k, m \\oplus 1^n)$.\n\nAll B, D, E, F are secure.\n\nANSWER: B,D,E,F"
+    },
+    {
+      "id": 133,
+      "label": "symmetric",
+      "gold": [
+        2,
+        4,
+        5
+      ],
+      "pred": [
+        2,
+        4,
+        5
+      ],
+      "correct": true,
+      "multi_select": true,
+      "response_tail": "mplement $\\bar{m} = m \\oplus 1^{|m|}$. Then $H'(m) = H(m) \\oplus H(\\bar{m})$ and $H'(\\bar{m}) = H(\\bar{m}) \\oplus H(m)$. Since XOR is commutative, $H'(m) = H'(\\bar{m})$. Thus, a collision is easily found for any $m$. It is not collision resistant.\n\nThe correct options are C, E, and F.\n\nANSWER: C,E,F"
+    },
+    {
+      "id": 134,
+      "label": "misc",
+      "gold": [
+        1,
+        3
+      ],
+      "pred": [
+        1,
+        2,
+        3
+      ],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": "\nWait, let's re-examine D. $E'(k,m) = E(k, m \\oplus 1^n)$. This is just a permutation of the message space. Since $(E,D)$ is AE, $E'(k, \\cdot)$ is also AE.\n\nActually, looking at the options again, B, C, and D are all valid transformations of an AE scheme that preserve the AE property.\n\nANSWER: B,C,D"
+    }
+  ]
+}

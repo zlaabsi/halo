@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import statistics
 import subprocess
 import time
@@ -76,7 +77,9 @@ def run_vllm_eval(
     max_tokens: int = 4096,
     run_general: bool = False,
     limit: int = 0,
+    thinking: bool = False,
 ) -> dict:
+    volume.reload()
     for subdir in ("hf", "hf/datasets", "eval_results"):
         (Path("/mnt/halo") / subdir).mkdir(parents=True, exist_ok=True)
 
@@ -134,7 +137,7 @@ def run_vllm_eval(
             "--reasoning-parser",
             "gemma4",
             "--chat-template",
-            "/app/jinja-templates/gemma4/gemma4-chat.jinja",
+            "/app/jinja-templates/gemma4/gemma4-reasoning-effort.jinja" if thinking else "/app/jinja-templates/gemma4/gemma4-chat.jinja",
             "--max-model-len",
             "32768",
             "--gpu-memory-utilization",
@@ -206,13 +209,9 @@ def run_vllm_eval(
                 check=True,
             )
             per_seed[f"seed_{seed}"] = json.loads(out_json.read_text())["summary"]
-            try:
-                api.upload_bucket_files(
-                    "zlaabsi/halo-runs",
-                    files=[(str(out_json), f"evals/{run_name}/pqc_{split}_seed{seed}.json")],
-                )
-            except Exception as exc:  # noqa: BLE001
-                print(f"[warn] bucket upload failed: {exc}", flush=True)
+            vol_eval_dir = Path("/mnt/halo/evals") / run_name
+            vol_eval_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(out_json, vol_eval_dir / f"pqc_{split}_seed{seed}.json")
 
         general_summary = None
         if run_general:
@@ -306,6 +305,7 @@ def main(
     max_tokens: int = 4096,
     run_general: bool = False,
     limit: int = 0,
+    thinking: bool = False,
     out: str = "",
 ) -> None:
     res = run_vllm_eval.remote(
@@ -320,6 +320,7 @@ def main(
         max_tokens=max_tokens,
         run_general=run_general,
         limit=limit,
+        thinking=thinking,
     )
     text = json.dumps(res, indent=2) + "\n"
     if out:

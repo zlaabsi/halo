@@ -1,0 +1,14 @@
+{
+  "cryptobench": {
+    "ref_count": 54,
+    "exact": 0,
+    "max_j5": 0.14,
+    "max_j13": 0.0
+  },
+  "aicrypto_mcq": {
+    "ref_count": 135,
+    "exact": 0,
+    "max_j5": 0.0385,
+    "max_j13": 0.0
+  }
+}

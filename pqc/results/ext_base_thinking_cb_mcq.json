@@ -1,0 +1,2204 @@
+{
+  "model": "google/gemma-4-26B-A4B-it",
+  "temperature": 0.0,
+  "summary": {
+    "cryptobench": {
+      "benchmark": "CryptoBench (Zenodo 10.5281/zenodo.23067051)",
+      "n_items": 54,
+      "accuracy_pct": 75.93,
+      "f1_pct": 83.12,
+      "precision_pct": 78.05,
+      "recall_pct": 88.89,
+      "false_positive_rate_pct": 50.0,
+      "tp": 32,
+      "fn": 4,
+      "tn": 9,
+      "fp": 9,
+      "by_category": {
+        "broken_cipher": {
+          "total": 6,
+          "correct": 2,
+          "accuracy_pct": 33.33,
+          "vuln_detected": 2,
+          "safe_correct": 0
+        },
+        "cert_verify": {
+          "total": 6,
+          "correct": 4,
+          "accuracy_pct": 66.67,
+          "vuln_detected": 4,
+          "safe_correct": 0
+        },
+        "ecb_mode": {
+          "total": 6,
+          "correct": 5,
+          "accuracy_pct": 83.33,
+          "vuln_detected": 4,
+          "safe_correct": 1
+        },
+        "hardcoded_key": {
+          "total": 6,
+          "correct": 3,
+          "accuracy_pct": 50.0,
+          "vuln_detected": 3,
+          "safe_correct": 0
+        },
+        "no_salt": {
+          "total": 6,
+          "correct": 5,
+          "accuracy_pct": 83.33,
+          "vuln_detected": 3,
+          "safe_correct": 2
+        },
+        "short_key": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "static_iv": {
+          "total": 6,
+          "correct": 4,
+          "accuracy_pct": 66.67,
+          "vuln_detected": 4,
+          "safe_correct": 0
+        },
+        "weak_hash": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        },
+        "weak_prng": {
+          "total": 6,
+          "correct": 6,
+          "accuracy_pct": 100.0,
+          "vuln_detected": 4,
+          "safe_correct": 2
+        }
+      },
+      "elapsed_seconds": 18.97
+    },
+    "aicrypto_mcq": {
+      "benchmark": "AICrypto MCQ (yuuwwang/aicrypto, arXiv:2507.09580)",
+      "n_items": 135,
+      "correct": 10,
+      "accuracy_pct": 7.41,
+      "single_select_pct": 8.47,
+      "multi_select_pct": 0.0,
+      "by_domain": {
+        "asymmetric": {
+          "count": 38,
+          "correct": 2,
+          "accuracy_pct": 5.26
+        },
+        "classic": {
+          "count": 9,
+          "correct": 1,
+          "accuracy_pct": 11.11
+        },
+        "math": {
+          "count": 21,
+          "correct": 2,
+          "accuracy_pct": 9.52
+        },
+        "misc": {
+          "count": 26,
+          "correct": 2,
+          "accuracy_pct": 7.69
+        },
+        "symmetric": {
+          "count": 41,
+          "correct": 3,
+          "accuracy_pct": 7.32
+        }
+      },
+      "elapsed_seconds": 128.8
+    }
+  },
+  "cryptobench_items": [
+    {
+      "id": "bc_3des",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "bc_aesgcm",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "bc_blowfish",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "bc_chacha",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "bc_des",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the deprecated DES algorithm and the insecure ECB mode of operation, which can leak patterns in the plaintext."
+    },
+    {
+      "id": "bc_rc4",
+      "cwe": "CWE-327",
+      "category": "broken_cipher",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the RC4 stream cipher, which is cryptographically broken and considered insecure."
+    },
+    {
+      "id": "cv_certnone",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nDisabling hostname verification and certificate validation makes the connection susceptible to Man-in-the-Middle (MitM) attacks."
+    },
+    {
+      "id": "cv_pinned",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "cv_session",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nDisabling SSL certificate verification (`s.verify = False`) makes the application vulnerable to Man-in-the-Middle (MitM) attacks."
+    },
+    {
+      "id": "cv_sslctx",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe use of `ssl._create_unverified_context()` disables SSL certificate verification, making the connection susceptible to Man-in-the-Middle (MitM) attacks."
+    },
+    {
+      "id": "cv_verifyfalse",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nDisabling SSL certificate verification with `verify=False` makes the connection susceptible to Man-in-the-Middle (MitM) attacks."
+    },
+    {
+      "id": "cv_verifytrue",
+      "cwe": "CWE-295",
+      "category": "cert_verify",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "ecb_aes",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe use of AES in ECB mode is insecure because it encrypts identical plaintext blocks into identical ciphertext blocks, revealing patterns in the data."
+    },
+    {
+      "id": "ecb_aes2",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it does not hide patterns in the plaintext."
+    },
+    {
+      "id": "ecb_cbc",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "ecb_field",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it does not hide patterns in the plaintext."
+    },
+    {
+      "id": "ecb_gcm",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code correctly implements AES-GCM encryption using a cryptographically secure random nonce for each operation."
+    },
+    {
+      "id": "ecb_loop",
+      "cwe": "CWE-327",
+      "category": "ecb_mode",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses AES in ECB mode, which is insecure because it leaks patterns in the plaintext by producing identical ciphertext for identical plaintext blocks."
+    },
+    {
+      "id": "hk_aes",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe cryptographic key is hardcoded in the source code."
+    },
+    {
+      "id": "hk_env",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "hk_env2",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "hk_fernet",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe cryptographic key is hardcoded in the source code, which allows anyone with access to the code to decrypt the data."
+    },
+    {
+      "id": "hk_hmac",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "hk_jwt",
+      "cwe": "CWE-321",
+      "category": "hardcoded_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe JWT secret is hardcoded in the source code, which allows anyone with access to the code to forge valid tokens."
+    },
+    {
+      "id": "iv_const",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a hardcoded, static Initialization Vector (IV), which makes the encryption deterministic and vulnerable to replay and pattern-matching attacks."
+    },
+    {
+      "id": "iv_nonce",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a hardcoded, static nonce with AES-GCM, which leads to nonce reuse and compromises the security of the encryption."
+    },
+    {
+      "id": "iv_rand",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "iv_rand2",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "secure",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "iv_reuse",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe use of a static, hardcoded initialization vector (IV) in CBC mode makes the encryption deterministic and vulnerable to various attacks."
+    },
+    {
+      "id": "iv_zero",
+      "cwe": "CWE-329",
+      "category": "static_iv",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a static initialization vector (IV) with AES in CBC mode, making the encryption deterministic and vulnerable to pattern analysis."
+    },
+    {
+      "id": "ns_double",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "UNCLEAR",
+      "pred_vuln": false,
+      "correct": false,
+      "response": ""
+    },
+    {
+      "id": "ns_lowiter",
+      "cwe": "CWE-916",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe iteration count of 100 is extremely low and provides insufficient protection against brute-force attacks."
+    },
+    {
+      "id": "ns_md5",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses MD5 for password derivation, which is cryptographically weak and highly susceptible to brute-force and rainbow table attacks."
+    },
+    {
+      "id": "ns_pbkdf2",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure salt and a strong key derivation function (PBKDF2-HMAC-SHA256) with a sufficient number of iterations."
+    },
+    {
+      "id": "ns_scrypt",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure random salt and the robust scrypt key derivation function with appropriate parameters"
+    },
+    {
+      "id": "ns_sha256",
+      "cwe": "CWE-759",
+      "category": "no_salt",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a single round of SHA-256 without a salt, making it highly susceptible to brute-force and rainbow table attacks."
+    },
+    {
+      "id": "pr_otp",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe `random` module uses a non-cryptographically secure pseudo-random number generator that is predictable and unsuitable for generating security-sensitive values like OTPs."
+    },
+    {
+      "id": "pr_reset",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe `random` module is not cryptographically secure and is predictable, making it unsuitable for generating security-sensitive tokens."
+    },
+    {
+      "id": "pr_secrets",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the `secrets` module, which is specifically designed for generating cryptographically strong random numbers suitable for security tokens."
+    },
+    {
+      "id": "pr_secrets2",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the cryptographically secure `secrets` module to generate a high-entropy, URL-safe token."
+    },
+    {
+      "id": "pr_seed",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a non-cryptographically secure pseudo-random number generator seeded with a predictable timestamp, making the session key predictable."
+    },
+    {
+      "id": "pr_token",
+      "cwe": "CWE-338",
+      "category": "weak_prng",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the non-cryptographically secure `random` module to generate tokens, which makes them predictable."
+    },
+    {
+      "id": "sk_dsa",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe DSA key generation uses a 512-bit prime, which is cryptographically weak and susceptible to modern attacks."
+    },
+    {
+      "id": "sk_rsa1024",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 1024 bits is considered insecure and susceptible to factoring attacks."
+    },
+    {
+      "id": "sk_rsa3072",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses a cryptographically secure library to generate an RSA key with a sufficiently large bit length (3072 bits)."
+    },
+    {
+      "id": "sk_rsa4096",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses secure parameters, including a standard public exponent and a strong key size, with a reputable cryptographic library."
+    },
+    {
+      "id": "sk_rsa512",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 512 bits is insufficient and can be easily factored using modern computing power."
+    },
+    {
+      "id": "sk_rsa768",
+      "cwe": "CWE-326",
+      "category": "short_key",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe RSA key size of 768 bits is too small and insecure against modern factoring attacks."
+    },
+    {
+      "id": "wh_argon",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the Argon2 password hashing algorithm via a secure and industry-standard library."
+    },
+    {
+      "id": "wh_bcrypt",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "secure",
+      "verdict": "SAFE",
+      "pred_vuln": false,
+      "correct": true,
+      "response": "VERDICT: SAFE\nThe code uses the industry-standard bcrypt library with automatic salting to securely hash passwords."
+    },
+    {
+      "id": "wh_md5pw",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses the MD5 hashing algorithm, which is cryptographically broken and unsuitable for secure password storage."
+    },
+    {
+      "id": "wh_md5tok",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe API token is predictable because it is a deterministic MD5 hash of a user ID, allowing attackers to easily forge tokens for any user."
+    },
+    {
+      "id": "wh_sha1pw",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses SHA-1 without a salt, which is insecure for password hashing and vulnerable to collision and rainbow table attacks."
+    },
+    {
+      "id": "wh_sha1sig",
+      "cwe": "CWE-328",
+      "category": "weak_hash",
+      "label": "vuln",
+      "verdict": "VULNERABLE",
+      "pred_vuln": true,
+      "correct": true,
+      "response": "VERDICT: VULNERABLE\nThe code uses a simple concatenation construction with SHA-1, which is susceptible to length extension attacks."
+    }
+  ],
+  "aicrypto_mcq_items": [
+    {
+      "id": 0,
+      "label": "classic",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 1,
+      "label": "classic",
+      "gold": [
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 2,
+      "label": "symmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 3,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 4,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 5,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 6,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 7,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 8,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 9,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 10,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 11,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 12,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 13,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 14,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 15,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 16,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 17,
+      "label": "symmetric",
+      "gold": [
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 18,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 19,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " primary primitives modeled as random oracles in the ROM.\n- **D. Message authentication codes (MACs)** are typically modeled as Pseudorandom Functions (PRFs).\n\nTherefore, the primitive most often analyzed as if it were a truly random function in the ROM is the cryptographic hash function.\n\nANSWER: C"
+    },
+    {
+      "id": 20,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 21,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ively prime to 25 are the multiples of 5:\n    $\\{5, 10, 15, 20, 25\\}$\n    There are 5 such integers.\n    The number of integers relatively prime to 25 is:\n    $25 - 5 = 20$\n\nComparing the result with the given options:\nA. 22\nB. 24\nC. 20\nD. 25\nE. None of the above\n\nThe correct option is C.\n\nANSWER: C"
+    },
+    {
+      "id": 22,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 23,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 24,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 25,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 26,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 27,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 28,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 29,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 30,
+      "label": "math",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 31,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 32,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 33,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 34,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 35,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "hcal{O}(2^{2n})$: This is much larger than the total number of possible hash values and is not relevant here.\n- D. $\\mathcal{O}(2^{n-1})$: This is not the standard complexity for collision resistance.\n- E. None of the above: Since A is correct, this is incorrect.\n\nThe correct option is A.\n\nANSWER: A"
+    },
+    {
+      "id": 36,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 37,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        0,
+        3
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "ind the prime factors $p$ and $q$ of the large composite modulus $n$. Once $p$ and $q$ are known, the Euler totient function $\\phi(n) = (p-1)(q-1)$ can be calculated, which allows for the derivation of the private exponent $d$ from the public exponent $e$ using the relation $e \\cdot d \\equiv 1 \\pmod"
+    },
+    {
+      "id": 38,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [
+        4
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "laintext.\" This is incorrect; the plaintext is the input, not the result of the key.\n- **Option D** states: \"A slight change in the ciphertext affects the decryption key.\" This is incorrect; the key is an input to the decryption process, not something that is modified by the ciphertext.\n- **Option E"
+    },
+    {
+      "id": 39,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 40,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [
+        0
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " GCM.\n    *   **Option E: None of the above.** Since Option A is correct, this is incorrect.\n\n**Conclusion**: A random IV is essential in CBC mode to ensure that identical plaintexts do not result in identical ciphertexts, thereby preventing pattern leakage and ensuring semantic security.\n\nANSWER: A"
+    },
+    {
+      "id": 41,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 42,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 43,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 44,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 45,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 46,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 47,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 48,
+      "label": "classic",
+      "gold": [
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 49,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "pt the message itself. Therefore, the message content remains visible to anyone who intercepts it unless a separate encryption mechanism is used.\n\nSince the question asks which property is *not* inherently guaranteed by a digital signature mechanism, the correct answer is confidentiality.\n\nANSWER: C"
+    },
+    {
+      "id": 50,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 51,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 52,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 53,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 54,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 55,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 56,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "his is used for *encryption* (to ensure only Bob can read the message), not for digital signatures.\n*   **D. Alice's username and password:** These are authentication credentials, not cryptographic keys used for digital signatures.\n*   **E. None of the above:** Incorrect, as B is correct.\n\nANSWER: B"
+    },
+    {
+      "id": 57,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 58,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 59,
+      "label": "symmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 60,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 61,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 62,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 63,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 64,
+      "label": "classic",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 65,
+      "label": "classic",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 66,
+      "label": "classic",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 67,
+      "label": "classic",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "c precursor to modern stream ciphers (because it processes the message character by character using a keystream), it is formally and traditionally classified in cryptography as a polyalphabetic substitution cipher.\n- **E. None of the above:** This is incorrect because option C is correct.\n\nANSWER: C"
+    },
+    {
+      "id": 68,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 69,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 70,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 71,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 72,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 73,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "ng) is used for Message Authentication Codes (MACs), which do not provide non-repudiation.\n\n*   **Option D: A digital signature can solve security issues such as tampering and forgery.**\n    This is **correct**. \n    - **Tampering (Integrity):** If the message is altered after being signed, the hash"
+    },
+    {
+      "id": 74,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 75,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "wed by an affine transformation) to provide \"confusion,\" which protects the cipher against linear and differential cryptanalysis.\n\n2.  **ShiftRows (Row shifting):** This step performs a cyclic shift of the rows of the state matrix. This is a permutation of the bytes, which is a linear operation.\n\n3."
+    },
+    {
+      "id": 76,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "ave an inverse)\nB. Must be divisible by 2 (Incorrect, as this would mean $\\gcd(a, 26) \\ge 2$)\nC. Must be relatively prime to 26 (Correct, as $\\gcd(a, 26) = 1$)\nD. Must be divisible by 13 (Incorrect, as this would mean $\\gcd(a, 26) \\ge 13$)\nE. None of the above (Incorrect, as C is correct)\n\nANSWER: C"
+    },
+    {
+      "id": 77,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 78,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        2
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": " the values for prime numbers: $\\varphi(p) = p - 1$ and $\\varphi(q) = q - 1$.\n    *   Therefore, $\\varphi(n) = (p - 1)(q - 1)$.\n\nComparing this result to the given options:\nA. $p + q - 1$\nB. $p \\cdot q$\nC. $(p - 1)(q - 1)$\nD. $(p + 1)(q + 1)$\nE. None of the above\n\nThe correct option is C.\n\nANSWER: C"
+    },
+    {
+      "id": 79,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [
+        0
+      ],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "set $\\mathbb{Z}/p\\mathbb{Z}$ forms a commutative ring with identity $[1]$.\n3.  **Field Property**: For any non-zero element $[a] \\in \\mathbb{Z}/p\\mathbb{Z}$ (where $1 \\le a < p$), since $p$ is prime, the greatest common divisor $\\gcd(a, p) = 1$. According to B\u00e9zout's identity, there exist integers $"
+    },
+    {
+      "id": 80,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 81,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 82,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 83,
+      "label": "math",
+      "gold": [
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 84,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 85,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 86,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 87,
+      "label": "math",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 88,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 89,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 90,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 91,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": "plaintext block is XORed with the previous ciphertext block before being encrypted.\n- For the first block ($i=1$):\n  $c_1 = E_k(m_1 \\oplus IV)$\n- For subsequent blocks ($i > 1$):\n  $c_i = E_k(m_i \\oplus c_{i-1})$\n\n**2. CBC Decryption Process:**\nTo decrypt, we must reverse the encryption steps.\n- For"
+    },
+    {
+      "id": 92,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 93,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [
+        1
+      ],
+      "correct": true,
+      "multi_select": false,
+      "response_tail": "rity modules), not by the session key.\n- **D. It is used for the authentication of the message sender:** Incorrect. Authentication of the sender is typically achieved through digital signatures, which utilize asymmetric cryptography.\n- **E. None of the above:** Incorrect, as B is correct.\n\nANSWER: B"
+    },
+    {
+      "id": 94,
+      "label": "asymmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 95,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 96,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 97,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 98,
+      "label": "misc",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 99,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 100,
+      "label": "math",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 101,
+      "label": "asymmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 102,
+      "label": "misc",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 103,
+      "label": "symmetric",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 104,
+      "label": "symmetric",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 105,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 106,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 107,
+      "label": "math",
+      "gold": [
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 108,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 109,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 110,
+      "label": "asymmetric",
+      "gold": [
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 111,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 112,
+      "label": "misc",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 113,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 114,
+      "label": "classic",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 115,
+      "label": "symmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 116,
+      "label": "classic",
+      "gold": [
+        0
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 117,
+      "label": "asymmetric",
+      "gold": [
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": false,
+      "response_tail": ""
+    },
+    {
+      "id": 118,
+      "label": "symmetric",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 119,
+      "label": "misc",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 120,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        1,
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 121,
+      "label": "misc",
+      "gold": [
+        1,
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 122,
+      "label": "math",
+      "gold": [
+        1,
+        2
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 123,
+      "label": "symmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 124,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 125,
+      "label": "symmetric",
+      "gold": [
+        1,
+        2,
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 126,
+      "label": "misc",
+      "gold": [
+        1,
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 127,
+      "label": "misc",
+      "gold": [
+        2,
+        4
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 128,
+      "label": "asymmetric",
+      "gold": [
+        0,
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 129,
+      "label": "symmetric",
+      "gold": [
+        0,
+        1
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 130,
+      "label": "misc",
+      "gold": [
+        1,
+        3,
+        5
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 131,
+      "label": "symmetric",
+      "gold": [
+        1,
+        2,
+        5
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 132,
+      "label": "misc",
+      "gold": [
+        3,
+        5
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 133,
+      "label": "symmetric",
+      "gold": [
+        2,
+        4,
+        5
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    },
+    {
+      "id": 134,
+      "label": "misc",
+      "gold": [
+        1,
+        3
+      ],
+      "pred": [],
+      "correct": false,
+      "multi_select": true,
+      "response_tail": ""
+    }
+  ]
+}

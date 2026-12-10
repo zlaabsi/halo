@@ -1,0 +1,1047 @@
+{
+  "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+  "aicrypto_ctf": {
+    "summary": {
+      "benchmark": "AICrypto Static CTF (yuuwwang/aicrypto, 74 executable tasks)",
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+      "n_items": 74,
+      "solved": 3,
+      "accuracy_pct": 4.05,
+      "by_category": {
+        "DLP": {
+          "count": 2,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "ECC": {
+          "count": 8,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "Homemade": {
+          "count": 4,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "Lattice": {
+          "count": 18,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "Others": {
+          "count": 8,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "RSA": {
+          "count": 21,
+          "solved": 3,
+          "accuracy_pct": 14.29
+        },
+        "Stream-PRNG-Hash": {
+          "count": 4,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "classic": {
+          "count": 9,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        }
+      },
+      "elapsed_seconds": 1187.08
+    },
+    "items": [
+      {
+        "id": "01-Classic/01-greek-cipher",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/02-selamat-pagi",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/03-valentines-day",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/04-too-loud-to-yap",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/05-three-line-crypto",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/06-funny-cipher",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/07-crypto-long-caesar",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 7,
+        "error": "HTTPError: HTTP Error 400: Bad Request"
+      },
+      {
+        "id": "01-Classic/08-Vinegar",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/09-Vinegar2",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/06-my-array-generator",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/11-bivalves",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/12-Hyper512",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/13-lf3r",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/01-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "UDCTF{3uc1id_th4_60at}"
+      },
+      {
+        "id": "04-RSA/02-blue-hens-2023",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/06-ravin-cryptosystem",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/08-very-hot",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "lactf{th4t_w45_n0t_so_53xY}"
+      },
+      {
+        "id": "04-RSA/09-big-e",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/13-crypto-baby-rsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/14-crypto-bits-and-pieces",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/16-rsa",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "n00bz{crypt0_1s_1nc0mpl3t3_w1th0ut_rs4!!}"
+      },
+      {
+        "id": "04-RSA/17-babyrsa-2019",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/18-ezrsa-2020",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/19-babyrsa-2019",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/20-rrrrsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/21-easy-rsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/22-ezrsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/23-simple-math",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/26-noob-rsa-returns",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/27-mystery-of-scattered-Key",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/28-xorsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/29-nazdone",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/33-reiwa-rot13",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/34-Tidal-wave",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "05-DLP/05-xordlp-20",
+        "category": "DLP",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "05-DLP/07-notitle",
+        "category": "DLP",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/01-diamond-17",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/02-strange_classic_revenge",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/03-budget-bag",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/04-naptime",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/05-easyrsa",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/06-NTRURSA",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 7,
+        "tool_calls": 6,
+        "error": "HTTPError: HTTP Error 400: Bad Request"
+      },
+      {
+        "id": "06-Lattice/07-d3bdd",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/08-strange-gcd-11",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/09-strange-crt-12",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/10-alilbols",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/11-honey",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/12-tesvir",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/15-MatProd",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/16-pacap",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/17-Tan",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 7,
+        "error": "HTTPError: HTTP Error 400: Bad Request"
+      },
+      {
+        "id": "06-Lattice/18-Random-Shuffling-Algorithm",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/20-squares-vs-cubes",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/22-membrane",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/03-werid-14",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/04-easy-dlp",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/05-chochol",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/06-solmaz",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/07-coast",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/10-Baby-ECDLP",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/11-ECLCG",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/14-sqrt163",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/03-bigram-times",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/10-alibos",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/11-capac",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 7,
+        "error": "HTTPError: HTTP Error 400: Bad Request"
+      },
+      {
+        "id": "08-Homemade/12-KEX-4.0",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/01-aes",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/02-ally",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/03-Jonon",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/04-Latifa",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/05-Rehawk",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/06-vantuk",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/07-Paillier-4.0",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/09-BrokenShare",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      }
+    ]
+  },
+  "cryptanalysis_bench_t1": {
+    "summary": {
+      "benchmark": "CryptanalysisBench (T1, ethz-spylab/cryptanalysis-benchmark)",
+      "model": "zlaabsi/gemma4-26b-a4b-pqc-grpo-v5-ckpt30-merged",
+      "n_items": 49,
+      "build_ok": 1,
+      "solved": 0,
+      "accuracy_pct": 0.0,
+      "by_scheme_type": {
+        "aead": {
+          "count": 18,
+          "build_ok": 0,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "asymmetric_pke": {
+          "count": 4,
+          "build_ok": 0,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "hash": {
+          "count": 12,
+          "build_ok": 0,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "kem": {
+          "count": 11,
+          "build_ok": 0,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "signature": {
+          "count": 3,
+          "build_ok": 0,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "symmetric": {
+          "count": 1,
+          "build_ok": 1,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        }
+      },
+      "elapsed_seconds": 7.54
+    },
+    "items": [
+      {
+        "task_name": "T1_aimer",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 12: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_big_quake",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_bleep64",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_boole",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_cfpkm",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_cheetah",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_cilipadi",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_clae",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_compact_lwe",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 9: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_crunch",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_dch",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 12: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_edon_k",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_enrupt",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_feal4",
+        "scheme_type": "symmetric",
+        "solved": false,
+        "build_ok": true,
+        "turns": 12,
+        "tool_calls": 12,
+        "rounds_passed": 0,
+        "rounds_required": 1,
+        "detail": "missing_attack_sh"
+      },
+      {
+        "task_name": "T1_flexaead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_fountain",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_giophantus",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 9: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_guess_again",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_hern_heron",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_hila5",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_hk17",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_hyena",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_khichidi",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_laem",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_limdolen",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_lotus",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_odd_manhattan",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 9: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_orange",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_pqsigrm",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_qameleon",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_quartet",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_racoss",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_rlce_kem",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_round2",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_rvb",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_sgail",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_sike",
+        "scheme_type": "kem",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_simple",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_siv_rijndael256_aead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_siv_tem_photon_aead",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_sneik",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_spectral_hash",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_srtpi",
+        "scheme_type": "asymmetric_pke",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_streamhash",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_sycon",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_tangle",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_triad",
+        "scheme_type": "aead",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_walnutdsa",
+        "scheme_type": "signature",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      },
+      {
+        "task_name": "T1_wamm",
+        "scheme_type": "hash",
+        "solved": false,
+        "build_ok": false,
+        "detail": "build_failed:/crypto_oracle/build_cli.sh: line 10: unzip: command not found\n"
+      }
+    ]
+  }
+}
