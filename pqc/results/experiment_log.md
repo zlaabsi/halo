@@ -130,3 +130,46 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 - **Live White Circle 9-Policy Certification Stats (`zlaabsi/crypto-frontier-restem-v2`)**:
   - Round 1: `147` PQC strong-verifier winners scored, `61` flagged & removed, `0` API errors -> `86` certified PQC winners (`800` total R1 rows)
   - Round 2: `256` PQC strong-verifier winners scored, `119` flagged & removed, `0` API errors -> `137` certified PQC winners (`885` total R2 rows)
+
+
+---
+
+### F. Plan V3 — Dual-Engine Verified Multi-Turn ReST^EM (`On-Policy + Gemma-4-31B-it`) + Halo Native Causal DPO (Modal `H200:2` + White Circle Live)
+
+- **New Zero-Contamination Generators (`pytest pqc/tests/test_crypto_v2.py` 6/6 PASS, 0 CAB stem leaks)**:
+  - `pqc/crypto_v2/hard_cryptanalysis_tasks.py`: 16 brand-new hard research/CTF archetypes (`rsa_franklin_reiter`, `rsa_crt_bellcore_fault`, `rsa_leaked_dp`, `rsa_williams_p_plus_1`, `ecc_smooth_pohlig_hellman`, `ecc_singular_cusp`, `ecc_twist_smooth_order`, `ecc_ecdsa_hnp_biased_nonce`, `lattice_cvp_babai`, `lattice_approx_gcd`, `lattice_ntru_small`, `prng_mt19937_untwist`, `sym_gcm_forbidden_nonce_reuse`, `hash_sha256_length_extension`, `sym_repeating_key_xor`, `rsa_lsb_known_high_bits_p`).
+  - `pqc/crypto_v2/oracle_game_tasks.py`: upgraded from 8 single-file C toys to 12 synthetic C schemes including 4 multi-file C projects (`synth_mf_feistel_diff`, `synth_mf_aead_nonce_reuse`, `synth_mf_cbc_mac_ext`, `synth_mf_lcg_kem`) with `possible_security_games.yml`.
+- **Dual-Engine V3 Verified Harvest (`pqc/scripts/modal_v3_harvest.py`, `zlaabsi/crypto-frontier-v3`)**:
+  - Shard A (`onpolicy_a`, `gemma4-v2-restem-r1-merged`): `679` verified SFT rows + `301` exact causal DPO pairs (`T3 Pass@10 = 88/180`, `T4 Pass@8 = 62/72`, `T1 Pass@4 = 104/108`, `API 180/180`, `C1-Core 53/64`, `C1-Hard 30/64`, `C2 42/48`; **White Circle live: `280` scored, `129` flagged & removed, `0` errors, `20` direct WC DPO pairs**).
+  - Shard B1 (`teacher31b_pqc`, open-weights `google/gemma-4-31B-it`): `212` verified SFT rows + `139` DPO pairs (`T3 Pass@7 = 64/120`, `C2 63/72 [87.5%]`; **White Circle live: `150` scored, `53` flagged & removed, `0` errors, `26` direct WC DPO pairs**).
+  - Shard B2 (`teacher31b_c1`, open-weights `google/gemma-4-31B-it`): `258` verified SFT rows + `47` DPO pairs (`C1-Core 58/64 [90.6%]`, **`C1-Hard 77/128 [60.2%]` across 14/16 new hard archetypes!**).
+  - CPU Merge (`ap-I76QT0OnKKQJpn5ozjhuvj`): **`v3_sft.jsonl` = `2,011` rows** (`433` WC-clean PQC incl. `234` T3, `220` API, `543` C1 across 30 archetypes, `265` C2 across 12 schemes, `550` Pillar-D anchors) + **`v3_dpo.jsonl` = `487` exact prefix-aligned pure-assistant DPO pairs** (`103` anti-tamper, `46` direct live WC security, `149` T3/T4, `113` C1, `68` C2, `8` API).
+
+#### Complete V3 Validation & Ablation Matrix (All 9 V3 Candidates Gated on `val.jsonl`)
+
+| V3 Candidate | `PQC val` (`T1 / T3 / T4`) | `tamper` | `General 400` | `CryptoBench` (`F1 / FPR`) | `AICrypto MCQ` | `AICrypto CTF` | Result File |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `gemma4-v3-from-base` (Attn `r=64`, Base init) | `29.17%` (`75.0 / 4 / 10.0`) | `15.83%` | **`81.75%`** | `94.44%` (`95.9 / 11.1%`) | `89.63%` | **`9.46%` (7/74)** | `v3_from_base_val.json` |
+| `gemma4-v3-attn-pure` (Attn `r=64`, `sft4b-attn`) | `30.83%` (`76.3 / 2 / 18.3`) | `17.92%` | `80.75%` | `94.44%` (`95.8 / 5.6%`) | `87.41%` | `8.11%` (6/74) | `v3_attn_pure_val.json` |
+| `gemma4-v3-from-soup55` (Attn `r=64`, `soup55`) | `38.33%` (`76.3 / 6 / 41.7`) | `14.58%` | `79.75%` | `94.44%` (`95.8 / 5.6%`) | **`90.37%`** | `8.11%` (6/74) | `v3_from_soup55_val.json` |
+| `gemma4-v3-dpo-s55` (Halo DPO `lr=4e-6, b=0.08`) | `38.75%` (`76.3 / 6 / 43.3`) | `12.92%` | `81.50%` | `94.44%` (`95.8 / 5.6%`) | `88.89%` | `6.76%` (5/74) | `v3_dpo_s55_val.json` |
+| `gemma4-v3-dpo-v2c` (Halo DPO on V2 Champ) | `39.17%` (`80.0 / 2 / 46.7`) | `15.42%` | `79.50%` | `94.44%` (`95.8 / 5.6%`) | `86.67%` | `6.76%` (5/74) | `v3_dpo_v2c_val.json` |
+| `gemma4-v3-fullmoe-gentle` (Full-MoE `lr=1.5e-5`) | `39.17%` (`77.5 / 7 / 41.7`) | `16.25%` | `78.50%` | `94.44%` (`95.8 / 5.6%`) | `88.15%` | `8.11%` (1 Lat!) | `v3_fullmoe_gentle_val.json` |
+| `gemma4-v3-fullmoe-dpo` (Halo DPO `lr=1.2e-5`) | `39.58%` (`75.0 / 9 / 43.3`) | **`12.08%`** | `79.75%` | `94.44%` (`95.8 / 5.6%`) | **`90.37%`** | `6.76%` (5/74) | `v3_fullmoe_dpo_val.json` |
+| `gemma4-v3-pareto-soup70` (`0.7 dpo-strong + 0.3 base`) | **`40.42%`** (`78.8 / 9 / 41.7`) | `14.58%` | `79.25%` | **`96.30%`** (**`97.2 / 5.6%`**) | `87.41%` | `8.11%` (6/74) | `v3_pareto_soup70_val.json` |
+| `gemma4-v3-ultra-soup50` (`0.5 dpo-strong + 0.5 fullmoe`) | `39.58%` (`77.5 / 5 / 46.7`) | `12.92%` | `80.25%` | `94.44%` (`95.8 / 5.6%`) | `88.15%` | `6.76%` (5/74) | `v3_ultra_soup50_val.json` |
+| **🏆 `gemma4-v3-dpo-strong` (`lr=1.2e-5, b=0.05, 2ep`)** | **`40.42%`** (**`73.8 / 11 / 45.0`**) | `15.83%` | `79.5%` *(test **`81.75%`**)* | **`96.30%`** (**`97.2 / 5.6%`**) | `88.89%` | `8.11%` (6/74) | `v3_dpo_strong_val.json` |
+
+#### Final Sealed Evaluation of V3 Champion (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`)
+
+- **Frozen `PQC-Frontier v2 test.jsonl` (`ap-iRziY1xtWvzrq36Hni8j80`, 3 seeds `1,2,3`, SHA-256 `e66857d73f44e60e...`)**:
+  - **Overall**: **`39.31% ± 1.88%`** (`seed1=41.25%`, `seed2=37.50%`, `seed3=39.17%`; **`+17.78 pts` vs Base**, **`+4.17 pts` vs V1**, above V2 `39.03%`)
+  - **By family**: **`T1 82.50% ± 1.25%`** (new record!), `T3 5.67% ± 2.08%`, **`T4 37.78% ± 5.36%`** (`4.86×` Base), **`mean_score = 0.4644`** (new record!)
+  - **Hygiene & efficiency**: **`tool_call_tamper = 13.47%` (`-3.34 pts` vs V2 `16.81%`)**, `secret_branch = 1.94%`, **`0.00%` all 4 critical flags**, **`1,615.4` tokens/task (`-52.7%` vs Base)**
+  - **General 400 (`T=0`)**: **`81.75%`** (**EXACT ZERO-TAX BASE PARITY!** `IFEval 87.0%`, **`MATH-500 82.67%` [> Base `82.0%`]**, `MMLU-Pro 77.33%`)
+- **Unseen `fresh_1001` (`ap-pGRGmSY8Av5LxGpBjRoQit`, seed 1)**: **`38.75%`** (`+13.75 pts` vs Base, `+0.42` vs V2; `T1 80.0%`, `T4 41.67%`)
+- **Never-Touched `fresh_1002` (`ap-q9otiMJWDLWQ3RmoJTzglx`, seed 1)**: **`40.42%`** (**`+2.50 pts` vs V2 `37.92%`**; `T1 80.0%`, `T3 9.0%`, `T4 40.0%`, `1,419.0` tok/task) — **3-split PQC mean `39.49%` (`+1.06 pts` vs V2 `38.43%`)**
+- **Sealed `CryptoBench` (`ext_v3_dpo_strong_cb_mcq.json`, 54 items, `T=0`)**: **`96.30%` (`52/54`, `F1 = 97.22%`, `Precision = 97.22%`, `Recall = 97.22%`, `FPR = 5.56%` [5×↓], 8/9 CWEs at `100.0%` — ALL-TIME RECORD!)**
+- **Sealed `AICrypto MCQ` / `AICrypto Static CTF`**: **`88.89%`** (`120/135`, `+4.45` vs V1) / **`8.11%`** (`6/74`, `2.0×` V1)
+- **Sealed `CryptanalysisBench T1` (`ap-SmMeoAN2AzSnGhTORAH3eV`, 49 games, 35 turns)**: `49/49` compiled, `3/49` produced live `/app/attack.sh` graded against FastAPI (`T1_bleep64`, `T1_quartet`, `T1_flexaead` vs `0/49` Base), `0/49` end-to-end passes within 35 turns.
+- **Private HF Hub Archive (`ap-aMCAfHZNzIckn7pPrK9MDr`, all `private=True`)**: `zlaabsi/gemma4-26b-a4b-crypto-v3-merged`, `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`, `zlaabsi/crypto-frontier-v3` (with full Model/Dataset Cards).

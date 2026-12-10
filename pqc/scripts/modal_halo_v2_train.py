@@ -153,6 +153,7 @@ def train_sft_v4(
     import yaml
 
     volume.reload()
+    os.environ["HF_DATASETS_CACHE"] = f"/tmp/hf_ds_{run_name}"
     for subdir in ("hf", "hf/datasets", "checkpoints", "models", "grpo_v2"):
         (Path("/mnt/halo") / subdir).mkdir(parents=True, exist_ok=True)
 
@@ -405,6 +406,152 @@ def train_offline_grpo_round(
 
 @app.function(
     image=train_image,
+    gpu="H200:2",
+    volumes={"/mnt/halo": volume},
+    secrets=_secrets(),
+    timeout=4 * 3600,
+)
+def train_dpo_v3(
+    run_name: str,
+    init_model_path: str,
+    dataset_jsonl: str,
+    dpo_beta: float = 0.08,
+    lora_r: int = 32,
+    lora_alpha: int = 64,
+    lr: float = 4.0e-6,
+    epochs: float = 1.0,
+    grad_accum: int = 8,
+    max_length: int = 8192,
+    attn_only: bool = True,
+    seed: int = 42,
+    push_hub_merged: str = "",
+    push_hub_lora: str = "",
+) -> dict:
+    """Run Halo-native DPO (`scripts/training/preference/dpo.py`) with live PEFT reference KL on Modal H200:2."""
+    import yaml
+
+    volume.reload()
+    os.environ["HF_DATASETS_CACHE"] = f"/tmp/hf_ds_{run_name}"
+    out_dir = Path(f"/mnt/halo/checkpoints/{run_name}")
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+
+    def _norm_msg(m: dict) -> dict:
+        tcs = m.get("tool_calls") or None
+        if isinstance(tcs, list) and len(tcs) == 0:
+            tcs = None
+        return {
+            "role": str(m.get("role", "user")),
+            "content": str(m.get("content") or ""),
+            "tool_calls": tcs,
+            "tool_call_id": m.get("tool_call_id") or None,
+            "name": m.get("name") or None,
+        }
+
+    uniform_jsonl = Path("/tmp/dpo_v3_uniform.jsonl")
+    n_norm = 0
+    with Path(dataset_jsonl).open("r", encoding="utf-8") as fin, uniform_jsonl.open("w", encoding="utf-8") as fout:
+        for line in fin:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            pr = [_norm_msg(m) for m in row["prompt"]]
+            ch = [_norm_msg(m) for m in row["chosen"]]
+            rj = [_norm_msg(m) for m in row["rejected"]]
+            if not pr or not ch or not rj:
+                continue
+            out_row = {"prompt": pr, "chosen": ch, "rejected": rj, "tools": row.get("tools") or None}
+            fout.write(json.dumps(out_row, ensure_ascii=False) + "\n")
+            n_norm += 1
+    print(f"[dpo_v3] Normalized {n_norm} pairs to uniform struct schema -> {uniform_jsonl}", flush=True)
+
+    target_mods = (
+        ["q_proj", "k_proj", "v_proj", "o_proj"]
+        if attn_only
+        else ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    )
+    cfg = {
+        "model_name_or_path": init_model_path,
+        "attn_implementation": "sdpa",
+        "moe_balancing": "none",
+        "chat_template": "/app_src/jinja-templates/gemma4/gemma4-chat.jinja",
+        "force_chat_template": True,
+        "expert_parallel_size": 1,
+        "dataset": [str(uniform_jsonl)],
+        "tools_field": "tools",
+        "test_size": 0.03,
+        "beta": dpo_beta,
+        "loss_type": "sigmoid",
+        "per_device_train_batch_size": 1,
+        "per_device_eval_batch_size": 1,
+        "num_train_epochs": epochs,
+        "gradient_accumulation_steps": grad_accum,
+        "gradient_checkpointing": True,
+        "gradient_checkpointing_kwargs": {"use_reentrant": False},
+        "learning_rate": lr,
+        "weight_decay": 0.01,
+        "lr_scheduler_type": "cosine",
+        "warmup_steps": 6,
+        "max_grad_norm": 0.5,
+        "max_length": max_length,
+        "use_peft": True,
+        "lora_r": lora_r,
+        "lora_alpha": lora_alpha,
+        "lora_dropout": 0.0,
+        "lora_target_modules": target_mods,
+        "output_dir": str(out_dir),
+        "save_strategy": "epoch",
+        "eval_strategy": "steps",
+        "eval_steps": 25,
+        "save_total_limit": 2,
+        "save_only_model": True,
+        "generate_eval_examples": False,
+        "logging_steps": 1,
+        "logging_first_step": True,
+        "report_to": "none",
+        "dataloader_num_workers": 2,
+        "remove_unused_columns": False,
+        "seed": seed,
+    }
+    cfg_path = Path("/tmp/dpo_v3.yaml")
+    cfg_path.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
+    print(f"[dpo_v3] Launching {run_name} from {init_model_path} with beta={dpo_beta}, lr={lr}", flush=True)
+
+    t0 = time.monotonic()
+    subprocess.run(
+        ["torchrun", "--nproc_per_node=2", "/workspace/scripts/training/preference/dpo.py", str(cfg_path)],
+        cwd="/workspace",
+        check=True,
+    )
+    train_s = round(time.monotonic() - t0, 1)
+
+    adapter_dir = _find_latest_checkpoint(out_dir)
+    merged_dir = Path(f"/mnt/halo/models/{run_name}-merged")
+    _merge_lora_to_volume(init_model_path, adapter_dir, merged_dir)
+    volume.commit()
+
+    if push_hub_lora or push_hub_merged:
+        from huggingface_hub import HfApi
+
+        api = HfApi(token=os.environ["HF_TOKEN"])
+        if push_hub_lora:
+            api.create_repo(push_hub_lora, private=True, exist_ok=True)
+            api.upload_folder(folder_path=str(adapter_dir), repo_id=push_hub_lora, commit_message=f"Upload {run_name} LoRA")
+        if push_hub_merged:
+            api.create_repo(push_hub_merged, private=True, exist_ok=True)
+            api.upload_folder(folder_path=str(merged_dir), repo_id=push_hub_merged, commit_message=f"Upload {run_name} merged")
+
+    return {
+        "run_name": run_name,
+        "adapter_dir": str(adapter_dir),
+        "merged_dir": str(merged_dir),
+        "train_seconds": train_s,
+    }
+
+
+@app.function(
+    image=train_image,
     cpu=8,
     memory=65536,
     volumes={"/mnt/halo": volume},
@@ -524,6 +671,22 @@ def main(
             epochs=epochs,
             grad_accum=grad_accum,
             thinking=thinking,
+            attn_only=attn_only,
+            seed=seed,
+            push_hub_merged=push_hub_merged,
+            push_hub_lora=push_hub_lora,
+        )
+    elif mode == "dpo":
+        res = train_dpo_v3.remote(
+            run_name=run_name,
+            init_model_path=init_model,
+            dataset_jsonl=dataset,
+            dpo_beta=kl_beta,
+            lora_r=lora_r,
+            lora_alpha=lora_alpha,
+            lr=lr,
+            epochs=epochs,
+            grad_accum=grad_accum,
             attn_only=attn_only,
             seed=seed,
             push_hub_merged=push_hub_merged,

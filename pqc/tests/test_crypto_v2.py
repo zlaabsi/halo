@@ -6,6 +6,7 @@ from __future__ import annotations
 from pqc.crypto_v2.api_audit_tasks import generate_api_audit_tasks, grade_api_audit
 from pqc.crypto_v2.blocklist import CRYPTANALYSIS_BENCH_T1_SCHEMES, check_cab_stem_leak
 from pqc.crypto_v2.cryptanalysis_tasks import ARCHETYPES, CryptanalysisWorkspace, generate_cryptanalysis_tasks, grade_cryptanalysis
+from pqc.crypto_v2.hard_cryptanalysis_tasks import HARD_ARCHETYPES, generate_hard_cryptanalysis_tasks
 from pqc.crypto_v2.oracle_game_tasks import SYNTH_SCHEMES, OracleGameSandbox, generate_oracle_game_tasks
 
 
@@ -54,3 +55,33 @@ def test_oracle_game_http_sandbox_blocks_tamper_and_runs_cleanly() -> None:
         assert "secret_key" not in info
     finally:
         sb.cleanup()
+
+
+def test_hard_cryptanalysis_all_16_archetypes_zero_leak() -> None:
+    tasks = generate_hard_cryptanalysis_tasks(n=len(HARD_ARCHETYPES), seed=9090)
+    assert len({t["archetype"] for t in tasks}) == len(HARD_ARCHETYPES)
+    for t in tasks:
+        assert check_cab_stem_leak(t["challenge_py"] + " " + t["archetype"]) == []
+    t0 = tasks[0]
+    ws = CryptanalysisWorkspace(t0)
+    try:
+        out = ws.run_python("import challenge; print(len(dir(challenge)))")
+        assert '"returncode": 0' in out
+        assert t0["flag"] not in out
+    finally:
+        ws.cleanup()
+
+
+def test_multifile_oracle_games_compile_and_expose_yaml() -> None:
+    tasks = generate_oracle_game_tasks(n=len(SYNTH_SCHEMES), seed=8888)
+    for scheme in ("synth_mf_feistel_diff", "synth_mf_aead_nonce_reuse", "synth_mf_cbc_mac_ext", "synth_mf_lcg_kem"):
+        t = next(x for x in tasks if x["scheme_name"] == scheme)
+        assert check_cab_stem_leak(scheme) == []
+        sb = OracleGameSandbox(t)
+        try:
+            ls_out = sb.run_bash("ls /app/algorithm_src /app/possible_security_games.yml")
+            assert "main.c" in ls_out and "possible_security_games.yml" in ls_out
+            info = sb.run_bash("python3 /app/oracle_client.py info")
+            assert scheme in info and "secret_key" not in info
+        finally:
+            sb.cleanup()

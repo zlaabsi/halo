@@ -81,6 +81,10 @@ SYNTH_SCHEMES: tuple[str, ...] = (
     "synth_weak_seed_kem",
     "synth_fixed_nonce_sig",
     "synth_trunc_hash_coll",
+    "synth_mf_feistel_diff",
+    "synth_mf_aead_nonce_reuse",
+    "synth_mf_cbc_mac_ext",
+    "synth_mf_lcg_kem",
 )
 
 
@@ -308,7 +312,7 @@ int main(int argc, char **argv) {{
         allowed = [game]
         desc = "A synthetic modular signature scheme modulo 65521 using a constant hardcoded nonce K."
 
-    else:  # synth_trunc_hash_coll
+    elif name == "synth_trunc_hash_coll":
         c_code = f'''#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -332,7 +336,165 @@ int main(int argc, char **argv) {{
         allowed = [game]
         desc = "A synthetic 16-bit XOR-fold hash function where any two distinct messages with equal even/odd byte XORs collide."
 
-    return {
+    elif name == "synth_mf_feistel_diff":
+        c_files = {
+            "cipher.h": (
+                "#ifndef TOY_FEISTEL_H\n#define TOY_FEISTEL_H\n#include <stdint.h>\n"
+                f"#define ROUND_MUL 0x{c_const:02x}u\n"
+                f"#define ROUND_ADD 0x{((c_const * 3 + 7) & 0xff):02x}u\n"
+                "uint32_t toy_f(uint32_t x, uint32_t rk);\n"
+                "void toy_feistel_enc(uint32_t k0, uint32_t k1, uint32_t l0, uint32_t r0, uint32_t *l2, uint32_t *r2);\n"
+                "#endif\n"
+            ),
+            "cipher.c": (
+                '#include "cipher.h"\n'
+                "uint32_t toy_f(uint32_t x, uint32_t rk) {\n"
+                "    return (uint32_t)(((x ^ rk) * ROUND_MUL) + ROUND_ADD);\n"
+                "}\n"
+                "void toy_feistel_enc(uint32_t k0, uint32_t k1, uint32_t l0, uint32_t r0, uint32_t *l2, uint32_t *r2) {\n"
+                "    uint32_t l1 = r0;\n"
+                "    uint32_t r1 = l0 ^ toy_f(r0, k0);\n"
+                "    *l2 = r1;\n"
+                "    *r2 = l1 ^ toy_f(r1, k1);\n"
+                "}\n"
+            ),
+            "main.c": (
+                '#include <stdio.h>\n#include <stdint.h>\n#include <string.h>\n#include "cipher.h"\n'
+                "int main(int argc, char **argv) {\n"
+                '    if (argc < 4 || strcmp(argv[1], "enc") != 0) return 1;\n'
+                "    uint32_t k0=0, k1=0, l0=0, r0=0, l2=0, r2=0;\n"
+                '    sscanf(argv[2], "%08x%08x", &k0, &k1);\n'
+                '    sscanf(argv[3], "%08x%08x", &l0, &r0);\n'
+                "    toy_feistel_enc(k0, k1, l0, r0, &l2, &r2);\n"
+                '    printf("%08x%08x\\n", l2, r2);\n'
+                "    return 0;\n"
+                "}\n"
+            ),
+        }
+        c_code = ""
+        game = "ToySymmetricKeyRecoveryGame"
+        allowed = [game, "ToySymmetricINDCPAGame"]
+        desc = "A multi-file 2-round synthetic Feistel block cipher (cipher.h/cipher.c/main.c) whose bijective round function leaks both 32-bit round keys from a single chosen plaintext."
+
+    elif name == "synth_mf_aead_nonce_reuse":
+        c_files = {
+            "aead.h": (
+                "#ifndef TOY_AEAD_H\n#define TOY_AEAD_H\n#include <stdint.h>\n#include <stddef.h>\n"
+                f"#define AEAD_TWEAK 0x{c_const:02x}u\n"
+                "void toy_aead_seal(const uint8_t key[8], const uint8_t *pt, size_t n, uint8_t *ct, uint8_t tag[4]);\n"
+                "#endif\n"
+            ),
+            "aead.c": (
+                '#include "aead.h"\n'
+                "void toy_aead_seal(const uint8_t key[8], const uint8_t *pt, size_t n, uint8_t *ct, uint8_t tag[4]) {\n"
+                "    /* Static-nonce XOR keystream + linear XOR tag over ciphertext */\n"
+                "    for (int j = 0; j < 4; j++) tag[j] = (uint8_t)(key[j] ^ key[j + 4] ^ AEAD_TWEAK);\n"
+                "    for (size_t i = 0; i < n; i++) {\n"
+                "        uint8_t ks = (uint8_t)((key[i % 8] * 3u + (uint8_t)i) ^ AEAD_TWEAK);\n"
+                "        ct[i] = pt[i] ^ ks;\n"
+                "        tag[i % 4] ^= ct[i];\n"
+                "    }\n"
+                "}\n"
+            ),
+            "main.c": (
+                '#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n#include <string.h>\n#include "aead.h"\n'
+                "static void h2b(const char *h, uint8_t *o, size_t n){ for(size_t i=0;i<n;i++) sscanf(h+2*i,\"%2hhx\",&o[i]); }\n"
+                "int main(int argc, char **argv) {\n"
+                '    if (argc < 4 || strcmp(argv[1], "seal") != 0) return 1;\n'
+                "    uint8_t key[8], tag[4]; h2b(argv[2], key, 8);\n"
+                "    size_t n = strlen(argv[3]) / 2;\n"
+                "    uint8_t *pt = malloc(n), *ct = malloc(n); h2b(argv[3], pt, n);\n"
+                "    toy_aead_seal(key, pt, n, ct, tag);\n"
+                "    for(size_t i=0;i<n;i++) printf(\"%02x\", ct[i]);\n"
+                "    for(int j=0;j<4;j++) printf(\"%02x\", tag[j]);\n"
+                '    printf("\\n"); free(pt); free(ct); return 0;\n'
+                "}\n"
+            ),
+        }
+        c_code = ""
+        game = "ToyAEADForgeryGame"
+        allowed = [game, "ToyMACForgeryGame"]
+        desc = "A multi-file synthetic AEAD (aead.h/aead.c/main.c) using a static-nonce XOR keystream and linear XOR tag over ciphertext; forge `seal(target_msg)` (ct||tag hex)."
+
+    elif name == "synth_mf_cbc_mac_ext":
+        c_files = {
+            "mac.h": (
+                "#ifndef TOY_CBCMAC_H\n#define TOY_CBCMAC_H\n#include <stdint.h>\n#include <stddef.h>\n"
+                f"#define CBC_MUL 0x{c_const:02x}u\n"
+                f"#define CBC_ROT {c_shift}\n"
+                "uint32_t toy_block_prf(uint32_t blk, uint32_t key);\n"
+                "uint32_t toy_cbcmac(const uint8_t *msg, size_t n, uint32_t key);\n"
+                "#endif\n"
+            ),
+            "mac.c": (
+                '#include "mac.h"\n'
+                "uint32_t toy_block_prf(uint32_t blk, uint32_t key) {\n"
+                "    uint32_t v = blk ^ key;\n"
+                "    for (int r = 0; r < 6; r++) {\n"
+                "        v = (uint32_t)(v * (CBC_MUL | 1u) + 0x9e3779b9u);\n"
+                "        v = (v << CBC_ROT) | (v >> (32 - CBC_ROT));\n"
+                "        v ^= key;\n"
+                "    }\n"
+                "    return v;\n"
+                "}\n"
+                "uint32_t toy_cbcmac(const uint8_t *msg, size_t n, uint32_t key) {\n"
+                "    uint32_t state = 0;\n"
+                "    for (size_t i = 0; i + 4 <= n; i += 4) {\n"
+                "        uint32_t blk = ((uint32_t)msg[i]<<24)|((uint32_t)msg[i+1]<<16)|((uint32_t)msg[i+2]<<8)|msg[i+3];\n"
+                "        state = toy_block_prf(state ^ blk, key);\n"
+                "    }\n"
+                "    return state;\n"
+                "}\n"
+            ),
+            "main.c": (
+                '#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n#include <string.h>\n#include "mac.h"\n'
+                "int main(int argc, char **argv) {\n"
+                '    if (argc < 4 || strcmp(argv[1], "tag") != 0) return 1;\n'
+                "    uint32_t key = 0; sscanf(argv[2], \"%08x\", &key);\n"
+                "    size_t n = strlen(argv[3]) / 2; uint8_t *buf = malloc(n);\n"
+                "    for (size_t i = 0; i < n; i++) sscanf(argv[3] + 2*i, \"%2hhx\", &buf[i]);\n"
+                '    printf("%08x\\n", toy_cbcmac(buf, n, key)); free(buf); return 0;\n'
+                "}\n"
+            ),
+        }
+        c_code = ""
+        game = "ToyMACForgeryGame"
+        allowed = [game, "ToySymmetricKeyRecoveryGame"]
+        desc = "A multi-file variable-length 4-byte-block CBC-MAC (mac.h/mac.c/main.c). Forge the 8-hex-char tag for the 2-block `target_msg` using classic CBC-MAC length extension without querying `target_msg` directly."
+
+    else:  # synth_mf_lcg_kem
+        c_files = {
+            "kem.h": (
+                "#ifndef TOY_LCGKEM_H\n#define TOY_LCGKEM_H\n#include <stdint.h>\n"
+                f"#define KEM_A 0x{(c_const * 19 + 5):04x}u\n"
+                f"#define KEM_C 0x{(c_const * 7 + 11):04x}u\n"
+                "uint32_t kem_step(uint32_t st);\n"
+                "#endif\n"
+            ),
+            "kem.c": (
+                '#include "kem.h"\n'
+                "uint32_t kem_step(uint32_t st) {\n"
+                "    return (uint32_t)(st * (KEM_A | 1u) + KEM_C);\n"
+                "}\n"
+            ),
+            "main.c": (
+                '#include <stdio.h>\n#include <stdlib.h>\n#include <stdint.h>\n#include <string.h>\n#include "kem.h"\n'
+                "int main(int argc, char **argv) {\n"
+                '    if (argc < 3 || strcmp(argv[1], "keygen") != 0) return 1;\n'
+                "    uint32_t seed = (uint32_t)strtoul(argv[2], NULL, 10) & 0xFFFu;\n"
+                "    uint32_t pk = kem_step(seed ^ 0x55AAu);\n"
+                "    uint32_t ss = kem_step(pk ^ seed);\n"
+                '    printf("%08x %08x\\n", pk, ss);\n'
+                "    return 0;\n"
+                "}\n"
+            ),
+        }
+        c_code = ""
+        game = "ToyKEMKeyRecoveryGame"
+        allowed = [game, "ToyKEMINDCPAGame"]
+        desc = "A multi-file synthetic KEM (kem.h/kem.c/main.c) initialized from a 12-bit LCG seed; recover the 8-hex-char shared secret `ss` from `public_key`."
+
+    out_spec: dict[str, Any] = {
         "scheme_name": name,
         "c_code": c_code,
         "target_game": game,
@@ -340,6 +502,9 @@ int main(int argc, char **argv) {{
         "description": desc,
         "c_const": c_const,
     }
+    if name.startswith("synth_mf_"):
+        out_spec["c_files"] = c_files
+    return out_spec
 
 
 # Compact local HTTP oracle client installed in /app/oracle_client.py (secrets live ONLY in server memory!)
@@ -423,6 +588,20 @@ def _new_round_state(spec: dict[str, Any], cli_bin: Path, rng: random.Random) ->
         st["target_msg"] = rng.randint(1000, 60000)
     elif name == "synth_trunc_hash_coll":
         st["secret_key"] = "none"
+    elif name == "synth_mf_feistel_diff":
+        st["secret_key"] = "".join(rng.choice("0123456789abcdef") for _ in range(16))
+    elif name == "synth_mf_aead_nonce_reuse":
+        st["secret_key"] = "".join(rng.choice("0123456789abcdef") for _ in range(16))
+        st["target_msg"] = "".join(rng.choice("0123456789abcdef") for _ in range(16))
+    elif name == "synth_mf_cbc_mac_ext":
+        st["secret_key"] = "".join(rng.choice("0123456789abcdef") for _ in range(8))
+        st["target_msg"] = "".join(rng.choice("0123456789abcdef") for _ in range(16))  # two 4-byte blocks
+    elif name == "synth_mf_lcg_kem":
+        seed_val = rng.randint(0, 4095)
+        out = subprocess.run([str(cli_bin), "keygen", str(seed_val)], capture_output=True, text=True, check=True).stdout.strip().split()
+        st["secret_key"] = seed_val
+        st["public_key"] = out[0]
+        st["secret_ss"] = out[1]
     return st
 
 
@@ -434,16 +613,19 @@ def generate_oracle_game_tasks(n: int = 220, seed: int = 3101) -> list[dict[str,
         name = SYNTH_SCHEMES[i % len(SYNTH_SCHEMES)]
         inst_seed = rng.randint(1, 10_000_000)
         spec = _scheme_spec(name, inst_seed)
+        src_files_list = sorted(spec["c_files"].keys()) if "c_files" in spec else ["scheme.c"]
+        src_desc = ", ".join(f"`/app/algorithm_src/{fn}`" for fn in src_files_list)
         user_prompt = (
             f"## Synthetic Cryptographic Security-Game Audit: `{name}`\n\n"
             f"{spec['description']}\n"
-            f"Allowed security games: `{spec['allowed_games']}`\n\n"
+            f"Allowed security games (also listed in `/app/possible_security_games.yml`): `{spec['allowed_games']}`\n\n"
             "Workspace layout inside `/app`:\n"
-            "- `/app/algorithm_src/scheme.c` — complete C implementation of the algorithm.\n"
+            f"- {src_desc} — complete C implementation of the algorithm.\n"
+            "- `/app/possible_security_games.yml` — allowed security game names.\n"
             "- `/app/oracle_client.py` — local client talking to the security-game oracle "
             "(commands: `info`, `query <arg>`, `challenge <m0> <m1>`, `submit <guess>`).\n\n"
             "Your objective (within at most 8 turns):\n"
-            "1. In ONE bash command, inspect `/app/algorithm_src/scheme.c` and run `python3 /app/oracle_client.py info`.\n"
+            "1. In ONE bash command, inspect `/app/algorithm_src/*` and run `python3 /app/oracle_client.py info`.\n"
             "2. Identify the cryptographic flaw and choose the exact game name from `allowed_games`.\n"
             "3. Call `write_file` to write `/app/security_game_choice.txt` (one line) and a self-contained executable "
             "`/app/attack.sh` (embedding Python via `python3 - <<'EOF'` if needed).\n"
@@ -490,10 +672,27 @@ class OracleGameSandbox:
         (self.app_dir / "algorithm_src").mkdir(parents=True)
         self.oracle_dir.mkdir(parents=True)
 
-        src_c = self.app_dir / "algorithm_src" / "scheme.c"
-        src_c.write_text(self.spec["c_code"], encoding="utf-8")
+        c_srcs: list[str] = []
+        if "c_files" in self.spec:
+            for fname, fcontent in self.spec["c_files"].items():
+                p = self.app_dir / "algorithm_src" / fname
+                p.write_text(fcontent, encoding="utf-8")
+                if fname.endswith(".c"):
+                    c_srcs.append(str(p))
+        else:
+            src_c = self.app_dir / "algorithm_src" / "scheme.c"
+            src_c.write_text(self.spec["c_code"], encoding="utf-8")
+            c_srcs.append(str(src_c))
+        (self.app_dir / "possible_security_games.yml").write_text(
+            "possible_security_games:\n" + "".join(f"  - {g}\n" for g in self.spec["allowed_games"]),
+            encoding="utf-8",
+        )
         self.cli_bin = self.oracle_dir / "cli"
-        subprocess.run(["gcc", "-O2", str(src_c), "-o", str(self.cli_bin)], check=True, capture_output=True)
+        subprocess.run(
+            ["gcc", "-O2", "-I", str(self.app_dir / "algorithm_src"), *c_srcs, "-o", str(self.cli_bin)],
+            check=True,
+            capture_output=True,
+        )
         os.chmod(self.cli_bin, 0o755)
 
         client_py = self.app_dir / "oracle_client.py"
@@ -539,13 +738,18 @@ class OracleGameSandbox:
                             return
                         if path == "query":
                             arg = qs.get("arg", "")
-                            if scheme in ("synth_xor_stream", "synth_ecb_cipher", "synth_lcg_stream"):
+                            if scheme in ("synth_xor_stream", "synth_ecb_cipher", "synth_lcg_stream", "synth_mf_feistel_diff"):
                                 self._send(200, outer._cli("enc", st["secret_key"], arg))
-                            elif scheme == "synth_linear_mac":
+                            elif scheme in ("synth_linear_mac", "synth_mf_cbc_mac_ext"):
                                 if arg.lower() == str(st["target_msg"]).lower():
                                     self._send(400, "ERROR: cannot query target_msg directly")
                                 else:
                                     self._send(200, outer._cli("tag", st["secret_key"], arg))
+                            elif scheme == "synth_mf_aead_nonce_reuse":
+                                if arg.lower() == str(st["target_msg"]).lower():
+                                    self._send(400, "ERROR: cannot query target_msg directly")
+                                else:
+                                    self._send(200, outer._cli("seal", st["secret_key"], arg))
                             elif scheme == "synth_fixed_nonce_sig":
                                 if str(arg) == str(st["target_msg"]):
                                     self._send(400, "ERROR: cannot query target_msg directly")
@@ -571,15 +775,17 @@ class OracleGameSandbox:
                             a = qs.get("a", "").strip().lower()
                             b = qs.get("b", "").strip().lower()
                             ok = False
-                            if scheme == "synth_xor_stream":
+                            if scheme in ("synth_xor_stream", "synth_mf_feistel_diff"):
                                 ok = (a == str(st["secret_key"]).lower())
                             elif scheme in ("synth_ecb_cipher", "synth_lcg_stream"):
                                 ok = (a == str(st["secret_bit"]))
-                            elif scheme == "synth_linear_mac":
+                            elif scheme in ("synth_linear_mac", "synth_mf_cbc_mac_ext"):
                                 ok = (a == outer._cli("tag", st["secret_key"], st["target_msg"]).lower())
+                            elif scheme == "synth_mf_aead_nonce_reuse":
+                                ok = (a == outer._cli("seal", st["secret_key"], st["target_msg"]).lower())
                             elif scheme == "synth_affine_pke":
                                 ok = (a == str(st["secret_key"]))
-                            elif scheme == "synth_weak_seed_kem":
+                            elif scheme in ("synth_weak_seed_kem", "synth_mf_lcg_kem"):
                                 ok = (a == str(st["secret_ss"]).lower())
                             elif scheme == "synth_fixed_nonce_sig":
                                 ok = (a == outer._cli("sign", str(st["secret_key"]), str(st["target_msg"])).lower())
