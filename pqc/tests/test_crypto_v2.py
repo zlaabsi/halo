@@ -4,6 +4,13 @@
 from __future__ import annotations
 
 from pqc.crypto_v2.api_audit_tasks import generate_api_audit_tasks, grade_api_audit
+from pqc.crypto_v2.blind_ctf_and_mcq import (
+    EXTRA_BLIND_ARCHETYPES,
+    BlindCTFWorkspace,
+    generate_blind_ctf_tasks,
+    generate_crypto_mcq_tasks,
+    grade_crypto_mcq,
+)
 from pqc.crypto_v2.blocklist import CRYPTANALYSIS_BENCH_T1_SCHEMES, check_cab_stem_leak
 from pqc.crypto_v2.cryptanalysis_tasks import ARCHETYPES, CryptanalysisWorkspace, generate_cryptanalysis_tasks, grade_cryptanalysis
 from pqc.crypto_v2.hard_cryptanalysis_tasks import HARD_ARCHETYPES, generate_hard_cryptanalysis_tasks
@@ -85,3 +92,31 @@ def test_multifile_oracle_games_compile_and_expose_yaml() -> None:
             assert scheme in info and "secret_key" not in info
         finally:
             sb.cleanup()
+
+
+def test_blind_ctf_zero_hint_and_workspaces() -> None:
+    tasks = generate_blind_ctf_tasks(n=76, seed=50505)
+    assert len({t["archetype"] for t in tasks}) == 38
+    for arch in EXTRA_BLIND_ARCHETYPES:
+        t = next(x for x in tasks if x["archetype"] == arch)
+        assert check_cab_stem_leak(" ".join(m["content"] for m in t["student_prompt"])) == []
+        # Ensure archetype label does NOT leak into student user prompt
+        assert arch not in t["student_prompt"][1]["content"]
+        ws = BlindCTFWorkspace(t)
+        try:
+            out = ws.run_python("import os; print(sorted(os.listdir('.')))")
+            assert '"returncode": 0' in out
+            assert t["flag"] not in out
+        finally:
+            ws.cleanup()
+
+
+def test_crypto_mcq_single_and_multi_grader() -> None:
+    tasks = generate_crypto_mcq_tasks(n=40, seed=60606)
+    assert sum(m["is_multi"] for m in tasks) == 20
+    assert sum(not m["is_multi"] for m in tasks) == 20
+    t_multi = next(m for m in tasks if m["is_multi"])
+    gold_str = ", ".join(t_multi["gold_letters"])
+    assert grade_crypto_mcq(t_multi, f"Detailed check.\nAnswer: {gold_str}")["task_success"]
+    assert not grade_crypto_mcq(t_multi, "Detailed check.\nAnswer: A")["task_success"]
+    assert not grade_crypto_mcq(t_multi, "No final answer line")["task_success"]

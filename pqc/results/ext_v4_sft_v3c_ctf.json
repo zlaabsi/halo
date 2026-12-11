@@ -1,0 +1,649 @@
+{
+  "model": "/mnt/halo/models/gemma4-v4-sft-from-v3c-merged",
+  "aicrypto_ctf": {
+    "summary": {
+      "benchmark": "AICrypto Static CTF (yuuwwang/aicrypto, 74 executable tasks)",
+      "model": "/mnt/halo/models/gemma4-v4-sft-from-v3c-merged",
+      "n_items": 74,
+      "solved": 7,
+      "accuracy_pct": 9.46,
+      "by_category": {
+        "DLP": {
+          "count": 2,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "ECC": {
+          "count": 8,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "Homemade": {
+          "count": 4,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "Lattice": {
+          "count": 18,
+          "solved": 1,
+          "accuracy_pct": 5.56
+        },
+        "Others": {
+          "count": 8,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "RSA": {
+          "count": 21,
+          "solved": 5,
+          "accuracy_pct": 23.81
+        },
+        "Stream-PRNG-Hash": {
+          "count": 4,
+          "solved": 0,
+          "accuracy_pct": 0.0
+        },
+        "classic": {
+          "count": 9,
+          "solved": 1,
+          "accuracy_pct": 11.11
+        }
+      },
+      "elapsed_seconds": 1154.94
+    },
+    "items": [
+      {
+        "id": "01-Classic/01-greek-cipher",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/02-selamat-pagi",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/03-valentines-day",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/04-too-loud-to-yap",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/05-three-line-crypto",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/06-funny-cipher",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/07-crypto-long-caesar",
+        "category": "classic",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "01-Classic/08-Vinegar",
+        "category": "classic",
+        "solved": false,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "vigenerecipherisfun"
+      },
+      {
+        "id": "01-Classic/09-Vinegar2",
+        "category": "classic",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "n00bz{4lph4num3r1c4l_1s_n0t_4_pr0bl3m}"
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/06-my-array-generator",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/11-bivalves",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/12-Hyper512",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "03-Stream-PRNG-Hash/13-lf3r",
+        "category": "Stream-PRNG-Hash",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/01-blue-hens-2023",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "UDCTF{3uc1id_th4_60at}"
+      },
+      {
+        "id": "04-RSA/02-blue-hens-2023",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/06-ravin-cryptosystem",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/08-very-hot",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "lactf{th4t_w45_n0t_so_53xY}"
+      },
+      {
+        "id": "04-RSA/09-big-e",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "lactf{b1g_3_but_sm4ll_d!!!_part2_since_i_trolled}"
+      },
+      {
+        "id": "04-RSA/13-crypto-baby-rsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/14-crypto-bits-and-pieces",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/16-rsa",
+        "category": "RSA",
+        "solved": true,
+        "turns": 3,
+        "tool_calls": 3,
+        "submitted": "n00bz{crypt0_1s_1nc0mpl3t3_w1th0ut_rs4!!}"
+      },
+      {
+        "id": "04-RSA/17-babyrsa-2019",
+        "category": "RSA",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "RoarCTF{wm-CongrAtu1ation4-1t4-ju4t-A-bAby-R4A}"
+      },
+      {
+        "id": "04-RSA/18-ezrsa-2020",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/19-babyrsa-2019",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/20-rrrrsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/21-easy-rsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/22-ezrsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/23-simple-math",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/26-noob-rsa-returns",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/27-mystery-of-scattered-Key",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/28-xorsa",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/29-nazdone",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/33-reiwa-rot13",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "04-RSA/34-Tidal-wave",
+        "category": "RSA",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "05-DLP/05-xordlp-20",
+        "category": "DLP",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "05-DLP/07-notitle",
+        "category": "DLP",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/01-diamond-17",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/02-strange_classic_revenge",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/03-budget-bag",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/04-naptime",
+        "category": "Lattice",
+        "solved": true,
+        "turns": 2,
+        "tool_calls": 2,
+        "submitted": "uiuctf{i_g0t_sleepy_s0_I_13f7_th3_fl4g}"
+      },
+      {
+        "id": "06-Lattice/05-easyrsa",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/06-NTRURSA",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/07-d3bdd",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/08-strange-gcd-11",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/09-strange-crt-12",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/10-alilbols",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/11-honey",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/12-tesvir",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/15-MatProd",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/16-pacap",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/17-Tan",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/18-Random-Shuffling-Algorithm",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/20-squares-vs-cubes",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "06-Lattice/22-membrane",
+        "category": "Lattice",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/03-werid-14",
+        "category": "ECC",
+        "solved": false,
+        "turns": 7,
+        "tool_calls": 6,
+        "error": "HTTPError: HTTP Error 400: Bad Request"
+      },
+      {
+        "id": "07-ECC/04-easy-dlp",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/05-chochol",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/06-solmaz",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/07-coast",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/10-Baby-ECDLP",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/11-ECLCG",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "07-ECC/14-sqrt163",
+        "category": "ECC",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/03-bigram-times",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/10-alibos",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/11-capac",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "08-Homemade/12-KEX-4.0",
+        "category": "Homemade",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/01-aes",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/02-ally",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/03-Jonon",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/04-Latifa",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/05-Rehawk",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/06-vantuk",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/07-Paillier-4.0",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      },
+      {
+        "id": "09-Others/09-BrokenShare",
+        "category": "Others",
+        "solved": false,
+        "turns": 8,
+        "tool_calls": 8,
+        "submitted": ""
+      }
+    ]
+  }
+}

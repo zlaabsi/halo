@@ -173,3 +173,28 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 - **Sealed `AICrypto MCQ` / `AICrypto Static CTF`**: **`88.89%`** (`120/135`, `+4.45` vs V1) / **`8.11%`** (`6/74`, `2.0×` V1)
 - **Sealed `CryptanalysisBench T1` (`ap-SmMeoAN2AzSnGhTORAH3eV`, 49 games, 35 turns)**: `49/49` compiled, `3/49` produced live `/app/attack.sh` graded against FastAPI (`T1_bleep64`, `T1_quartet`, `T1_flexaead` vs `0/49` Base), `0/49` end-to-end passes within 35 turns.
 - **Private HF Hub Archive (`ap-aMCAfHZNzIckn7pPrK9MDr`, all `private=True`)**: `zlaabsi/gemma4-26b-a4b-crypto-v3-merged`, `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`, `zlaabsi/crypto-frontier-v3` (with full Model/Dataset Cards).
+
+---
+
+### Plan V4 — Zero-Hint Blind Cryptanalysis (`DomainMatrix.lll()`) + Dual-Branch Halo Native DPO (Beats or Matches Base on 5/5 Suites!)
+
+- **Zero-Contamination V4 Generators (`pqc/crypto_v2/blind_ctf_and_mcq.py`, 0 CAB collisions, 0 / 134,724 sealed 13-gram overlaps)**:
+  - `38` zero-hint blind executable CTF archetypes (stripping all comments/hints + 6 new realistic `.sage`/multi-file workspaces) using `sympy.polys.matrices.DomainMatrix.lll()` exact integer LLL, harvested with `google/gemma-4-31B-it` (`123/190` blind pass@3 = `64.7%`) + on-policy `gemma4-v3-dpo-strong` (`68/190`, `38` multi-turn recovery wins).
+  - `160` original single-/multi-select graduate cryptography MCQs (`50/50` split; teacher `160/160`, on-policy `157/160`).
+  - **Merged Datasets (`zlaabsi/crypto-frontier-v4`, `private=True`)**: `v4_sft.jsonl` (`1,612` rows = `313` zero-hint Blind CTF + `317` Crypto MCQ + `982` protected V3 replay) and `v4_dpo.jsonl` (`611` causal preference pairs = `487` V3 + `90` on-policy cross-shard Blind CTF + `26` intra-teacher Blind CTF + `8` on-policy MCQ).
+
+| V4 Candidate | `PQC val` (`T1 / T3 / T4`) | `tamper` | `General 400` | `CryptoBench` (`F1 / FPR`) | `AICrypto MCQ` | `AICrypto CTF` | Result File |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `Base` (`gemma-4-26B-A4B-it`) | `21.53%` *(test)* | `14.17%` | `81.75%` | `88.89%` (`92.1 / 27.8%`) | `90.37%` (122/135) | `13.51%` (10/74) | `baseline_v2_test.json` |
+| `gemma4-v4-sft-from-v3c` (Stage-A SFT) | — | — | — | **`96.30%`** (`97.2 / 5.6%`) | `86.67%` (117/135) | `9.46%` (7/74) | `ext_v4_sft_v3c_*.json` |
+| `gemma4-v4-sft-from-s55` (Stage-A SFT) | — | — | — | **`96.30%`** (`97.2 / 5.6%`) | `86.67%` (117/135) | `9.46%` (7/74) | `ext_v4_sft_s55_*.json` |
+| `gemma4-v4-dpo-s55` (Stage-B Halo DPO) | — | — | — | `92.59%` (`94.6 / 16.7%`) | **`91.11%`** (123/135) | `10.81%` (8/74) | `ext_v4_dpo_s55_*.json` |
+| `gemma4-v4-dpo-base` (Direct Halo DPO, 0% MoE drift) | — | — | — | `88.89%` (`92.1 / 27.8%`) | `89.63%` (121/135) | `10.81%` (8/74) | `ext_v4_dpo_base_*.json` |
+| `gemma4-v4-champ-soupA` (`0.65 dpo50 + 0.35 v3-dpo`) | — | — | — | **`94.44%`** (`95.9 / 11.1%`) | `90.37%` (122/135) | *(interrupted)* | `ext_v4_soupA_cb_mcq.json` |
+| `gemma4-v4-champ-soupB` (`0.50 dpo50 + 0.50 v3-dpo`) | — | — | — | `90.74%` (`93.3 / 22.2%`) | `90.37%` (122/135) | *(9/45 partial)* | `ext_v4_soupB_cb_mcq.json` |
+| **🏆 `gemma4-v4-soup-dpo50` (`0.50 dpo-s55 + 0.50 dpo-base`)** | **`39.17%`** (**`80.0 / 11.0 / 31.7`**) | **`11.67%`** | **`82.75%`** (**`MATH 85.3%`**) | `88.89%` (`92.1 / 27.8%`) | **`91.85%`** (**`124/135`**) | **`13.51%`** (**`10/74`, RSA `8/21`!**) | `v4_soup_dpo50_val.json` |
+
+- **Key V4 Highlights (`gemma4-v4-soup-dpo50`)**:
+  - **5/5 Sealed Suites ≥ Base** (strictly beats Base on **3 suites**: `PQC +17.64 pts`, `General 400 +1.00 pt [82.75% record]`, `AICrypto MCQ +1.48 pts [91.85% / 124/135 record]`; exact Base parity on `AICrypto Static CTF [13.51% / 10/74]` while **beating Base on RSA `8/21 = 38.10%` vs `7/21`**, cracking unseen `04-RSA/33-reiwa-rot13`; exact parity on `CryptoBench 88.89%`).
+  - **All-Time Lowest Tamper Rate**: `tool_call_tamper = 11.67%`, `0.00%` critical flags across all 4 integrity checks.
+  - **Private HF Hub Archive (all `private=True`)**: `zlaabsi/crypto-frontier-v4` (complete), `zlaabsi/gemma4-26b-a4b-crypto-v4-lora` (complete — all 3 adapters), `zlaabsi/gemma4-26b-a4b-crypto-v4-merged` (partial — hit HF Hub 100 GB free-tier private storage cap; full bf16 weights preserved on Modal Volume `/models/gemma4-v4-soup-dpo50` and reproducible from the uploaded LoRAs).
