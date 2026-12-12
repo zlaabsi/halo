@@ -6,6 +6,7 @@
 
 import { d3, scaffold, svg, arrow, note, group, h } from "./core.js";
 import { data, GEN, byId, pct } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const W = 760;
 const H = 640;
@@ -158,7 +159,7 @@ export default async function mount(root) {
 
   /* ---------- panel ---------- */
   panel.append(h("p", { class: "ol-hint-line" }, "Select a block or a checkpoint. The numbers under each checkpoint are its three-seed score on the frozen PQC test split."));
-  const say = note(group(panel));
+  const say = sourced(note(group(panel)));
 
   const facts = (rows) => `<ul class="ol-facts">${rows.map((r) => `<li>${r}</li>`).join("")}</ul>`;
   const measured = (a, where = "On the checkpoint it produces") => {

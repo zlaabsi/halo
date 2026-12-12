@@ -11,6 +11,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from page_chrome import head, header, SHARE, FOOT, fig, MODEL, ext_blank
 from glossary import mark_terms, glossary_dl
+from sources import REPO, BRANCH
 
 A = "index.html"
 SECTIONS = [
@@ -75,7 +76,7 @@ html = head(title, desc) + header("explorable") + f'''<main class="main">
       <p class="ol-view-tag">Companion article: <a href="index.html">Crypto-Frontier: Post-training a sparse MoE for cryptography, and measuring every regression</a></p>
       {SHARE}
     </div>
-    <p class="ol-view-links"><a href="{MODEL}">Model on Hugging Face</a> · <a href="https://github.com/whitecircle/halo">White Circle Halo</a> · <a href="data/benchmarks.json">Aggregated results (JSON)</a> · <a href="data/items.json">Per-item results (JSON)</a></p>
+    <p class="ol-view-links"><a href="{MODEL}">Model on Hugging Face</a> · <a href="https://github.com/whitecircle/halo">White Circle Halo</a> · <a href="data/benchmarks.json">Aggregated results (JSON)</a> · <a href="data/items.json">Per-item results (JSON)</a> · <a href="{REPO}/tree/{BRANCH}/pqc/results">Result files</a></p>
   </header>
   <div class="ol-atlas-layout">
     <nav class="ol-atlas-nav" aria-label="Sections">

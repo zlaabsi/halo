@@ -7,6 +7,7 @@
 
 import { d3, scaffold, svg, arrow, button, note, group, h } from "./core.js";
 import { data, esc } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const W = 760;
 const H = 150;
@@ -111,7 +112,7 @@ export default async function mount(root) {
   g1.append(row);
   button(row, "Previous", () => select(Math.max(0, current - 1)));
   button(row, "Next", () => select(Math.min(steps.length - 1, current + 1)));
-  const say = note(group(panel));
+  const say = sourced(note(group(panel)));
 
   let current = 1;
   function select(i) {
@@ -121,7 +122,7 @@ export default async function mount(root) {
     head.innerHTML = `<span><b>${i + 1} of ${steps.length}</b> · ${label[d.key]}</span><span>${d.who}</span>`;
     pre.innerHTML = body[d.key](d);
     pre.scrollTop = 0;
-    say(`${comment[d.key]}<p class="ol-src">Transcript copied from the evaluation log of the V4 checkpoint. Highlighted lines are the defect, in pink, and the change, in green.</p>`);
+    say(`${comment[d.key]}<p class="ol-src">Transcript copied from the evaluation log of the V4 checkpoint, v4_soup_dpo50_val_seed1_items.json. Highlighted lines are the defect, in pink, and the change, in green.</p>`);
   }
   select(current);
 }

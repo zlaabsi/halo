@@ -52,11 +52,19 @@ two more scripts, which hold the prose and format every result quoted in it
 from `data/benchmarks.json`, so that the text cannot drift from the figures:
 
 ```bash
+python3 pqc/writeup_space/tools/sources.py            # js/sources.js
 python3 pqc/writeup_space/tools/build_article.py      # index.html
 python3 pqc/writeup_space/tools/build_explorable.py   # explorable.html
 ```
 
 Edit the prose in those scripts, not in the HTML.
+
+Every file a page or a figure note cites by name (a result file, a script,
+the experiment log) is a link to that file in the public fork,
+`github.com/zlaabsi/halo`, branch `competition`. `tools/sources.py` holds the
+rule that turns a name into a path, and stops the build if a name matches no
+tracked file. A pattern such as `ext_*_ctf.json` links to `pqc/results`. The
+links to `pqc/` answer once that folder is on the public branch.
 
 ## Layout
 
@@ -70,11 +78,13 @@ js/shared.js        data loader, the five checkpoints and their hues
 js/index.js         mounts each <figure data-fig="name"> when it nears the viewport
 js/page.js          theme toggle, back-to-top, heading anchors, share menu
 js/glossary.js      definition cards on marked terms, "terms on screen" margin column
+js/sources.js       written by tools/sources.py: the cited file names and their links
 js/fig-*.js         one module per figure: export default function mount(root)
 data/*.json         written by tools/build_data.py
 tools/build_data.py the only place that reads pqc/results
 tools/build_*.py     write the two pages; page_chrome.py is their shared head and footer
 tools/glossary.py   the glossary (one list) and the pass that marks its terms in the prose
+tools/sources.py    where each cited file lives; links the names in the prose and the figures
 ```
 
 | Figure | Module | What it draws |

@@ -7,6 +7,7 @@
 // v4_dpo.jsonl); the strip is a schematic of one episode, not a logged one.
 
 import { d3, scaffold, svg, arrow, slider, segmented, readout, note, group, tip } from "./core.js";
+import { sourced } from "./sources.js";
 
 const TURNS = [
   { key: "sys", label: "system", w: 62, role: "ctx" },
@@ -59,7 +60,7 @@ export default function mount(root) {
     { key: "wc", label: "with a White Circle rejection" },
     { key: "hyg", label: "about integrity, in all" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   /* ---------- the strip ---------- */
   const x0 = 46;
@@ -180,7 +181,7 @@ export default function mount(root) {
       grpo: `<p>The variant that was tried first and dropped. Rollouts were scored at the end of the episode and the reward applied to the first assistant call. A submission that fails at turn 3 then pushes down a first call that may have been perfectly reasonable. On validation this checkpoint did not beat the soup it started from, and it lost two CTF challenges.</p>`,
     }[mode.value];
     say(
-      `${txt}<p>${v4 ? "The V4 set keeps the 487 pairs of V3 and adds 124 more, on blind-CTF challenges and a few exam questions." : "The V3 set: 487 pairs."} ${wc} pairs have as their rejected side a rollout that passed the task verifier and was then flagged by a White Circle policy.</p><p class="ol-src">Counts from the experiment log; the strip is a schematic.</p>`
+      `${txt}<p>${v4 ? "The V4 set keeps the 487 pairs of V3 and adds 124 more, on blind-CTF challenges and a few exam questions." : "The V3 set: 487 pairs."} ${wc} pairs have as their rejected side a rollout that passed the task verifier and was then flagged by a White Circle policy.</p><p class="ol-src">Counts from experiment_log.md; the strip is a schematic.</p>`
     );
   }
   draw();

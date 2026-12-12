@@ -5,6 +5,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN, byId } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const MODELS = ["base", "v1", "v2", "v3"];
 const stage = (detail) => (detail.startsWith("llm_err") ? "err" : detail === "missing_attack_sh" ? "none" : detail === "missing_security_game_choice" ? "script" : "graded");
@@ -65,7 +66,7 @@ export default async function mount(root) {
     { key: "w", label: "games won" },
     { key: "t", label: "turn budget of this run" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   const paint = (sel, id) =>
     sel

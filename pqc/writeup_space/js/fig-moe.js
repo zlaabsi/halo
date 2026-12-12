@@ -7,6 +7,7 @@
 
 import { d3, scaffold, svg, slider, segmented, button, readout, note, group, isoProjector, rng, softmax, tip } from "./core.js";
 import { data, GEN, byId, pct } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const METRICS = {
   pqc: { label: "PQC validation", short: "PQC", dom: [18, 44], base: (g) => g.pqc.mean, baseNote: "Base, test split", f: (a) => a.pqc },
@@ -63,7 +64,7 @@ export default async function mount(root) {
     { key: "b", label: "parameters, total and read" },
     { key: "c", label: "checkpoints measured here" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   /* ---------- view 1: the ablation matrix ---------- */
   const m = { l: 62, r: 150, t: 54, b: 62 };

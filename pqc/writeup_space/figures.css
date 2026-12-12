@@ -1027,3 +1027,16 @@
     grid-column: span 8;
   }
 }
+
+/* File names cited in a figure note link to the file. Same rule as a link of
+   the article, and a long name may break rather than widen the panel. */
+.ol-fig .ol-note a.src {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--tc-link-rule);
+  overflow-wrap: anywhere;
+}
+
+.ol-fig .ol-note a.src:hover {
+  border-bottom-color: var(--tc-link-rule-hover);
+}

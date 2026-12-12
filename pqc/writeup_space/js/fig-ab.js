@@ -6,6 +6,7 @@
 
 import { d3, scaffold, svg, slider, segmented, button, readout, note, group, tip } from "./core.js";
 import { data, pct } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const WIN = 15;
 
@@ -156,7 +157,7 @@ export default async function mount(root) {
     { key: "f", label: "guarded: flagged by White Circle" },
     { key: "p", label: "policies that fired" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   function draw() {
     const train = view.value === "train";

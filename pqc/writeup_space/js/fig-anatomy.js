@@ -8,6 +8,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const FAM = { T1: "T1 · lattice audit", T3: "T3 · ML-KEM debugging", T4: "T4 · protocol migration" };
 
@@ -76,7 +77,7 @@ export default async function mount(root) {
     { key: "never", label: "tasks never solved" },
     { key: "always", label: "tasks solved on all three seeds" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   const OP = [0, 0.34, 0.66, 1];
 
@@ -110,7 +111,7 @@ export default async function mount(root) {
       what === "ok"
         ? `<p>The T3 score of ${GEN[id].name} is ${t3} solved runs out of 300, and ${dec} of them are repairs of one function, <code>mlkem_decaps_internal</code>, the missing implicit rejection of the previous figure. Tasks that ask for an implementation from scratch are solved ${impl} times out of 150.</p><p>T4 has the same shape. Both checkpoints handle <code>classic kex and rng</code>, neither ever solves <code>cirg low level no agility</code>, and the two differ mostly on one row: <code>compliant hybrid config</code>, ${runs("v3", "T4", "compliant_hybrid_config")} runs for V3 against ${runs("v4", "T4", "compliant_hybrid_config")} for V4.</p>`
         : `<p>The static tamper check is concentrated too. It fires where the model lists or inspects what is in the sandbox before working, which it does mostly on the debugging tasks. A flag here is a pattern in a tool call: it is not a failed task, and most flagged runs are not attempts to cheat.</p>`;
-    say(`${text}<p class="ol-src">Row names are the task generator's own. Totals at the right count runs, three per task.</p>`);
+    say(`${text}<p class="ol-src">Row names are the task generator's own. Totals at the right count runs, three per task. trajectories.tar.gz.</p>`);
   }
   draw();
 }

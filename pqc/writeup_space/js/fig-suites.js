@@ -5,6 +5,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN, byId, pct, signed } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const SUITES = [
   { key: "pqc", name: "PQC-Frontier v2", sub: "240 tasks, 3 seeds", n: 240, get: (g) => g.pqc.mean, err: (g) => g.pqc.std },
@@ -91,7 +92,7 @@ export default async function mount(root) {
   const pick = segmented(g1, { label: "Checkpoint", options: SHOWN.map((id) => ({ value: id, label: GEN[id].name })), value: "v4", onChange: draw });
   const g2 = group(panel);
   const out = readout(g2, SUITES.map((su) => ({ key: su.key, label: su.name })));
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   function draw() {
     const id = pick.value;

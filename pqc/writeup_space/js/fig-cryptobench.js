@@ -5,6 +5,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN, ORDER, byId, pct, esc } from "./shared.js";
+import { sourced } from "./sources.js";
 
 export default async function mount(root) {
   const [bench, items] = await Promise.all([data("benchmarks"), data("items")]);
@@ -82,7 +83,7 @@ export default async function mount(root) {
     { key: "rec", label: "vulnerable snippets caught" },
     { key: "f1", label: "F1" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   function draw() {
     const id = pick.value;

@@ -6,6 +6,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN, byId } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const MODELS = ["v1", "v2", "v3", "v4"];
 
@@ -60,7 +61,7 @@ export default async function mount(root) {
     { key: "u", label: "solved by this checkpoint alone" },
     { key: "t", label: "mean turns on solved challenges" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   function draw() {
     const id = pick.value;

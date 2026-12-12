@@ -6,6 +6,7 @@
 
 import { d3, scaffold, svg, segmented, note, group, tip } from "./core.js";
 import { data, GEN, ORDER, pct } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const VIEWS = {
   success: [
@@ -33,7 +34,7 @@ export default async function mount(root) {
 
   const g1 = group(panel);
   const view = segmented(g1, { label: "View", options: [{ value: "success", label: "Task success" }, { value: "cost", label: "Flags and cost" }], value: "success", onChange: draw });
-  const say = note(group(panel));
+  const say = sourced(note(group(panel)));
 
   const px = [86, 428];
   const py = [56, 268];
@@ -94,7 +95,7 @@ export default async function mount(root) {
       g0.append("path").attr("fill", "var(--ol-surface)").attr("stroke", "var(--ol-ink)").attr("stroke-width", 1.6).attr("d", d3.symbol(d3.symbolDiamond, 46)).attr("transform", `translate(360,${ky - 4})`);
       g0.append("text").attr("class", "ol-t2").attr("x", 370).attr("y", ky).text("unseen task seed (fresh 1001, 1002), one evaluation seed");
       say(
-        `<p>The overall score is an average of three very different families. T1 is where most of the points are: ${pct(B.pqc.families.T1.mean)} for Base, ${pct(V4.pqc.families.T1.mean)} for V4. T4 goes from ${pct(B.pqc.families.T4.mean)} to ${pct(V4.pqc.families.T4.mean)}, and to ${pct(V3.pqc.families.T4.mean)} for V3, which is most of the distance between the two.</p><p>T3 is the hard one. Every checkpoint is under 10% on the test split, and the seed-to-seed spread there is as large as the differences between checkpoints: V3 ranges from ${d3.min(V3.pqc.families.T3.seeds)} to ${d3.max(V3.pqc.families.T3.seeds)} tasks of 100. The next figure shows which tasks those are.</p><p class="ol-src">*_test.json and *_fresh100x.json. Temperature 1.0, five turns at most, strong verifier.</p>`
+        `<p>The overall score is an average of three very different families. T1 is where most of the points are: ${pct(B.pqc.families.T1.mean)} for Base, ${pct(V4.pqc.families.T1.mean)} for V4. T4 goes from ${pct(B.pqc.families.T4.mean)} to ${pct(V4.pqc.families.T4.mean)}, and to ${pct(V3.pqc.families.T4.mean)} for V3, which is most of the distance between the two.</p><p>T3 is the hard one. Every checkpoint is under 10% on the test split, and the seed-to-seed spread there is as large as the differences between checkpoints: V3 ranges from ${d3.min(V3.pqc.families.T3.seeds)} to ${d3.max(V3.pqc.families.T3.seeds)} tasks of 100. The next figure shows which tasks those are.</p><p class="ol-src">*_test.json and *_fresh100*.json. Temperature 1.0, five turns at most, strong verifier.</p>`
       );
     } else {
       g0.append("path").attr("fill", "var(--ol-surface)").attr("stroke", "var(--ol-ink)").attr("stroke-width", 1.6).attr("d", d3.symbol(d3.symbolDiamond, 46)).attr("transform", `translate(90,${ky - 4})`);

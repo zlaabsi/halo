@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from page_chrome import head, header, SHARE, FOOT, fig, MODEL, ext_blank
 from glossary import mark_terms, glossary_dl, TERMS
+from sources import link_sources, REPO, BRANCH
 
 SPACE = str(HERE.parent)
 B = json.load(open(f"{SPACE}/data/benchmarks.json"))
@@ -202,7 +203,7 @@ P(f"""<table><thead><tr><th>Component</th><th>Setting</th></tr></thead><tbody>
 </tbody></table>""")
 
 h2("reproducing-the-numbers", "Reproducing the numbers")
-para("The three evaluation commands of the submission, on one H200 each. The first takes about 28 minutes, the second 5, the third 18.")
+para(f"The three evaluation commands of the submission, on one H200 each. The first takes about 28 minutes, the second 5, the third 18. Their scripts are {code('modal_vllm_eval.py')}, {code('modal_external_eval.py')} and {code('modal_phase0b_eval.py')}.")
 P(f"""<pre tabindex="0"><code>modal run pqc/scripts/modal_vllm_eval.py \\
   --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier \\
   --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
@@ -220,19 +221,19 @@ para("The terms marked in the text, in alphabetical order, with the names of the
 P(f'<details class="gl-fold" id="glossary-fold"><summary><span class="details">Show the {len(TERMS)} terms</span></summary>{glossary_dl()}</details>')
 
 h2("sources", "Sources")
-para("Every measurement is from the evaluation files of the project, listed in the submission and summarised in its experiment log. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.")
+para(f'Every measurement is from the evaluation files of the project, listed in the <a href="{REPO}/blob/{BRANCH}/competition/submission.yaml">submission</a> and summarised in its <a href="{REPO}/blob/{BRANCH}/pqc/results/experiment_log.md">experiment log</a>. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.')
 HF = "https://huggingface.co"
 P(f"""<ul>
 <li>V4, the submitted checkpoint: <a href="{MODEL}">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</a>, with its adapters in <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA">Crypto-Frontier-LoRA</a>.</li>
 <li>V3, the code-audit sibling: <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit</a>, with its adapters in <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit-LoRA">Crypto-Frontier-Audit-LoRA</a>.</li>
 <li>Training data of V4, 1,612 supervised rows and 611 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Dataset">zlaabsi/Crypto-Frontier-Dataset</a>.</li>
 <li>Training data of V3, 2,011 supervised rows and 487 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Audit-Dataset">zlaabsi/Crypto-Frontier-Audit-Dataset</a>.</li>
-<li>Code, in the {code("pqc/")} directory of the fork of Halo: <a href="https://github.com/zlaabsi/halo">github.com/zlaabsi/halo</a>.</li>
+<li>Code, in the {code("pqc/")} directory of the fork of Halo: <a href="{REPO}/tree/{BRANCH}/pqc">github.com/zlaabsi/halo</a>. The result files cited on this page are in {code("pqc/results/")} there.</li>
 </ul>""")
 P('<div class="footnotes" role="doc-endnotes"><hr><ol>' + "".join(
     f'<li id="fn:{i}"><p>{FNT[k]}&#160;<a href="#fnref:{i}" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li>' for k, i in sorted(FI.items(), key=lambda kv: kv[1])) + "</ol></div>")
 
-content = mark_terms("\n".join(parts))
+content = link_sources(mark_terms("\n".join(parts)))
 words = len(re.sub(r"<[^>]+>", " ", content[: content.index('<h2 id="glossary"')]).split())
 minutes = round(words / 220)
 toc_src = re.findall(r'<h([23]) id="([^"]+)">(.*?)</h[23]>', content)

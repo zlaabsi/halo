@@ -5,6 +5,7 @@
 
 import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
 import { data, GEN, pct } from "./shared.js";
+import { sourced } from "./sources.js";
 
 const MODELS = [
   { id: "base", label: "Base", cls: "c-base" },
@@ -76,7 +77,7 @@ export default async function mount(root) {
     { key: "m", label: "several-answer questions" },
     { key: "u", label: "no answer extracted" },
   ]);
-  const say = note(g2);
+  const say = sourced(note(g2));
 
   const single = all.filter((d) => !d.multi);
   const multi = all.filter((d) => d.multi);
