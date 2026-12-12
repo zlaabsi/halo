@@ -60,7 +60,7 @@ const STAGES = [
     h: 112,
     cls: "c-moe",
     title: "V4 · Blind CTF + 2-DPO",
-    sub: ["38 zero-hint blind CTFs", "DomainMatrix.lll() + MCQ", "0.50 dpo-s55 + 0.50 base"],
+    sub: ["38 zero-hint blind CTFs", "DomainMatrix.lll() + MCQ", "50/50 dpo-s55 × base"],
     trainer: "Dual-Branch preference/dpo.py + Soup",
     lora: "Branch A (55% MoE) × Branch B (0% MoE)",
     data: "crypto-frontier-v4 (1,612 SFT + 611 DPO)",

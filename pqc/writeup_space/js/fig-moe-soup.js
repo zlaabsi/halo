@@ -41,10 +41,10 @@ function interpMetrics(alpha) {
 export default function mount(root) {
   const { canvas, panel } = scaffold(root);
   const W = 720;
-  const H = 470;
+  const H = 505;
   const s = svg(canvas, W, H, "Isometric floor plan of 128 Gemma-4-26B-A4B MoE experts showing active top-8 routing and Dual-Branch DPO soup drift");
   const gScene = s.append("g");
-  const iso = isoProjector({ ox: 340, oy: 120 });
+  const iso = isoProjector({ ox: 340, oy: 162 });
   const C = 16;
 
   let token = 3;
@@ -131,17 +131,16 @@ export default function mount(root) {
         .on("pointerleave", tip.hide);
     }
 
-    // Labels with computed anchors
-    const [ax, ay] = iso(-52, ROWS * C, 0);
-    gScene.append("text").attr("class", "ol-th").attr("x", ax - 18).attr("y", ay + 28).attr("text-anchor", "end").text("Attention Q/K/V/O");
-    gScene.append("text").attr("class", "ol-t2").attr("x", ax - 18).attr("y", ay + 45).attr("text-anchor", "end").text("100% V4 Halo DPO aligned");
+    // Labels with computed anchors (fixed top header clears all raised top-8 expert towers!)
+    gScene.append("text").attr("class", "ol-th").attr("x", W / 2).attr("y", 24).attr("text-anchor", "middle").text("Gemma-4-26B-A4B · 128 Routed MoE Experts (top-8 active = 4B)");
+    gScene.append("text").attr("class", "ol-t2").attr("x", W / 2).attr("y", 43).attr("text-anchor", "middle").text(`Interpolated weight: θ(α) = ${alpha.toFixed(2)}·θ(v4-dpo-s55) + ${(1 - alpha).toFixed(2)}·θ(v4-dpo-base)`);
 
-    const [mx, my] = iso(COLS * C * 0.5, 0, 0);
-    gScene.append("text").attr("class", "ol-th").attr("x", mx + 20).attr("y", my - 56).attr("text-anchor", "middle").text("Gemma-4-26B-A4B · 128 Routed MoE Experts (top-8 active = 4B)");
-    gScene.append("text").attr("class", "ol-t2").attr("x", mx + 20).attr("y", my - 38).attr("text-anchor", "middle").text(`Interpolated weight: θ(α) = ${alpha.toFixed(2)}·θ(v4-dpo-s55) + ${(1 - alpha).toFixed(2)}·θ(v4-dpo-base)`);
+    const [ax, ay] = iso(-52, ROWS * C, 0);
+    gScene.append("text").attr("class", "ol-th").attr("x", ax - 18).attr("y", ay + 24).attr("text-anchor", "end").text("Attention Q/K/V/O");
+    gScene.append("text").attr("class", "ol-t2").attr("x", ax - 18).attr("y", ay + 41).attr("text-anchor", "end").text("100% V4 Halo DPO aligned");
 
     // Bottom horizontal drift gauge showing sweet spot at 27.5%
-    const by = H - 58;
+    const by = H - 56;
     const bx0 = 48;
     const bw = W - 96;
     const sc = d3.scaleLinear([0, 100], [0, bw]);
@@ -150,10 +149,10 @@ export default function mount(root) {
     gScene.append("rect").attr("x", bx0).attr("y", by).attr("width", Math.max(2, sc(st.drift))).attr("height", 14).attr("rx", 3).attr("fill", activeColor);
 
     for (const mk of [
-      { d: 0, lbl: "0% (Base / dpo-base)" },
-      { d: 27.5, lbl: "27.5% V4 Sweet Spot" },
+      { d: 0, lbl: "0% (Base)" },
+      { d: 27.5, lbl: "27.5% V4 Champ" },
       { d: 55, lbl: "55% (V3 / dpo-s55)" },
-      { d: 100, lbl: "100% (Full MoE SFT: CTF collapses)" },
+      { d: 100, lbl: "100% (Full MoE SFT)" },
     ]) {
       const x = bx0 + sc(mk.d);
       gScene.append("line").attr("x1", x).attr("x2", x).attr("y1", by - 4).attr("y2", by + 18).attr("stroke", "var(--ol-ink2)").attr("stroke-width", mk.d === 27.5 ? 2 : 1);
