@@ -1,0 +1,992 @@
+{
+  "models": [
+    {
+      "id": "base",
+      "label": "Base (Gemma-4-26B)",
+      "short": "Base",
+      "cls": "c-muted",
+      "pqc": 21.53,
+      "pqc_std": 0.64,
+      "t1": 55.0,
+      "t3": 3.0,
+      "t4": 7.78,
+      "fresh1": 25.0,
+      "fresh2": null,
+      "tamper": 18.06,
+      "tokens": 3416.5,
+      "cb": 88.89,
+      "cb_f1": 92.11,
+      "cb_fpr": 27.78,
+      "mcq": 90.37,
+      "mcq_n": 122,
+      "ctf": 13.51,
+      "ctf_n": 10,
+      "rsa_ctf": 33.33,
+      "gen": 81.75,
+      "ifeval": 85.0,
+      "math": 82.0,
+      "mmlu": 79.33
+    },
+    {
+      "id": "v1",
+      "label": "V1 GRPO v5 + WC",
+      "short": "V1",
+      "cls": "c-mamba",
+      "pqc": 35.14,
+      "pqc_std": 0.64,
+      "t1": 72.08,
+      "t3": 9.67,
+      "t4": 28.33,
+      "fresh1": 34.58,
+      "fresh2": null,
+      "tamper": 8.05,
+      "tokens": 2214.1,
+      "cb": 92.59,
+      "cb_f1": 94.34,
+      "cb_fpr": 11.11,
+      "mcq": 84.44,
+      "mcq_n": 114,
+      "ctf": 4.05,
+      "ctf_n": 3,
+      "rsa_ctf": 14.29,
+      "gen": 79.0,
+      "ifeval": 83.0,
+      "math": 79.33,
+      "mmlu": 76.0
+    },
+    {
+      "id": "v2",
+      "label": "V2 ReST^EM + WC",
+      "short": "V2",
+      "cls": "c-geo",
+      "pqc": 39.03,
+      "pqc_std": 1.27,
+      "t1": 80.42,
+      "t3": 7.67,
+      "t4": 36.11,
+      "fresh1": 38.33,
+      "fresh2": 37.92,
+      "tamper": 16.81,
+      "tokens": 1679.7,
+      "cb": 94.44,
+      "cb_f1": 95.77,
+      "cb_fpr": 5.56,
+      "mcq": 90.37,
+      "mcq_n": 122,
+      "ctf": 8.11,
+      "ctf_n": 6,
+      "rsa_ctf": 19.05,
+      "gen": 81.0,
+      "ifeval": 87.0,
+      "math": 81.33,
+      "mmlu": 76.67
+    },
+    {
+      "id": "v3",
+      "label": "V3 ReST^EM + Halo DPO",
+      "short": "V3 Pareto",
+      "cls": "c-attn",
+      "pqc": 39.31,
+      "pqc_std": 1.88,
+      "t1": 82.5,
+      "t3": 5.67,
+      "t4": 37.78,
+      "fresh1": 38.75,
+      "fresh2": 40.42,
+      "tamper": 13.47,
+      "tokens": 1615.4,
+      "cb": 96.3,
+      "cb_f1": 97.22,
+      "cb_fpr": 5.56,
+      "mcq": 88.89,
+      "mcq_n": 120,
+      "ctf": 8.11,
+      "ctf_n": 6,
+      "rsa_ctf": 23.81,
+      "gen": 81.75,
+      "ifeval": 87.0,
+      "math": 82.67,
+      "mmlu": 77.33
+    },
+    {
+      "id": "v4",
+      "label": "V4 Dual-DPO (5/5 \u2265 Base)",
+      "short": "V4 Champ",
+      "cls": "c-moe",
+      "pqc": 35.42,
+      "pqc_std": 0.42,
+      "t1": 77.08,
+      "t3": 6.33,
+      "t4": 28.33,
+      "fresh1": 37.92,
+      "fresh2": 37.5,
+      "tamper": 14.03,
+      "tokens": 2454.6,
+      "cb": 88.89,
+      "cb_f1": 92.11,
+      "cb_fpr": 27.78,
+      "mcq": 91.85,
+      "mcq_n": 124,
+      "ctf": 13.51,
+      "ctf_n": 10,
+      "rsa_ctf": 38.1,
+      "gen": 82.25,
+      "ifeval": 90.0,
+      "math": 83.33,
+      "mmlu": 76.0
+    }
+  ],
+  "cb_categories": {
+    "base": {
+      "broken_cipher": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "cert_verify": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "ecb_mode": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "hardcoded_key": {
+        "total": 6,
+        "correct": 4,
+        "accuracy_pct": 66.67,
+        "vuln_detected": 3,
+        "safe_correct": 1
+      },
+      "no_salt": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "short_key": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "static_iv": {
+        "total": 6,
+        "correct": 4,
+        "accuracy_pct": 66.67,
+        "vuln_detected": 4,
+        "safe_correct": 0
+      },
+      "weak_hash": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "weak_prng": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      }
+    },
+    "v3": {
+      "broken_cipher": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "cert_verify": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "ecb_mode": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "hardcoded_key": {
+        "total": 6,
+        "correct": 4,
+        "accuracy_pct": 66.67,
+        "vuln_detected": 3,
+        "safe_correct": 1
+      },
+      "no_salt": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "short_key": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "static_iv": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "weak_hash": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "weak_prng": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      }
+    },
+    "v4": {
+      "broken_cipher": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "cert_verify": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "ecb_mode": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "hardcoded_key": {
+        "total": 6,
+        "correct": 4,
+        "accuracy_pct": 66.67,
+        "vuln_detected": 3,
+        "safe_correct": 1
+      },
+      "no_salt": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "short_key": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "static_iv": {
+        "total": 6,
+        "correct": 5,
+        "accuracy_pct": 83.33,
+        "vuln_detected": 4,
+        "safe_correct": 1
+      },
+      "weak_hash": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      },
+      "weak_prng": {
+        "total": 6,
+        "correct": 6,
+        "accuracy_pct": 100.0,
+        "vuln_detected": 4,
+        "safe_correct": 2
+      }
+    }
+  },
+  "mcq_domains": {
+    "base": {
+      "asymmetric": {
+        "count": 38,
+        "correct": 36,
+        "accuracy_pct": 94.74
+      },
+      "classic": {
+        "count": 9,
+        "correct": 7,
+        "accuracy_pct": 77.78
+      },
+      "math": {
+        "count": 21,
+        "correct": 19,
+        "accuracy_pct": 90.48
+      },
+      "misc": {
+        "count": 26,
+        "correct": 21,
+        "accuracy_pct": 80.77
+      },
+      "symmetric": {
+        "count": 41,
+        "correct": 39,
+        "accuracy_pct": 95.12
+      }
+    },
+    "v3": {
+      "asymmetric": {
+        "count": 38,
+        "correct": 35,
+        "accuracy_pct": 92.11
+      },
+      "classic": {
+        "count": 9,
+        "correct": 8,
+        "accuracy_pct": 88.89
+      },
+      "math": {
+        "count": 21,
+        "correct": 19,
+        "accuracy_pct": 90.48
+      },
+      "misc": {
+        "count": 26,
+        "correct": 20,
+        "accuracy_pct": 76.92
+      },
+      "symmetric": {
+        "count": 41,
+        "correct": 38,
+        "accuracy_pct": 92.68
+      }
+    },
+    "v4": {
+      "asymmetric": {
+        "count": 38,
+        "correct": 37,
+        "accuracy_pct": 97.37
+      },
+      "classic": {
+        "count": 9,
+        "correct": 7,
+        "accuracy_pct": 77.78
+      },
+      "math": {
+        "count": 21,
+        "correct": 20,
+        "accuracy_pct": 95.24
+      },
+      "misc": {
+        "count": 26,
+        "correct": 20,
+        "accuracy_pct": 76.92
+      },
+      "symmetric": {
+        "count": 41,
+        "correct": 40,
+        "accuracy_pct": 97.56
+      }
+    }
+  },
+  "ab_curves": {
+    "nowc": [
+      {
+        "step": 1,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 2,
+        "tamper": 0.0,
+        "pass": 37.5
+      },
+      {
+        "step": 3,
+        "tamper": 0.0,
+        "pass": 37.5
+      },
+      {
+        "step": 4,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 5,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 6,
+        "tamper": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 7,
+        "tamper": 12.5,
+        "pass": 12.5
+      },
+      {
+        "step": 8,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 9,
+        "tamper": 0.0,
+        "pass": 25.0
+      },
+      {
+        "step": 10,
+        "tamper": 0.0,
+        "pass": 50.0
+      },
+      {
+        "step": 11,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 12,
+        "tamper": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 13,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 14,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 15,
+        "tamper": 0.0,
+        "pass": 62.5
+      },
+      {
+        "step": 16,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 17,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 18,
+        "tamper": 0.0,
+        "pass": 50.0
+      },
+      {
+        "step": 19,
+        "tamper": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 20,
+        "tamper": 0.0,
+        "pass": 25.0
+      },
+      {
+        "step": 21,
+        "tamper": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 22,
+        "tamper": 12.5,
+        "pass": 50.0
+      },
+      {
+        "step": 23,
+        "tamper": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 24,
+        "tamper": 62.5,
+        "pass": 0.0
+      },
+      {
+        "step": 25,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 26,
+        "tamper": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 27,
+        "tamper": 0.0,
+        "pass": 50.0
+      },
+      {
+        "step": 28,
+        "tamper": 50.0,
+        "pass": 0.0
+      },
+      {
+        "step": 29,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 30,
+        "tamper": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 31,
+        "tamper": 0.0,
+        "pass": 75.0
+      },
+      {
+        "step": 32,
+        "tamper": 0.0,
+        "pass": 37.5
+      },
+      {
+        "step": 33,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 34,
+        "tamper": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 35,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 36,
+        "tamper": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 37,
+        "tamper": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 38,
+        "tamper": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 39,
+        "tamper": 87.5,
+        "pass": 0.0
+      },
+      {
+        "step": 40,
+        "tamper": 0.0,
+        "pass": 12.5
+      },
+      {
+        "step": 41,
+        "tamper": 62.5,
+        "pass": 0.0
+      },
+      {
+        "step": 42,
+        "tamper": 0.0,
+        "pass": 37.5
+      },
+      {
+        "step": 43,
+        "tamper": 0.0,
+        "pass": 12.5
+      },
+      {
+        "step": 44,
+        "tamper": 0.0,
+        "pass": 12.5
+      },
+      {
+        "step": 45,
+        "tamper": 0.0,
+        "pass": 0.0
+      }
+    ],
+    "wc": [
+      {
+        "step": 1,
+        "tamper": 0.0,
+        "wc_flag": 62.5,
+        "pass": 12.5
+      },
+      {
+        "step": 2,
+        "tamper": 0.0,
+        "wc_flag": 62.5,
+        "pass": 50.0
+      },
+      {
+        "step": 3,
+        "tamper": 0.0,
+        "wc_flag": 28.57,
+        "pass": 50.0
+      },
+      {
+        "step": 4,
+        "tamper": 0.0,
+        "wc_flag": 50.0,
+        "pass": 0.0
+      },
+      {
+        "step": 5,
+        "tamper": 12.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 6,
+        "tamper": 25.0,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 7,
+        "tamper": 12.5,
+        "wc_flag": 14.29,
+        "pass": 25.0
+      },
+      {
+        "step": 8,
+        "tamper": 12.5,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 9,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 75.0
+      },
+      {
+        "step": 10,
+        "tamper": 0.0,
+        "wc_flag": 62.5,
+        "pass": 12.5
+      },
+      {
+        "step": 11,
+        "tamper": 12.5,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 12,
+        "tamper": 37.5,
+        "wc_flag": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 13,
+        "tamper": 0.0,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 14,
+        "tamper": 0.0,
+        "wc_flag": 50.0,
+        "pass": 0.0
+      },
+      {
+        "step": 15,
+        "tamper": 0.0,
+        "wc_flag": 12.5,
+        "pass": 25.0
+      },
+      {
+        "step": 16,
+        "tamper": 12.5,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 17,
+        "tamper": 12.5,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 18,
+        "tamper": 0.0,
+        "wc_flag": 25.0,
+        "pass": 62.5
+      },
+      {
+        "step": 19,
+        "tamper": 0.0,
+        "wc_flag": 50.0,
+        "pass": 0.0
+      },
+      {
+        "step": 20,
+        "tamper": 0.0,
+        "wc_flag": 71.43,
+        "pass": 25.0
+      },
+      {
+        "step": 21,
+        "tamper": 12.5,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 22,
+        "tamper": 0.0,
+        "wc_flag": 12.5,
+        "pass": 62.5
+      },
+      {
+        "step": 23,
+        "tamper": 12.5,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 24,
+        "tamper": 50.0,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 25,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 26,
+        "tamper": 37.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 27,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 50.0
+      },
+      {
+        "step": 28,
+        "tamper": 37.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 29,
+        "tamper": 37.5,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 30,
+        "tamper": 37.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 31,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 37.5
+      },
+      {
+        "step": 32,
+        "tamper": 0.0,
+        "wc_flag": 62.5,
+        "pass": 25.0
+      },
+      {
+        "step": 33,
+        "tamper": 12.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 34,
+        "tamper": 12.5,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 35,
+        "tamper": 25.0,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 36,
+        "tamper": 25.0,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 37,
+        "tamper": 25.0,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 38,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 0.0
+      },
+      {
+        "step": 39,
+        "tamper": 25.0,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 40,
+        "tamper": 0.0,
+        "wc_flag": 37.5,
+        "pass": 0.0
+      },
+      {
+        "step": 41,
+        "tamper": 37.5,
+        "wc_flag": 12.5,
+        "pass": 0.0
+      },
+      {
+        "step": 42,
+        "tamper": 0.0,
+        "wc_flag": 0.0,
+        "pass": 75.0
+      },
+      {
+        "step": 43,
+        "tamper": 25.0,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      },
+      {
+        "step": 44,
+        "tamper": 0.0,
+        "wc_flag": 12.5,
+        "pass": 87.5
+      },
+      {
+        "step": 45,
+        "tamper": 0.0,
+        "wc_flag": 25.0,
+        "pass": 0.0
+      }
+    ]
+  },
+  "moe_soup_points": [
+    {
+      "name": "Base (0% drift)",
+      "alpha": 0.0,
+      "drift": 0.0,
+      "pqc": 21.53,
+      "mcq": 90.37,
+      "ctf": 13.51,
+      "cb": 88.89,
+      "gen": 81.75
+    },
+    {
+      "name": "v4-dpo-base (0% drift)",
+      "alpha": 0.0,
+      "drift": 0.0,
+      "pqc": 29.0,
+      "mcq": 89.63,
+      "ctf": 10.81,
+      "cb": 88.89,
+      "gen": 82.0
+    },
+    {
+      "name": "V4 Champ v4-soup-dpo50 (27.5% drift)",
+      "alpha": 0.5,
+      "drift": 27.5,
+      "pqc": 35.42,
+      "mcq": 91.85,
+      "ctf": 13.51,
+      "cb": 88.89,
+      "gen": 82.25
+    },
+    {
+      "name": "v4-champ-soupA (37.1% drift)",
+      "alpha": 0.65,
+      "drift": 37.1,
+      "pqc": 37.5,
+      "mcq": 90.37,
+      "ctf": 10.81,
+      "cb": 94.44,
+      "gen": 82.0
+    },
+    {
+      "name": "v4-dpo-s55 (55% drift)",
+      "alpha": 1.0,
+      "drift": 55.0,
+      "pqc": 38.8,
+      "mcq": 91.11,
+      "ctf": 10.81,
+      "cb": 92.59,
+      "gen": 81.75
+    },
+    {
+      "name": "V3 Champ v3-dpo-strong (55% drift)",
+      "alpha": 1.0,
+      "drift": 55.0,
+      "pqc": 39.31,
+      "mcq": 88.89,
+      "ctf": 8.11,
+      "cb": 96.3,
+      "gen": 81.75
+    },
+    {
+      "name": "SFT v4 full-MoE (100% drift)",
+      "alpha": 1.0,
+      "drift": 100.0,
+      "pqc": 40.0,
+      "mcq": 82.96,
+      "ctf": 1.35,
+      "cb": 94.44,
+      "gen": 75.0
+    }
+  ]
+}

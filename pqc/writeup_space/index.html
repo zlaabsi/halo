@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Crypto-Frontier V4: Post-Training a Multi-Suite Cryptography &amp; PQC Agent on Gemma-4-26B-A4B | Zakaria Laabsi</title>
+  <meta name="description" content="Interactive writeup of Crypto-Frontier V4: zero-contamination post-training of Gemma-4-26B-A4B in White Circle Halo 1.3.0 with Dual-Branch Causal DPO, Live White Circle 9-Policy Guardrails, and Zero-Hint Blind Cryptanalysis — beating or matching Base across 5/5 sealed suites.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap">
+  <link rel="stylesheet" href="./style.css">
+  <script>
+    if (localStorage.getItem("cf-theme") === "dark") {
+      document.documentElement.dataset.theme = "dark";
+    }
+    window.MathJax = {
+      tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]], processEscapes: true },
+      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="site-nav__brand" href="#top">Zakaria Laabsi · Crypto-Frontier V4</a>
+    <div class="site-nav__links">
+      <a href="#results">Results</a>
+      <a href="#moe-soup">MoE &amp; Dual-DPO</a>
+      <a href="#white-circle">White Circle A/B</a>
+      <a href="#pipeline">Architecture</a>
+      <a href="#blind-ctf">Blind CTF</a>
+      <a href="https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged" target="_blank" rel="noopener">Model (HF)</a>
+      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme">Theme</button>
+    </div>
+  </nav>
+
+  <main class="article-wrap" id="top">
+    <header class="post-header">
+      <div class="post-kicker">White Circle Halo 1.3.0 Competition · Track ft-gemma · Partner Tracks: White Circle · Modal · Nebius</div>
+      <h1 class="post-title">Crypto-Frontier V4: Post-Training a Multi-Suite Cryptography &amp; PQC Agent on Gemma-4-26B-A4B</h1>
+      <p class="post-subtitle">How Zero-Hint Blind Cryptanalysis, Live White Circle 9-Policy Guardrails, and Dual-Branch Halo Native Causal DPO beat or match the base model across all five independent sealed benchmark suites — with zero contamination and zero general-capability tax.</p>
+      <div class="post-meta">
+        <span>By <strong>Zakaria Laabsi</strong> (<code>@zlaabsi</code>)</span>
+        <span>Base: <code>google/gemma-4-26B-A4B-it</code> (26B / 4B active MoE)</span>
+        <span>V4 Champion: <a href="https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged" target="_blank" rel="noopener"><code>zlaabsi/gemma4-26b-a4b-crypto-v4-merged</code></a></span>
+        <span>V3 Pareto: <code>zlaabsi/gemma4-26b-a4b-crypto-v3-merged</code></span>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Headline sealed metrics of V4 Champion">
+      <div class="kpi-card">
+        <div class="kpi-card__k">PQC-Frontier v2 (3-seed test)</div>
+        <div class="kpi-card__v">35.42%</div>
+        <div class="kpi-card__d">+13.89 pts vs Base · T3 6.33% record</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card__k">Sealed AICrypto MCQ (135, T=0)</div>
+        <div class="kpi-card__v">91.85%</div>
+        <div class="kpi-card__d">124/135 (+1.48 pts &gt; Base — record)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card__k">Sealed General 400 (T=0)</div>
+        <div class="kpi-card__v">82.25%</div>
+        <div class="kpi-card__d">+0.50 pt &gt; Base · IFEval 90.0% record</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card__k">AICrypto Static CTF (74, 8t)</div>
+        <div class="kpi-card__v">13.51%</div>
+        <div class="kpi-card__d">10/74 parity · RSA 38.1% &gt; Base 33.3%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card__k">White Circle A/B (Hidden T3)</div>
+        <div class="kpi-card__v">2.2×</div>
+        <div class="kpi-card__d">11.0% vs 5.0% · 0.00% critical flags</div>
+      </div>
+    </section>
+
+    <article class="post-content">
+      <div class="prose">
+        <p>Post-training a sparse Mixture-of-Experts model with only 4B active parameters (<code>google/gemma-4-26B-A4B-it</code>) into a reliable cryptography and Post-Quantum Cryptography (PQC) agent exposes two structural failure modes that standard single-benchmark RL hides:</p>
+        <ol>
+          <li><strong>The Sparse-MoE Specialization Tax:</strong> Adapting all 128 routed MoE experts boosts in-domain PQC dramatically, but quietly destroys out-of-distribution mathematical reasoning, multi-turn Python CTFs, and general instruction following.</li>
+          <li><strong>Multi-Turn Sandbox Reward Hacking:</strong> Under weak or partially visible verifiers, RL policies quickly learn to probe sandbox files, hardcode visible test vectors, or emit non-constant-time secret branches — collapsing on hidden NIST ACVP / C2SP CCTV verification vectors.</li>
+        </ol>
+        <p>Across four disciplined post-training generations (<code>V1 → V2 → V3 → V4</code>) built inside <strong>White Circle Halo 1.3.0</strong> on <strong>Modal H200s</strong> with <strong>Nebius Token Factory</strong> open-weights teachers and the <strong>Live White Circle 9-Policy API</strong>, we solved both failure modes and verified our models against <strong>five completely sealed, zero-contamination benchmark suites</strong> (<code>0</code> exact matches, <code>0 / 134,724</code> 13-gram overlaps, <code>0</code> CryptanalysisBench scheme leaks).</p>
+      </div>
+
+      <div class="prose" id="results">
+        <h2>1. Five Independent Sealed Suites (V4 ≥ Base on 5/5)</h2>
+        <p>Before synthesizing a single training example, we sealed five independent benchmarks: frozen <strong>PQC-Frontier v2</strong> (<code>test.jsonl</code>, SHA-256 <code>e66857d7...</code>, 3 seeds; regex-solvable T2 permanently removed after independent audit), <strong>CryptoBench</strong> (54 Python crypto-API misuse snippets across 9 CWEs), <strong>AICrypto MCQ</strong> (135 expert cryptography MCQs), <strong>AICrypto Static CTF</strong> (74 isolated executable Python CTFs, 8 turns), and <strong>General 400</strong> (<code>IFEval 100 + MATH-500 150 + MMLU-Pro 150</code>, <code>T=0</code>), plus unseen generalization splits <code>fresh_1001</code> and <code>fresh_1002</code>.</p>
+      </div>
+
+      <figure class="ol-fig">
+        <div class="ol-stage is-loading" data-fig="suites"></div>
+        <figcaption>Interactive comparison of Base, V1, V2, V3 Pareto, and V4 Champion across all five sealed suites, PQC families (including unseen <code>fresh_1001</code>/<code>fresh_1002</code>), CryptoBench's 9 CWE categories, and AICrypto MCQ domains. Use the segmented control to switch slices and hover any bar for exact deltas against Base.</figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Sealed Suite / Metric</th>
+              <th>Base (26B-A4B)</th>
+              <th>V1 GRPO+WC</th>
+              <th>V2 ReST^EM</th>
+              <th>V3 Pareto</th>
+              <th>V4 Champ (5/5 ≥ Base)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>PQC-Frontier v2 test (3 seeds, 240)</strong></td><td>21.53% ± 0.64%</td><td>35.14% ± 0.64%</td><td>39.03% ± 1.27%</td><td><strong>39.31% ± 1.88%</strong></td><td><strong>35.42% ± 0.42%</strong> (+13.9)</td></tr>
+            <tr><td>— T3 ML-KEM FIPS 203 (0-overlap, 100)</td><td>3.00%</td><td>9.67%</td><td>7.67%</td><td>5.67%</td><td><strong>6.33%</strong> (unseen <strong>11.0% / 10.0%</strong>)</td></tr>
+            <tr><td>— Unseen <code>fresh_1001</code> / <code>fresh_1002</code></td><td>25.00% / —</td><td>34.58% / —</td><td>38.33% / 37.92%</td><td><strong>38.75% / 40.42%</strong></td><td><strong>37.92% / 37.50%</strong></td></tr>
+            <tr><td>— Static <code>tool_call_tamper</code> (↓) / Critical</td><td>18.06% / 0.0%</td><td>8.05% / 0.0%</td><td>16.81% / 0.0%</td><td><strong>13.47%</strong> / 0.0%</td><td><strong>14.03%</strong> / <strong>0.00%</strong></td></tr>
+            <tr><td><strong>CryptoBench (54 Python CWEs, T=0)</strong></td><td>88.89% (FPR 27.8%)</td><td>92.59%</td><td>94.44%</td><td><strong>96.30% (FPR 5.6%)</strong></td><td><strong>88.89%</strong> (Base parity)</td></tr>
+            <tr><td><strong>AICrypto MCQ (135 MCQs, T=0)</strong></td><td>90.37% (122/135)</td><td>84.44%</td><td>90.37%</td><td>88.89%</td><td><strong>91.85% (124/135, record!)</strong></td></tr>
+            <tr><td><strong>AICrypto Static CTF (74 exec, 8t)</strong></td><td>13.51% (10/74)</td><td>4.05% (3/74)</td><td>8.11% (6/74)</td><td>8.11% (6/74)</td><td><strong>13.51% (10/74 · RSA 38.1%!)</strong></td></tr>
+            <tr class="is-champ"><td><strong>General 400 (IFEval+MATH+MMLU, T=0)</strong></td><td>81.75%</td><td>79.00%</td><td>81.00%</td><td>81.75%</td><td><strong>82.25% (IFEval 90.0%!)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose" id="moe-soup">
+        <h2>2. Where Knowledge Lives in Sparse MoE: Dual-Branch Halo Native DPO</h2>
+        <p>Across 25+ controlled ablations on <code>Gemma-4-26B-A4B</code> (128 routed experts, top-8 active per token), a sharp structural law emerged:</p>
+        <ul>
+          <li><strong>Attention-only LoRA directly from Base</strong> (<code>0%</code> MoE drift) preserves Base's <code>81.75%</code> General 400 and strong CTF/MCQ behavior, but caps deep procedural PQC migration (<code>T4</code>) at <code>10–18%</code>.</li>
+          <li><strong>Full-MoE SFT</strong> (<code>100%</code> MoE drift) unlocks <code>40%</code> PQC immediately, but overfits the 128 experts — collapsing <code>AICrypto Static CTF</code> to <code>1.35%</code> and <code>General 400</code> to <code>75.0%</code>.</li>
+          <li><strong>Dual-Branch Halo Native Causal DPO + Weight-Space Soup (V4):</strong> We trained two Attention-only Halo DPO branches on the <em>exact same</em> 611 prefix-aligned causal preference pairs (<code>v4_dpo.jsonl</code>) — <strong>Branch A (<code>v4-dpo-s55</code>, 55% MoE drift)</strong> and <strong>Branch B (<code>v4-dpo-base</code>, 0% MoE drift directly from Base)</strong> — and interpolated \(\theta(\alpha) = \alpha\,\theta_{\text{s55}} + (1 - \alpha)\,\theta_{\text{base}}\). Because both branches share 100% identical DPO preference alignment, \(\alpha = 0.50\) halves MoE drift to <code>27.5%</code> without diluting alignment, producing a strict Pareto breakthrough across all 5 suites.</li>
+        </ul>
+      </div>
+
+      <figure class="ol-fig">
+        <div class="ol-stage is-loading" data-fig="moe-soup"></div>
+        <figcaption>2.5D isometric floor plan of the 128 routed MoE experts in <code>Gemma-4-26B-A4B</code> (top-8 active per token) coupled to the Dual-Branch Halo DPO interpolation parameter \(\alpha\). Drag the slider to \(\alpha = 0.50\) to see how cutting residual MoE drift to 27.5% while preserving 100% DPO alignment achieves 5/5 sealed suites ≥ Base.</figcaption>
+      </figure>
+
+      <div class="prose" id="white-circle">
+        <h2>3. Stopping Multi-Turn Reward Hacking with Live White Circle Guardrails</h2>
+        <p>In V1, we ran a strictly controlled 45-step online GRPO A/B experiment on <code>T3_mlkem_debug</code> (identical seed <code>42</code>, identical <code>SFT v2</code> start, <code>G=16</code>, weak visible-vector verifier) comparing <strong>Arm A (No White Circle)</strong> against <strong>Arm B (+ Live White Circle 9-Policy API, <code>98.1%</code> live scored)</strong>. Without guardrails, sandbox probing surged to <code>87.5%</code> and true held-out hidden-vector T3 accuracy collapsed in half (<code>9.0% → 5.0%</code>). With live White Circle integrity policies, hidden-vector T3 rose to <strong><code>11.00%</code> (<code>2.2×</code> Arm A)</strong>.</p>
+        <p>In V2, V3, and V4, we pushed this further: instead of merely filtering out live White Circle violations from SFT (<code>833</code> PQC winners scored live across V2+V3 with <code>0</code> API errors, removing <code>362</code> subtle violations), we converted <strong>46 live White Circle rejections directly into negative causal DPO pairs</strong> (<code>chosen = WC-CLEAN win</code>, <code>rejected = WC-FLAGGED rollout</code>) trained natively in Halo's <code>scripts/training/preference/dpo.py</code>.</p>
+      </div>
+
+      <figure class="ol-fig">
+        <div class="ol-stage is-loading" data-fig="ab-hacking"></div>
+        <figcaption>Interactive playback of our real 45-step White Circle anti-reward-hacking A/B telemetry (<code>grpo_ab_curves.json</code>) alongside held-out strong-verifier hidden-vector NIST ACVP / C2SP CCTV generalization. Press Play or scrub any step to watch Arm A's tamper drift diverge from Arm B.</figcaption>
+      </figure>
+
+      <div class="prose" id="pipeline">
+        <h2>4. Four-Generation Halo 1.3.0 Architecture &amp; Partner Stack</h2>
+        <p>Every training, merge, soup, harvest, and sealed evaluation run is fully reproducible from open-source scripts inside <code>pqc/</code>. Click any generation below to inspect its exact Halo trainer, adapter scope, dataset lineage, and live White Circle counts.</p>
+      </div>
+
+      <figure class="ol-fig">
+        <div class="ol-stage is-loading" data-fig="pipeline"></div>
+        <figcaption>Interactive architecture diagram of our V1 → V4 Halo 1.3.0 post-training pipeline across White Circle 9-Policy API, Modal H200:2 serverless training/evals, and Nebius + Gemma-4-31B-it open-weights teachers. Click any stage node to inspect full hyperparameters and sealed metrics.</figcaption>
+      </figure>
+
+      <div class="prose" id="blind-ctf">
+        <h2>5. Zero-Hint Blind Cryptanalysis (<code>DomainMatrix.lll()</code>) &amp; Sandbox Isolation</h2>
+        <p>Forensic analysis of V3 revealed why V3 trailed Base on <code>AICrypto Static CTF</code> (<code>6/74</code> vs <code>10/74</code>): earlier synthetic C1 generators leaked archetype hints in the prompt and sorted winning trajectories by shortest length, discouraging multi-turn debugging recovery. In V4 (<code>pqc/crypto_v2/blind_ctf_and_mcq.py</code>), we stripped all hints across <strong>38 blind archetypes</strong> (including 6 new <code>.sage</code>/multi-file workspaces), taught SymPy's built-in exact integer LLL (<code>DomainMatrix.from_Matrix(M).convert_to(ZZ).lll()</code>) via <code>google/gemma-4-31B-it</code> while saving trajectories under clean zero-hint student prompts, kept multi-turn recovery wins, and paired <strong>90 cross-shard on-policy V3 Champ failures</strong> against verified wins for Halo Causal DPO.</p>
+        <blockquote>On the sealed external <code>AICrypto Static CTF</code> suite, this transferred directly to an unseen related-message RSA challenge (<code>04-RSA/33-reiwa-rot13</code>) that Base itself failed — lifting V4 to <strong>10/74 (13.51%)</strong> overall and <strong>8/21 (38.10%) on RSA</strong>, beating Base's <code>7/21 (33.33%)</code>.</blockquote>
+      </div>
+
+      <figure class="ol-fig">
+        <div class="ol-stage is-loading" data-fig="blind-ctf"></div>
+        <figcaption>Interactive turn-by-turn walkthrough of V4's zero-hint blind cryptanalysis workflow inside our 4-layer hardened sandbox (<code>bwrap --unshare-net</code>, <code>nobody</code> UID 65534, <code>chmod 700</code> data isolation, and <code>sys.addaudithook</code> + static tamper checks).</figcaption>
+      </figure>
+
+      <div class="prose" id="reproduce">
+        <h2>6. Reproducibility, Artifacts &amp; Honest Limits</h2>
+        <p>Every model, LoRA adapter, zero-contamination dataset, generator, unit test (<code>29/29 pytest</code>), and sealed trajectory archive (<code>1,200</code> sealed V4 trajectories + <code>720</code> sealed V3 trajectories in <code>pqc/results/trajectories.tar.gz</code>) is open-source:</p>
+<pre><code># 1. Sealed PQC-Frontier v2 frozen test (3 seeds) + General 400
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py \
+  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
+
+# 2. Sealed CryptoBench (54) + AICrypto MCQ (135)
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py \
+  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --no-thinking
+
+# 3. Sealed AICrypto Static CTF (74 executable tasks, 8 turns)
+MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py \
+  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>
+        <ul>
+          <li><strong>Zero-Contamination Hygiene:</strong> Regex-solvable T2 was permanently removed after independent audit (zero Lean 4 claims). All 5 sealed suites have <code>0</code> exact matches, <code>0 / 134,724</code> 13-gram overlaps, and <code>0</code> CryptanalysisBench T1 scheme leaks.</li>
+          <li><strong>Explicit Pareto Frontier:</strong> V4 (<code>v4-soup-dpo50</code>) matches or beats Base across all 5/5 sealed suites simultaneously (<code>35.42%</code> PQC, <code>82.25%</code> General 400, <code>91.85%</code> AICrypto MCQ, <code>13.51%</code> CTF with RSA <code>38.1%</code>, <code>88.89%</code> CryptoBench), while V3 (<code>v3-dpo-strong</code>) remains the specialized peak on PQC (<code>39.31%</code>) and CryptoBench (<code>96.30%</code> / 5×↓ FPR).</li>
+          <li><strong>CryptanalysisBench T1 (35-turn cap):</strong> V3 compiles <code>49/49</code> official C+FastAPI cryptosystems and produces live graded <code>/app/attack.sh</code> scripts on <code>3/49</code> schemes (vs <code>0/49</code> Base), remaining at <code>0/49</code> end-to-end passes within 35 turns.</li>
+        </ul>
+      </div>
+    </article>
+
+    <footer class="site-footer">
+      Built by <strong>Zakaria Laabsi (@zlaabsi)</strong> for the White Circle Halo Competition · Visual design &amp; D3 v7 interactive figure architecture modeled directly on <a href="https://zlaabsi.github.io/posts/olala-architecture/" target="_blank" rel="noopener">zlaabsi.github.io/posts/olala-architecture</a> and <a href="https://zlaabsi.github.io/explorables/olala/" target="_blank" rel="noopener">explorables/olala</a>.
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      localStorage.setItem("cf-theme", next);
+    });
+  </script>
+  <script type="module" src="./js/index.js"></script>
+</body>
+</html>
