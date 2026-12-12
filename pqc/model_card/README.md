@@ -1,6 +1,8 @@
 ---
 base_model: google/gemma-4-26B-A4B-it
 base_model_relation: finetune
+datasets:
+  - zlaabsi/Crypto-Frontier-Dataset
 license: gemma
 language:
   - en
@@ -58,17 +60,16 @@ Read the last four rows as **parity**. The margins are 2 questions, 0 challenges
 
 ## How to use it
 
-The model keeps the architecture, tokenizer and tool-calling format of Gemma 4. Serve it with the **plain Gemma 4 chat template**, as in every evaluation reported here. With the reasoning template, the base model's exam score fell from 122 to 10 of 135, because most responses no longer contained an answer the grader could extract.
+The model keeps the architecture, tokenizer and tool-calling format of Gemma 4. Serve it with the **plain Gemma 4 chat template** (already bundled as `chat_template.jinja` in this repository, with thinking off by default), as in every evaluation reported here. With the reasoning template, the base model's exam score fell from 122 to 10 of 135, because most responses no longer contained an answer the grader could extract.
 
 ```bash
 vllm serve zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier \
   --dtype auto --moe-backend triton \
   --enable-auto-tool-choice --tool-call-parser gemma4 --reasoning-parser gemma4 \
-  --chat-template jinja-templates/gemma4/gemma4-chat.jinja \
   --max-model-len 32768
 ```
 
-The template path is the one of the Halo repository. Then, with any OpenAI-compatible client:
+If serving from the Halo repository with an explicit template path, pass `--chat-template jinja-templates/gemma4/gemma4-chat.jinja`. Then, with any OpenAI-compatible client:
 
 ```python
 from openai import OpenAI
