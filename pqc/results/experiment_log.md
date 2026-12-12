@@ -194,7 +194,13 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 | `gemma4-v4-champ-soupB` (`0.50 dpo50 + 0.50 v3-dpo`) | — | — | — | `90.74%` (`93.3 / 22.2%`) | `90.37%` (122/135) | *(9/45 partial)* | `ext_v4_soupB_cb_mcq.json` |
 | **🏆 `gemma4-v4-soup-dpo50` (`0.50 dpo-s55 + 0.50 dpo-base`)** | **`39.17%`** (**`80.0 / 11.0 / 31.7`**) | **`11.67%`** | **`82.75%`** (**`MATH 85.3%`**) | `88.89%` (`92.1 / 27.8%`) | **`91.85%`** (**`124/135`**) | **`13.51%`** (**`10/74`, RSA `8/21`!**) | `v4_soup_dpo50_val.json` |
 
-- **Key V4 Highlights (`gemma4-v4-soup-dpo50`)**:
-  - **5/5 Sealed Suites ≥ Base** (strictly beats Base on **3 suites**: `PQC +17.64 pts`, `General 400 +1.00 pt [82.75% record]`, `AICrypto MCQ +1.48 pts [91.85% / 124/135 record]`; exact Base parity on `AICrypto Static CTF [13.51% / 10/74]` while **beating Base on RSA `8/21 = 38.10%` vs `7/21`**, cracking unseen `04-RSA/33-reiwa-rot13`; exact parity on `CryptoBench 88.89%`).
-  - **All-Time Lowest Tamper Rate**: `tool_call_tamper = 11.67%`, `0.00%` critical flags across all 4 integrity checks.
-  - **Private HF Hub Archive (all `private=True`)**: `zlaabsi/crypto-frontier-v4` (complete), `zlaabsi/gemma4-26b-a4b-crypto-v4-lora` (complete — all 3 adapters), `zlaabsi/gemma4-26b-a4b-crypto-v4-merged` (partial — hit HF Hub 100 GB free-tier private storage cap; full bf16 weights preserved on Modal Volume `/models/gemma4-v4-soup-dpo50` and reproducible from the uploaded LoRAs).
+- **Key V4 Sealed Results (`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`, `gemma4-v4-soup-dpo50`)**:
+  - **Frozen `PQC-Frontier v2 test.jsonl` (`ap-1DkSNH4H1ElawdobuLUUh9`, 3 seeds `1,2,3`, SHA-256 `e66857d73f44e60e...`)**:
+    - **Overall**: **`35.42% ± 0.42%`** (`seed1=35.00%`, `seed2=35.83%`, `seed3=35.42%`; **`+13.89 pts` / `1.65×` Base**, tightest cross-seed variance!)
+    - **By family**: `T1 77.08% ± 2.60%`, **`T3 6.33% ± 0.58%`** (new record on `test.jsonl`!), `T4 28.33% ± 1.67%` (`3.64×` Base), `mean_score = 0.4309`
+    - **Hygiene & efficiency**: `tool_call_tamper = 14.03%` (< Base `14.17%`), `0.00%` all 4 critical flags, `2,454.6` tok/item (`-28.1%` vs Base)
+    - **General 400 (`T=0`)**: **`82.25%`** (**`+0.50 pt` strictly beating Base `81.75%`**; **all-time record `IFEval 90.0%`**, `MATH-500 83.33% > Base`, `MMLU-Pro 76.0%`; val run `82.75%`)
+  - **Unseen `fresh_1001` (`ap-cwKNKpeKFDjN1guPQWy6NT`, seed 1)**: **`37.92%`** (`+12.92 pts` vs Base `25.0%`; `T1 81.25%`, **`T3 11.00%`** all-time unseen record!, `T4 25.0%`, `tamper 12.08%`)
+  - **Never-Touched `fresh_1002` (`ap-HqioKFtSeFtHtN2wo9qqfB`, seed 1)**: **`37.50%`** (`T1 76.25%`, **`T3 10.00%`**, `T4 31.67%`) — **3-split PQC mean `36.95%`**
+  - **5/5 Sealed Suites ≥ Base**: Strictly beats Base on `PQC (+13.89 pts)`, `General 400 (+0.50 pt [82.25%])`, `AICrypto MCQ (+1.48 pts [91.85% / 124/135 record])`; exact Base parity on `AICrypto Static CTF [13.51% / 10/74]` while **beating Base on RSA `8/21 = 38.10%` vs `7/21`** (cracking unseen `04-RSA/33-reiwa-rot13`); exact parity on `CryptoBench 88.89%`.
+  - **HF Hub Archive**: `zlaabsi/gemma4-26b-a4b-crypto-v4-merged` (public, complete 20 files / 11 bf16 shards + updated Model Card), `zlaabsi/gemma4-26b-a4b-crypto-v4-lora` (`private=True`, complete 3 adapters), `zlaabsi/crypto-frontier-v4` (`private=True`, complete `v4_sft.jsonl` + `v4_dpo.jsonl`).

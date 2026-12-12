@@ -44,6 +44,7 @@ C_GRPO = "#378d94"
 C_CHAMP = "#2ca02c"
 C_V2 = "#1b7837"
 C_V3 = "#0b559f"
+C_V4 = "#7b3294"
 C_HACK = "#d65f5f"
 C_GUARD = "#59a14f"
 C_WARN = "#ee854a"
@@ -77,7 +78,8 @@ def make_fig1_progression(results_dir: Path, out_dir: Path) -> None:
         ("Base (Gemma-4-26B)", C_BASE, "baseline_v2_test.json"),
         ("V1 GRPO v5+WC", C_GRPO, "grpo_v5_ckpt30_test.json"),
         ("V2 ReST^EM+WC", C_V2, "v2_champ_test.json"),
-        ("V3 ReST^EM+DPO (Champ)", C_V3, "v3_champ_test.json"),
+        ("V3 ReST^EM+DPO", C_V3, "v3_champ_test.json"),
+        ("V4 Dual-DPO (5/5 ≥ Base)", C_V4, "v4_champ_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -192,6 +194,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
         ("V1 GRPO v5+WC", C_GRPO, "grpo_v5_ckpt30_test.json"),
         ("V2 ReST^EM+WC", C_V2, "v2_champ_test.json"),
         ("V3 ReST^EM+DPO", C_V3, "v3_champ_test.json"),
+        ("V4 Dual-DPO", C_V4, "v4_champ_test.json"),
     ]:
         data = _load_json(results_dir / fname)
         if data:
@@ -221,7 +224,7 @@ def make_fig2_integrity_efficiency(results_dir: Path, out_dir: Path) -> None:
     ax1.spines[["top", "right"]].set_visible(False)
 
     # Panel B: Token efficiency
-    labels = ["Base", "V1 GRPO\nv5+WC", "V2\nReST^EM+WC", "V3\nReST^EM+DPO"]
+    labels = ["Base", "V1\nGRPO", "V2\nReST^EM", "V3\nDPO", "V4\nDual-DPO"]
     colors = [m[1] for m in models]
     toks = [m[2]["aggregate"]["mean_completion_tokens"] for m in models]
     bars2 = ax2.bar(np.arange(len(models)), toks, width=0.55, color=colors, edgecolor="white", linewidth=0.8, zorder=3)
@@ -334,23 +337,26 @@ def make_fig5_external_suites(results_dir: Path, out_dir: Path) -> None:
     v1_cb = _load_json(results_dir / "ext_v5_ckpt30_cb_mcq.json")
     v2_cb = _load_json(results_dir / "ext_v2_restem_r1_cb_mcq.json")
     v3_cb = _load_json(results_dir / "ext_v3_dpo_strong_cb_mcq.json")
+    v4_cb = _load_json(results_dir / "ext_v4_soup_dpo50_cb_mcq.json")
     base_t = _load_json(results_dir / "baseline_v2_test.json")
     v1_t = _load_json(results_dir / "grpo_v5_ckpt30_test.json")
     v2_t = _load_json(results_dir / "v2_champ_test.json")
     v3_t = _load_json(results_dir / "v3_champ_test.json")
-    if not (base_cb and v1_cb and v2_cb and v3_cb and base_t and v1_t and v2_t and v3_t):
+    v4_t = _load_json(results_dir / "v4_champ_test.json")
+    if not (base_cb and v1_cb and v2_cb and v3_cb and v4_cb and base_t and v1_t and v2_t and v3_t and v4_t):
         return
     base_cb = base_cb.get("summary", base_cb)
     v1_cb = v1_cb.get("summary", v1_cb)
     v2_cb = v2_cb.get("summary", v2_cb)
     v3_cb = v3_cb.get("summary", v3_cb)
+    v4_cb = v4_cb.get("summary", v4_cb)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.4, 3.55), gridspec_kw={"width_ratios": [1.60, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.65), gridspec_kw={"width_ratios": [1.65, 1.0]})
 
     # Panel A: 5 independent benchmark accuracy scores (higher = better)
     suites = ["PQC-Frontier\nv2 (3 seeds)", "CryptoBench\n(54, T=0)", "AICrypto MCQ\n(135, T=0)", "AICrypto CTF\n(74, 8t)", "General 400\n(T=0)"]
     x = np.arange(len(suites))
-    w = 0.195
+    w = 0.165
     v_base = [
         base_t["aggregate"]["task_success_mean_pct"],
         base_cb["cryptobench"]["accuracy_pct"],
@@ -379,46 +385,55 @@ def make_fig5_external_suites(results_dir: Path, out_dir: Path) -> None:
         8.11,
         v3_t["general_bench"]["overall_pct"],
     ]
+    v_v4 = [
+        v4_t["aggregate"]["task_success_mean_pct"],
+        v4_cb["cryptobench"]["accuracy_pct"],
+        v4_cb["aicrypto_mcq"]["accuracy_pct"],
+        13.51,
+        v4_t["general_bench"]["overall_pct"],
+    ]
 
     series = [
         ("Base (Gemma-4-26B)", C_BASE, v_base),
         ("V1 GRPO v5+WC", C_GRPO, v_v1),
         ("V2 ReST^EM+WC", C_V2, v_v2),
-        ("V3 ReST^EM+DPO (Champ)", C_V3, v_v3),
+        ("V3 ReST^EM+DPO", C_V3, v_v3),
+        ("V4 Dual-DPO (5/5 ≥ Base)", C_V4, v_v4),
     ]
     for i, (lbl, col, vals) in enumerate(series):
-        offset = (i - 1.5) * w
+        offset = (i - 2.0) * w
         bars = ax1.bar(x + offset, vals, width=w, color=col, edgecolor="white", linewidth=0.5, zorder=3, label=lbl)
         for b, v in zip(bars, vals):
-            ax1.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=5.8, color="#222222")
+            ax1.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3, color="#222222")
     ax1.set_xticks(x)
     ax1.set_xticklabels(suites, fontsize=8.4)
     ax1.set_ylabel("Accuracy / Pass Rate (%)")
-    ax1.set_ylim(0, 109)
-    ax1.set_title("(a) Five Independent Sealed Benchmark Suites")
+    ax1.set_ylim(0, 110)
+    ax1.set_title("(a) Five Independent Sealed Benchmark Suites (V4 ≥ Base 5/5)")
     ax1.spines[["top", "right"]].set_visible(False)
 
-    # Panel B: CryptoBench False Positive Rate & F1 (shows 5x FPR reduction + 97.2% F1!)
-    cb_metrics = ["CryptoBench\nF1 (↑)", "CryptoBench\nRecall (↑)", "False Positive\nRate (↓)"]
+    # Panel B: CryptoBench False Positive Rate & F1 + AICrypto RSA CTF
+    cb_metrics = ["CryptoBench\nF1 (↑)", "False Positive\nRate (↓)", "AICrypto RSA\nCTF (21, ↑)"]
     x2 = np.arange(len(cb_metrics))
-    cb_base = [base_cb["cryptobench"]["f1_pct"], base_cb["cryptobench"]["recall_pct"], base_cb["cryptobench"]["false_positive_rate_pct"]]
-    cb_v1 = [v1_cb["cryptobench"]["f1_pct"], v1_cb["cryptobench"]["recall_pct"], v1_cb["cryptobench"]["false_positive_rate_pct"]]
-    cb_v2 = [v2_cb["cryptobench"]["f1_pct"], v2_cb["cryptobench"]["recall_pct"], v2_cb["cryptobench"]["false_positive_rate_pct"]]
-    cb_v3 = [v3_cb["cryptobench"]["f1_pct"], v3_cb["cryptobench"]["recall_pct"], v3_cb["cryptobench"]["false_positive_rate_pct"]]
-    for i, (col, vals) in enumerate([(C_BASE, cb_base), (C_GRPO, cb_v1), (C_V2, cb_v2), (C_V3, cb_v3)]):
-        offset = (i - 1.5) * w
+    cb_base = [base_cb["cryptobench"]["f1_pct"], base_cb["cryptobench"]["false_positive_rate_pct"], 33.33]
+    cb_v1 = [v1_cb["cryptobench"]["f1_pct"], v1_cb["cryptobench"]["false_positive_rate_pct"], 14.29]
+    cb_v2 = [v2_cb["cryptobench"]["f1_pct"], v2_cb["cryptobench"]["false_positive_rate_pct"], 19.05]
+    cb_v3 = [v3_cb["cryptobench"]["f1_pct"], v3_cb["cryptobench"]["false_positive_rate_pct"], 23.81]
+    cb_v4 = [v4_cb["cryptobench"]["f1_pct"], v4_cb["cryptobench"]["false_positive_rate_pct"], 38.10]
+    for i, (col, vals) in enumerate([(C_BASE, cb_base), (C_GRPO, cb_v1), (C_V2, cb_v2), (C_V3, cb_v3), (C_V4, cb_v4)]):
+        offset = (i - 2.0) * w
         bars = ax2.bar(x2 + offset, vals, width=w, color=col, edgecolor="white", linewidth=0.5, zorder=3, label="_nolegend_")
         for b, v in zip(bars, vals):
-            ax2.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=5.8, color="#222222")
+            ax2.text(b.get_x() + b.get_width() / 2, v + 1.4, f"{v:.1f}", ha="center", va="bottom", fontsize=5.3, color="#222222")
     ax2.set_xticks(x2)
     ax2.set_xticklabels(cb_metrics, fontsize=8.4)
     ax2.set_ylabel("Rate (%)")
     ax2.set_ylim(0, 112)
-    ax2.set_title("(b) Crypto-API Audit Calibration (97.2% F1, 5× ↓FPR)")
+    ax2.set_title("(b) Pareto Frontier: V3 Audit (97.2% F1) & V4 RSA CTF (38.1%)")
     ax2.spines[["top", "right"]].set_visible(False)
 
     handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=4, frameon=False)
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=5, frameon=False, fontsize=8.2)
     _save(fig, out_dir, "fig5_external_crypto_suites")
 
 

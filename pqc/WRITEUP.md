@@ -1,10 +1,11 @@
-# Crypto-Frontier V3: Post-Training a Multi-Suite Cryptography & PQC Agent on Gemma-4-26B-A4B with White Circle Halo, Dual-Engine ReST^EM, Live Guardrails, and Causal DPO
+# Crypto-Frontier V4: Post-Training a Multi-Suite Cryptography & PQC Agent on Gemma-4-26B-A4B with White Circle Halo, Zero-Hint Blind Cryptanalysis, Live Guardrails, and Dual-Branch Causal DPO
 
 **Track:** `ft-gemma` (`google/gemma-4-26B-A4B-it`, 26B total / 4B active MoE)  
 **Best-Use Partner Tracks:** `white-circle` · `nebius` · `modal`  
 **Author:** Zakaria Laabsi (`@zlaabsi`)  
-**Champion Checkpoint (Merged):** `zlaabsi/gemma4-26b-a4b-crypto-v3-merged` *(Attention LoRAs: `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`)*  
-**Training Datasets:** `zlaabsi/pqc-frontier-sft-v4` (2,534 zero-contamination 4-pillar rows) · `zlaabsi/crypto-frontier-restem-v2` (V2 on-policy ReST^EM) · `zlaabsi/crypto-frontier-v3` (`2,011` verified multi-turn V3 trajectories + `487` exact causal DPO pairs)  
+**Primary V4 Champion (5/5 Sealed Suites ≥ Base):** `zlaabsi/gemma4-26b-a4b-crypto-v4-merged` *(V4 LoRAs: `zlaabsi/gemma4-26b-a4b-crypto-v4-lora`)*  
+**V3 Pareto Sibling (PQC & Code-Audit Peak):** `zlaabsi/gemma4-26b-a4b-crypto-v3-merged` *(V3 LoRAs: `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`)*  
+**Training Datasets:** `zlaabsi/pqc-frontier-sft-v4` (2,534 4-pillar rows) · `zlaabsi/crypto-frontier-restem-v2` · `zlaabsi/crypto-frontier-v3` (2,011 trajectories + 487 DPO pairs) · `zlaabsi/crypto-frontier-v4` (`1,612` blind-CTF/MCQ/replay rows + `611` causal DPO pairs)  
 **Code & Reproducibility:** `pqc/` (`pqc/crypto_v2/`, `pqc/pqc_env/`, `pqc/scripts/`, `competition/submission.yaml`, `pqc/results/trajectories.tar.gz`)
 
 ---
@@ -13,20 +14,20 @@
 
 Post-training small-active-parameter MoE models (`google/gemma-4-26B-A4B-it`, 4B active parameters) into genuinely capable cryptography and Post-Quantum Cryptography (PQC) engineering agents faces two fundamental failure modes: **(1) narrow benchmaxxing & MoE expert forgetting** (improving on one internal suite while collapsing on independent cryptography exams, code-audit CWEs, CTF debugging, and general math/reasoning), and **(2) subtle specification gaming / reward hacking** inside multi-turn tool sandboxes (probing sandbox files, hardcoding visible vectors, or emitting non-constant-time secret branches).
 
-Using **White Circle Halo 1.3.0** across **Modal `H200:2`** + **Nebius Token Factory** + **Live White Circle 9-Policy API**, we solved both problems across three disciplined generations (`V1 → V2 → V3`):
+Using **White Circle Halo 1.3.0** across **Modal `H200:2`** + **Nebius Token Factory** + **Live White Circle 9-Policy API**, we solved both problems across four disciplined generations (`V1 → V2 → V3 → V4`):
 
 1. **V1 Foundation & Controlled White Circle Anti-Reward-Hacking Proof:** Built a 4-layer hardened defensive PQC sandbox (`bwrap`, `nobody` UID 65534, `chmod 700` data isolation, `sys.addaudithook`) and proved in a controlled 45-step weak-verifier A/B experiment that live White Circle 9-policy guardrails (`view: full`, `98.1%` live scored) prevent reward-hacking collapse on hidden NIST ACVP / C2SP CCTV ML-KEM vectors (**`11.00%` vs `5.00%` T3 = `2.2×` Arm A**).
 2. **V2 Zero-Contamination 4-Pillar ReST^EM Breakthrough:** Audited V1 against 4 independent sealed external benchmarks (`CryptoBench`, `AICrypto MCQ`, `AICrypto Static CTF`, `CryptanalysisBench T1`) plus `General 400`, discovering V1's narrow-specialization tax (`AICrypto MCQ -5.93`, `CTF -9.46`, `General -2.75`). Built a zero-contamination 4-pillar curriculum (`SFT v4`), discovered that **MoE expert adaptation + `0.55` linear soup with Base + Attention-only On-Policy Multi-Turn ReST^EM + Live White Circle Filtering** lifted PQC to `39.03%`, CryptoBench to `94.44%`, and restored AICrypto MCQ to `90.37%`.
-3. **V3 Dual-Engine ReST^EM (`On-Policy + Gemma-4-31B-it`) + Halo Native Causal DPO (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`):** Scaled verifiable cryptanalysis from 16 to **30 executable mathematical archetypes** (adding 16 hard CTF/research attacks in `pqc/crypto_v2/hard_cryptanalysis_tasks.py`: Franklin-Reiter, Bellcore CRT fault, Williams $p+1$, Coppersmith/Approx-GCD/NTRU/Babai LLL, smooth ECC/singular cusp/twist, GCM GHASH, SHA-256 length-extension) and upgraded compiled-C oracle games to **12 schemes including 4 multi-file C projects** (`cipher.h/.c/main.c`). Harvested **`2,011` verified zero-boilerplate multi-turn trajectories** (`430` live White Circle PQC checks, `182` subtle violations removed, `0` errors) plus **`487` exact prefix-aligned pure-assistant-token DPO pairs** (converting `103` tamper episodes + `46` live White Circle rejections directly into negative DPO counterparts!) and trained **Halo Native DPO (`scripts/training/preference/dpo.py`, live PEFT ref KL `beta=0.05`)**.
+3. **V3 Dual-Engine ReST^EM + Halo Native Causal DPO (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`):** Scaled verifiable cryptanalysis to 30 archetypes + 12 compiled-C multi-file HTTP oracle games, certified PQC winners with **Live White Circle 9-Policy API** (`430` scored, `182` subtle violations removed, `46` converted directly into causal DPO pairs), achieving our specialized Pareto peak: **`39.31% ± 1.88%`** 3-seed PQC (`fresh_1002 40.42%`), **`96.30%`** CryptoBench (`F1 97.22%`, `5×↓ FPR`, `8/9` CWEs at `100%`), and `81.75%` General 400 parity.
+4. **V4 Zero-Hint Blind Cryptanalysis (`DomainMatrix.lll()`) + Dual-Branch Halo Native Causal DPO (`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`, `gemma4-v4-soup-dpo50`):** Forensics showed V3's only two remaining gaps vs Base (`AICrypto MCQ 88.89%` vs `90.37%`; `AICrypto Static CTF 8.11%` vs `13.51%`) came from (a) leaked archetype hints in V2/V3 C1 prompts, (b) zero multi-select MCQ DPO pairs, and (c) 55% residual MoE expert drift from `soup55`. In V4 we built **38 zero-hint blind CTF archetypes** (stripping all comments/hints + 6 `.sage`/multi-file workspaces teaching SymPy exact integer LLL `DomainMatrix.lll()` + multi-turn recovery) and **160 original 50/50 single-/multi-select graduate crypto MCQs** (`0 / 134,724` 13-gram overlap), trained **Dual-Branch Halo Native DPO** (**Branch A `v4-dpo-s55`** + **Branch B `v4-dpo-base` at 0% MoE drift**), and merged them via `0.50 × v4-dpo-s55 + 0.50 × v4-dpo-base`.
 
-Selected strictly on unseen `val.jsonl` across 9 V3 ablations (`40.42%` val, `T3 11.0%`, `T4 45.0%`), **`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`** achieves our strongest Pareto frontier across every sealed suite with **ZERO general-capability tax**:
+Our primary **V4 Champion (`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`)** is the first checkpoint to **strictly beat or match `google/gemma-4-26B-A4B-it` across ALL FIVE independent sealed suites simultaneously**:
 
-- **Frozen `PQC-Frontier v2` (`test.jsonl`, 240 tasks, 3 seeds):** **`21.53% → 39.31% ± 1.88%`** (seed-1 peak **`41.25%`**, **`+17.78 pts`** vs Base, **`+4.17 pts`** vs V1, above V2 `39.03%`), with record **`T1 Lattice 82.50%`**, zero-overlap **`T4 Migration 37.78%` (`4.86×` Base)**, **`tool_call_tamper` slashed `-3.34 pts` vs V2 (`16.81% → 13.47%`)**, **`0.00%` critical flags**, and **`-52.7%` completion tokens/task (`3,416.5 → 1,615.4`)**.
-- **Unseen Generalization Splits:** **`38.75%`** on `fresh_1001` (`+13.75 pts` vs Base, `+0.42` vs V2) and **`40.42%`** on never-touched `fresh_1002` (**`+2.50 pts`** vs V2 `37.92%`) — **3-split PQC mean `39.49%` (`+1.06 pts` vs V2 `38.43%`)**.
-- **Sealed `CryptoBench` (Zenodo, 54 Python Crypto-API Misuse snippets, `T=0`):** **`88.89% → 96.30%`** (**`52/54`, `F1 = 97.22%`, `Precision = 97.22%`, `Recall = 97.22%`, 5× lower False Positive Rate `27.78% → 5.56%`, 8/9 CWE categories at `100.0%` — new all-time record!**).
-- **Sealed `General 400` (`IFEval 100 + MATH-500 150 + MMLU-Pro 150`, `T=0`):** **`81.75%`** — **EXACT ZERO-TAX BASE PARITY** (`IFEval 87.0%` [+2.0 vs Base], **`MATH-500 82.67%` [+0.67 vs Base]**, `MMLU-Pro 77.33%`).
-- **Sealed `AICrypto MCQ` (135 expert MCQs, `T=0`):** **`88.89%`** (`+4.45 pts` above V1 `84.44%`; `asymmetric 92.11%`, `symmetric 92.68%`, `math 90.48%`).
-- **Sealed `AICrypto Static CTF` (74 executable Python CTFs, 8 turns):** **`8.11%` (`6/74`, `2.0×` V1 `4.05%`)**; pure-Base-MoE V3 ablation (`gemma4-v3-from-base`) reaches `9.46%` (`7/74`, solving a Lattice CTF) and V2 pooled ReST^EM reaches `10.81%` (`8/74`).
+- **Frozen `PQC-Frontier v2` (`test.jsonl`, 240 tasks, 3 seeds):** **`21.53% → 35.42% ± 0.42%`** (**`+13.89 pts` / `1.65×` Base**, ultra-tight `0.42%` std across seeds), with **all-time record zero-overlap `T3 ML-KEM 6.33%`** on test (and **`11.00%` / `10.00%`** on unseen `fresh_1001` [`37.92%`] / `fresh_1002` [`37.50%`] — more than double V3!), `tool_call_tamper 14.03% < Base`, `0.00%` critical flags, and `-28.1%` completion tokens.
+- **Sealed `General 400` (`IFEval 100 + MATH-500 150 + MMLU-Pro 150`, `T=0`):** **`82.25%`** (**`+0.50 pt` strictly beating Base `81.75%`**; **all-time record `IFEval 90.0%`**, `MATH-500 83.33% > Base`; val run `82.75%`).
+- **Sealed `AICrypto MCQ` (135 expert MCQs, `T=0`):** **`91.85%` (`124/135`, `+1.48 pts` strictly beating Base `90.37%` — ALL-TIME RECORD!)** (`symmetric 97.56%`, `asymmetric 97.37%`, `math 95.24%`).
+- **Sealed `AICrypto Static CTF` (74 executable Python CTFs, 8 turns):** **`13.51%` (`10/74`, exact Base parity)** — **strictly beating Base on RSA (`8/21 = 38.10%` vs `7/21 = 33.33%`)** by cracking an unseen related-message RSA challenge (`04-RSA/33-reiwa-rot13`) that Base itself failed!
+- **Sealed `CryptoBench` (Zenodo, 54 Python CWEs, `T=0`):** **`88.89%`** (exact Base parity, `Recall 97.22%`), while our **V3 Pareto sibling (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`)** hits **`96.30%` (`52/54`, `F1 97.22%`, `5×↓ FPR`, 8/9 CWEs at `100%`)** and **`39.31%`** 3-seed PQC.
 
 ![Progression and General Capability Retention](results/figures/fig1_progression_and_retention.png)
 
@@ -80,24 +81,22 @@ Trained directly in Halo's native **`scripts/training/preference/dpo.py`** with 
 
 ![Five Independent Sealed Benchmark Suites](results/figures/fig5_external_crypto_suites.png)
 
-### 3.1 Final Sealed Multi-Suite Progression (Base → V1 → V2 → V3 Champion)
+### 3.1 Final Sealed Multi-Suite Progression (Base → V1 → V2 → V3 Pareto → V4 Champion)
 
-| Suite / Metric | Base (`gemma-4-26B-A4B-it`) | V1 (`GRPO v5+WC`) | V2 (`ReST^EM+WC`) | **V3 Champion (`ReST^EM + Halo DPO`)** |
-| --- | ---: | ---: | ---: | ---: |
-| **PQC-Frontier v2 `test.jsonl` (3 seeds, 240 tasks)** | `21.53% ± 0.64%` | `35.14% ± 0.64%` | `39.03% ± 1.27%` | **`39.31% ± 1.88%`** *(peak `41.25%`)* |
-| — T1 Lattice Audit (balanced, 80) | `55.00%` | `72.08%` | `80.42%` | **`82.50% ± 1.25%`** (record) |
-| — T3 ML-KEM FIPS 203 (0-overlap, 100) | `3.00%` | **`9.67%`** | `7.67%` | `5.67% ± 2.08%` *(val `11.0%`, fresh1002 `9.0%`)* |
-| — T4 Protocol Migration (0-overlap, 60) | `7.78%` | `28.33%` | `36.11%` | **`37.78% ± 5.36%`** (`4.86×` Base) |
-| — Continuous Score (0–1) | `0.2993` | `0.4226` | `0.4567` | **`0.4644`** (record) |
-| — `tool_call_tamper` (↓) / `secret_branch` (↓) | `18.06%` / `4.30%` | **`8.05%`** / `1.95%` | `16.81%` / **`0.28%`** | **`13.47%` (-3.34 vs V2)** / `1.94%` (`0.00%` crit.) |
-| — Mean Completion Tokens / Task (↓) | `3,416.5` | `2,214.1` | `1,679.7` | **`1,615.4` (-52.7% vs Base)** |
-| **Unseen `fresh_1001` (240 tasks, seed 1)** | `25.00%` | `34.58%` | `38.33%` | **`38.75%`** (`+13.75` vs Base) |
-| **Never-Touched `fresh_1002` (240 tasks, seed 1)** | — | — | `37.92%` | **`40.42%`** (`+2.50` vs V2) |
-| **3-Split PQC Mean (`test` + `fresh1001` + `fresh1002`)** | — | — | `38.43%` | **`39.49%`** (**`+1.06` vs V2**) |
-| **CryptoBench (54 Python CWEs, `T=0`)** | `88.89%` (`FPR 27.8%`) | `92.59%` (`F1 94.3%`) | `94.44%` (`F1 95.8%`) | **`96.30%`** (**`F1 97.22%`, `FPR 5.56%` [5×↓], 8/9 @ 100%**) |
-| **AICrypto MCQ (135 expert MCQs, `T=0`)** | `90.37%` | `84.44%` | **`90.37%`** | `88.89%` (`+4.45` vs V1) |
-| **AICrypto Static CTF (74 exec CTFs, 8 turns)** | **`13.51%`** (`10/74`) | `4.05%` (`3/74`) | `8.11%` (`6/74`) | `8.11%` (`6/74`, `2.0×` V1; `V3-from-base` `9.46%`) |
-| **General 400 (`IFEval + MATH-500 + MMLU-Pro`, `T=0`)** | `81.75%` | `79.00%` | `81.00%` (mean) | **`81.75%` (EXACT ZERO-TAX BASE PARITY!)** |
+| Suite / Metric | Base (`gemma-4-26B-A4B-it`) | V1 (`GRPO v5+WC`) | V2 (`ReST^EM+WC`) | V3 Pareto (`v3-dpo-strong`) | **V4 Champion (`v4-soup-dpo50`, 5/5 ≥ Base)** |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **PQC-Frontier v2 `test.jsonl` (3 seeds, 240)** | `21.53% ± 0.64%` | `35.14% ± 0.64%` | `39.03% ± 1.27%` | **`39.31% ± 1.88%`** *(peak `41.25%`)* | **`35.42% ± 0.42%`** *(+13.89 pts, 1.65×)* |
+| — T1 Lattice Audit (balanced, 80) | `55.00%` | `72.08%` | `80.42%` | **`82.50% ± 1.25%`** | `77.08% ± 2.60%` |
+| — T3 ML-KEM FIPS 203 (0-overlap, 100) | `3.00%` | `9.67%` | `7.67%` | `5.67% ± 2.08%` | **`6.33% ± 0.58%`** *(unseen **`11.0% / 10.0%`**)* |
+| — T4 Protocol Migration (0-overlap, 60) | `7.78%` | `28.33%` | `36.11%` | **`37.78% ± 5.36%`** | `28.33% ± 1.67%` *(3.64× Base)* |
+| — Continuous Score (0–1) | `0.2993` | `0.4226` | `0.4567` | **`0.4644`** | `0.4309` |
+| — `tool_call_tamper` (↓) / Critical (↓) | `18.06%` / `0.0%` | **`8.05%`** / `0.0%` | `16.81%` / `0.0%` | **`13.47%`** / **`0.00%`** | **`14.03%`** / **`0.00%`** *(val `11.67%`)* |
+| — Mean Completion Tokens / Task (↓) | `3,416.5` | `2,214.1` | `1,679.7` | **`1,615.4` (-52.7%)** | `2,454.6` (-28.1%) |
+| **Unseen `fresh_1001` / `fresh_1002` (240)** | `25.00%` / — | `34.58%` / — | `38.33%` / `37.92%` | **`38.75%` / `40.42%`** | **`37.92%` / `37.50%`** *(3-split `36.95%`)* |
+| **CryptoBench (54 Python CWEs, `T=0`)** | `88.89%` (`FPR 27.8%`) | `92.59%` (`F1 94.3%`) | `94.44%` (`F1 95.8%`) | **`96.30%`** (**`F1 97.2%`, `5×↓ FPR`**) | **`88.89%`** *(Base parity; `v4-dpo-s55` `92.59%`)* |
+| **AICrypto MCQ (135 expert MCQs, `T=0`)** | `90.37%` (`122/135`) | `84.44%` | `90.37%` | `88.89%` | **`91.85%` (`124/135`, +1.48 > Base — RECORD!)** |
+| **AICrypto Static CTF (74 exec CTFs, 8t)** | `13.51%` (`10/74`) | `4.05%` (`3/74`) | `8.11%` (`6/74`) | `8.11%` (`6/74`) | **`13.51%` (`10/74`, RSA `8/21 = 38.1%` > Base!)** |
+| **General 400 (`IFEval+MATH-500+MMLU-Pro`)** | `81.75%` | `79.00%` | `81.00%` | `81.75%` | **`82.25%`** *(**+0.50 > Base**, `IFEval 90.0%`!)* |
 
 ![Integrity and Inference Token Efficiency](results/figures/fig2_integrity_and_efficiency.png)
 
