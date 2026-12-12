@@ -981,3 +981,49 @@
 .ol-atlas-body a.gl {
   text-decoration: none;
 }
+
+/* Inline code in a figure note sits flush with the punctuation that follows
+   it; the article's own rule gives code a 4px margin on each side. */
+.ol-fig .ol-note code,
+.ol-fig figcaption code {
+  margin: 0 1px;
+}
+
+/* Segmented controls with five or six options do not always fit on one
+   line, and the default flex wrap then leaves one option alone on the last
+   row, stretched to the full width. These variants lay the options out on a
+   grid so that every row is full: five options as three and two, in every
+   layout; six options as two and four, in the side rail only (stage of 980px
+   or more), since they fit on one line everywhere else. */
+.ol-fig .ol-seg.ol-seg--3-2 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  width: 100%;
+}
+
+.ol-fig .ol-seg.ol-seg--3-2 button {
+  grid-column: span 2;
+  padding-inline: 4px;
+}
+
+.ol-fig .ol-seg.ol-seg--3-2 button:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+@container (min-width: 980px) {
+  .ol-fig .ol-seg.ol-seg--2-4 {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    width: 100%;
+  }
+  .ol-fig .ol-seg.ol-seg--2-4 button {
+    grid-column: span 3;
+    padding-inline: 4px;
+  }
+  .ol-fig .ol-seg.ol-seg--2-4 button:nth-child(1) {
+    grid-column: span 4;
+  }
+  .ol-fig .ol-seg.ol-seg--2-4 button:nth-child(2) {
+    grid-column: span 8;
+  }
+}

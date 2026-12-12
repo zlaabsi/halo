@@ -799,10 +799,7 @@ pre {
   }
   .gl-margin-title {
     margin-bottom: 0.7rem;
-    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
   .gl-margin dl {
     margin: 0;
@@ -981,6 +978,12 @@ pre {
   }
   .theme-toggle-float {
     left: 16px;
+  }
+  /* !important: the back-to-top link gets its visibility from a script. */
+  body.is-reading .theme-toggle-float,
+  body.is-reading .top-link {
+    visibility: hidden !important;
+    opacity: 0 !important;
   }
 }
 

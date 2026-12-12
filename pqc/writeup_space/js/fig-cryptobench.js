@@ -15,8 +15,8 @@ export default async function mount(root) {
   const all = C.items.map((d, i) => ({ ...d, i }));
   const cats = d3.groups(all, (d) => d.cat);
   for (const [, arr] of cats) arr.sort((a, b) => b.vuln - a.vuln || a.i - b.i);
-  const x0 = 214;
-  const cw = 48;
+  const x0 = 196;
+  const cw = 52;
   const ch = 26;
   const gapSafe = 22;
   const y0 = 92;

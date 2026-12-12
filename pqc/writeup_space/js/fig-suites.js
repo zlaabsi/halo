@@ -27,7 +27,7 @@ export default async function mount(root) {
 
   const x = d3.scaleBand(SUITES.map((d) => d.key), [m.l, W - m.r]).paddingInner(0.08);
   const y = d3.scaleLinear([-12, 20], [H - m.b, m.t]);
-  const off = d3.scalePoint(SHOWN, [-36, 36]); // a 45px value label centred on the outer stems stays inside its column
+  const off = d3.scalePoint(SHOWN, [-33, 33]); // a 45px value label centred on the outer stems stays inside its column
 
   // Column backgrounds, grid and the Base line.
   s.selectAll("rect.col").data(SUITES).join("rect").attr("class", "col").attr("x", (d) => x(d.key)).attr("y", m.t - 30).attr("width", x.bandwidth()).attr("height", H - m.b - m.t + 52).attr("rx", 4).attr("fill", "var(--ol-panel)");
@@ -100,10 +100,13 @@ export default async function mount(root) {
     st.select("line.ol-line").attr("stroke-width", (d) => (d.id === id ? 4 : 2.5));
     st.select("circle.rerun").attr("display", (d) => (d.id === id ? null : "none"));
     st.select("text.tag").attr("font-weight", (d) => (d.id === id ? 700 : 400));
+    // The five values of the selected checkpoint, on one row at the head of the
+    // columns: next to its dot a value would run into a neighbour's stem.
     st.select("text.val")
       .attr("display", (d) => (d.id === id ? null : "none"))
-      .attr("x", (d) => d.cx)
-      .attr("y", (d) => (d.d >= 0 ? y(d.d + (d.su.err ? d.su.err(d.g) : 0)) - 11 : y(d.d) + 22))
+      .attr("font-size", 14)
+      .attr("x", (d) => x(d.su.key) + x.bandwidth() / 2)
+      .attr("y", m.t - 11)
       .text((d) => (Math.abs(d.d) < 0.005 ? "0.00" : signed(d.d)));
     st.filter((d) => d.id === id).raise();
     const vals = {};

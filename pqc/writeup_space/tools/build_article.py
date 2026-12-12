@@ -220,7 +220,15 @@ para("The terms marked in the text, in alphabetical order, with the names of the
 P(f'<details class="gl-fold" id="glossary-fold"><summary><span class="details">Show the {len(TERMS)} terms</span></summary>{glossary_dl()}</details>')
 
 h2("sources", "Sources")
-para(f'Every measurement is from the evaluation files of the project, listed in the submission and summarised in its experiment log. The weights of V4 are public at <a href="{MODEL}">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</a>. The V3 checkpoint, the adapters and the datasets are on the Hub under the same account and private at the time of writing. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.')
+para("Every measurement is from the evaluation files of the project, listed in the submission and summarised in its experiment log. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.")
+HF = "https://huggingface.co"
+P(f"""<ul>
+<li>V4, the submitted checkpoint: <a href="{MODEL}">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</a>, with its adapters in <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA">Crypto-Frontier-LoRA</a>.</li>
+<li>V3, the code-audit sibling: <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit</a>, with its adapters in <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit-LoRA">Crypto-Frontier-Audit-LoRA</a>.</li>
+<li>Training data of V4, 1,612 supervised rows and 611 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Dataset">zlaabsi/Crypto-Frontier-Dataset</a>.</li>
+<li>Training data of V3, 2,011 supervised rows and 487 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Audit-Dataset">zlaabsi/Crypto-Frontier-Audit-Dataset</a>.</li>
+<li>Code, in the {code("pqc/")} directory of the fork of Halo: <a href="https://github.com/zlaabsi/halo">github.com/zlaabsi/halo</a>.</li>
+</ul>""")
 P('<div class="footnotes" role="doc-endnotes"><hr><ol>' + "".join(
     f'<li id="fn:{i}"><p>{FNT[k]}&#160;<a href="#fnref:{i}" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li>' for k, i in sorted(FI.items(), key=lambda kv: kv[1])) + "</ol></div>")
 
@@ -240,8 +248,8 @@ for lvl, hid, text in toc_src:
         toc += f'<li><a href="#{hid}">{text}</a></li>'
 toc += ("</ul></li>" if open_sub else "</li>") + "</ul>"
 
-title = "Crypto-Frontier V4: post-training a sparse MoE, and counting what it costs"
-desc = "Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show."
+title = "Crypto-Frontier: post-training a sparse MoE, and counting what it costs"
+desc = "Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, up to the submitted checkpoint, V4, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show."
 tags = ["post-training", "mixture-of-experts", "cryptography", "post-quantum", "dpo", "model-soups", "evaluation"]
 html = head(title, desc) + header("writeup") + f'''<main class="main">
 <article class="post-single">

@@ -9,11 +9,11 @@ import { d3, scaffold, svg, slider, segmented, button, readout, note, group, iso
 import { data, GEN, byId, pct } from "./shared.js";
 
 const METRICS = {
-  pqc: { label: "PQC validation", dom: [18, 44], base: (g) => g.pqc.mean, baseNote: "Base, test split", f: (a) => a.pqc },
-  general: { label: "General 400", dom: [72, 84], base: (g) => g.general.overall, f: (a) => a.general },
-  mcq: { label: "AICrypto MCQ", dom: [81, 93], base: (g) => g.mcq.acc, f: (a) => a.mcq },
-  ctf: { label: "AICrypto CTF", dom: [0, 15], base: (g) => g.ctf.acc, f: (a) => a.ctf },
-  cb: { label: "CryptoBench", dom: [87, 98], base: (g) => g.cb.acc, f: (a) => a.cb },
+  pqc: { label: "PQC validation", short: "PQC", dom: [18, 44], base: (g) => g.pqc.mean, baseNote: "Base, test split", f: (a) => a.pqc },
+  general: { label: "General 400", short: "General 400", dom: [72, 84], base: (g) => g.general.overall, f: (a) => a.general },
+  mcq: { label: "AICrypto MCQ", short: "Exam", dom: [81, 93], base: (g) => g.mcq.acc, f: (a) => a.mcq },
+  ctf: { label: "AICrypto CTF", short: "CTF", dom: [0, 15], base: (g) => g.ctf.acc, f: (a) => a.ctf },
+  cb: { label: "CryptoBench", short: "CryptoBench", dom: [87, 98], base: (g) => g.cb.acc, f: (a) => a.cb },
 };
 const NEXP = 128;
 const TOPK = 8;
@@ -32,9 +32,10 @@ export default async function mount(root) {
   const gFloor = s.append("g");
 
   const g1 = group(panel);
-  const view = segmented(g1, { label: "View", options: [{ value: "plot", label: "Measured checkpoints" }, { value: "floor", label: "One token, 128 experts" }], value: "plot", onChange: draw });
+  const view = segmented(g1, { label: "View", options: [{ value: "plot", label: "Checkpoints" }, { value: "floor", label: "128 experts" }], value: "plot", onChange: draw });
   const ctlPlot = group(g1);
-  const metric = segmented(ctlPlot, { label: "Metric", options: Object.entries(METRICS).map(([value, m]) => ({ value, label: m.label })), value: "pqc", onChange: draw });
+  const metric = segmented(ctlPlot, { label: "Metric", options: Object.entries(METRICS).map(([value, m]) => ({ value, label: m.short })), value: "pqc", onChange: draw });
+  metric.el.classList.add("ol-seg--3-2"); // five options: three above, two below, both rows full width
   const ctlFloor = group(g1);
   const alpha = slider(ctlFloor, {
     label: "share of the SFT expert update kept",

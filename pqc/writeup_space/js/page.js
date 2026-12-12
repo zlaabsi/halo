@@ -24,6 +24,21 @@
     }).observe(toggle);
   }
 
+  // On a narrow screen the two floating buttons sit on top of the text. They
+  // step aside while the reader scrolls down and come back on the way up.
+  var lastY = window.scrollY;
+  window.addEventListener(
+    "scroll",
+    function () {
+      var y = window.scrollY;
+      if (Math.abs(y - lastY) > 6) {
+        document.body.classList.toggle("is-reading", y > lastY && y > 200);
+        lastY = y;
+      }
+    },
+    { passive: true }
+  );
+
   window.addEventListener(
     "scroll",
     function () {

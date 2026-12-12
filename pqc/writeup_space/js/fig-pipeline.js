@@ -17,7 +17,7 @@ const LANE = { v1: 118, v2: 236, v3: 354, v4a: 472, v4b: 554 };
 
 const NODES = [
   { id: "sft_v2", col: 0, y: LANE.v1, t: "SFT v2", s: "1,071 audited rows" },
-  { id: "grpo", col: 1, y: LANE.v1, t: "Online GRPO", s: "9 policies in the reward", wc: true },
+  { id: "grpo", col: 1, y: LANE.v1, t: "Online GRPO", s: "9-policy guardrail", wc: true },
   { id: "sft_v4", col: 0, y: LANE.v2, t: "SFT v4, full MoE", s: "2,534 rows, 4 pillars" },
   { id: "soup55", col: 1, y: LANE.v2, t: "Weight soup", s: "0.55 SFT + 0.45 Base" },
   { id: "restem", col: 2, y: LANE.v2, t: "ReST-EM, round 1", s: "attention only, filtered", wc: true },

@@ -68,6 +68,7 @@ export default async function mount(root) {
 
   const g1 = group(panel);
   const pick = segmented(g1, { label: "Model", options: MODELS.map((m) => ({ value: m.id, label: m.label })), value: "v4", onChange: draw });
+  pick.el.classList.add("ol-seg--2-4"); // in the side rail: Base and Base-thinking above, V1 to V4 below
   const g2 = group(panel);
   const out = readout(g2, [
     { key: "n", label: "right" },

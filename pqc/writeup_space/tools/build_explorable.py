@@ -68,11 +68,11 @@ desc = "Twelve interactive figures on Crypto-Frontier V4, a post-trained Gemma-4
 html = head(title, desc) + header("explorable") + f'''<main class="main">
 <article class="ol-atlas">
   <header class="ol-atlas-head">
-    <div class="breadcrumbs"><a href="index.html">Crypto-Frontier V4</a>&nbsp;»&nbsp;<a href="explorable.html">Explorable</a></div>
+    <div class="breadcrumbs"><a href="index.html">Crypto-Frontier</a>&nbsp;»&nbsp;<a href="explorable.html">Explorable</a></div>
     <h1>{title}</h1>
     <p>{desc}</p>
     <div class="post-meta-row">
-      <p class="ol-view-tag">Companion article: <a href="index.html">Crypto-Frontier V4: post-training a sparse MoE, and counting what it costs</a></p>
+      <p class="ol-view-tag">Companion article: <a href="index.html">Crypto-Frontier: post-training a sparse MoE, and counting what it costs</a></p>
       {SHARE}
     </div>
     <p class="ol-view-links"><a href="{MODEL}">Model on Hugging Face</a> · <a href="https://github.com/whitecircle/halo">White Circle Halo</a> · <a href="data/benchmarks.json">Aggregated results (JSON)</a> · <a href="data/items.json">Per-item results (JSON)</a></p>

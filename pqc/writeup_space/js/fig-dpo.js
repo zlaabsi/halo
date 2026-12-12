@@ -180,7 +180,7 @@ export default function mount(root) {
       grpo: `<p>The variant that was tried first and dropped. Rollouts were scored at the end of the episode and the reward applied to the first assistant call. A submission that fails at turn 3 then pushes down a first call that may have been perfectly reasonable. On validation this checkpoint did not beat the soup it started from, and it lost two CTF challenges.</p>`,
     }[mode.value];
     say(
-      `${txt}<p>${v4 ? "The V4 set keeps the 487 pairs of V3 and adds 124: blind-CTF pairs and a few exam questions." : "The V3 set: 487 pairs."} ${wc} pairs have as their rejected side a rollout that passed the task verifier and was then flagged by a White Circle policy.</p><p class="ol-src">Counts from the experiment log; the strip is a schematic.</p>`
+      `${txt}<p>${v4 ? "The V4 set keeps the 487 pairs of V3 and adds 124 more, on blind-CTF challenges and a few exam questions." : "The V3 set: 487 pairs."} ${wc} pairs have as their rejected side a rollout that passed the task verifier and was then flagged by a White Circle policy.</p><p class="ol-src">Counts from the experiment log; the strip is a schematic.</p>`
     );
   }
   draw();

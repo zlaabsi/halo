@@ -31,8 +31,8 @@ export default async function mount(root) {
   const WHO = { harness: "c-muted", model: "c-v4", sandbox: "c-v1", host: "c-wc" };
 
   const s = svg(canvas, W, H, "Timeline of one solved ML-KEM debugging episode: system prompt, task, one sandbox call, its output, the submission, and the hidden-vector check");
-  const x = d3.scalePoint(steps.map((d) => d.key), [66, W - 66]);
-  const BW = 106; // widest label, "system prompt" in bold 12.5px, is about 92px
+  const x = d3.scalePoint(steps.map((d) => d.key), [64, W - 64]);
+  const BW = 110; // widest label, "system prompt" in bold 12.5px, is about 92px
   const cy = 62;
   for (let i = 0; i < steps.length - 1; i++) arrow(s, x(steps[i].key) + BW / 2 + 1, cy, x(steps[i + 1].key) - BW / 2 - 1, cy, "", { width: 1.3, head: 6 });
   const node = s
@@ -52,12 +52,12 @@ export default async function mount(root) {
     });
   node.append("rect").attr("class", "ol-soft").attr("x", (d) => x(d.key) - BW / 2).attr("y", cy - 22).attr("width", BW).attr("height", 44).attr("rx", 6);
   node.append("text").attr("class", "ol-small").attr("text-anchor", "middle").attr("x", (d) => x(d.key)).attr("y", cy - 4).text((d) => d.who);
-  node.append("text").attr("text-anchor", "middle").attr("font-weight", 600).attr("font-size", 12.5).attr("x", (d) => x(d.key)).attr("y", cy + 13).text((d) => d.title);
+  node.append("text").attr("text-anchor", "middle").attr("font-weight", 600).attr("font-size", 12).attr("x", (d) => x(d.key)).attr("y", cy + 13).text((d) => d.title);
   s.append("text").attr("class", "ol-t2").attr("x", 26).attr("y", 20).text(`${t.id}, validation split`);
   s.append("text").attr("class", "ol-t2").attr("x", W - 26).attr("y", 20).attr("text-anchor", "end").text(`${t.turns} turns, ${t.tool_calls} tool calls, ${d3.format(",")(t.completion_tokens)} completion tokens`);
   // Where the sandbox boundary is: only the two middle steps run inside it.
-  const bx0 = x("call") - BW / 2 - 8;
-  const bx1 = x("out") + BW / 2 + 8;
+  const bx0 = x("call") - BW / 2 - 6;
+  const bx1 = x("out") + BW / 2 + 6;
   s.append("rect").attr("fill", "none").attr("stroke", "var(--ol-mamba)").attr("stroke-dasharray", "5 4").attr("x", bx0).attr("y", cy - 34).attr("width", bx1 - bx0).attr("height", 68).attr("rx", 10);
   s.append("text").attr("class", "ol-small").attr("text-anchor", "middle").attr("x", (bx0 + bx1) / 2).attr("y", cy + 52).text("inside the sandbox: bwrap, uid nobody, eval data unreadable, audit hook");
   s.append("text").attr("class", "ol-small").attr("text-anchor", "middle").attr("x", x("verify")).attr("y", cy + 52).text("outside, on the host");
