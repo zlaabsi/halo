@@ -2,20 +2,23 @@
 
 ## 1. Mission & Visual Quality Bar
 
-Rebuild the competition writeup and its interactive figures in `pqc/writeup_space/` so they match the **exact editorial depth, visual polish, and interactive craft** of Zakaria's flagship posts:
+Rebuild the competition writeup and its interactive figures in `pqc/writeup_space/` so they match the **exact live design, typography, CSS, dual-page structure (article + companion `.ol-atlas` explorable), and interactive craft** of Zakaria's Olala pages:
 
-- Live references:
-  - `https://zlaabsi.github.io/posts/olala-architecture/`
-  - `https://zlaabsi.github.io/explorables/olala/`
-- Local source repo (for exact CSS, typography, figure mechanics, layout spacing, and writing tone):
-  - `$HOME/Developer/GitHub/zlaabsi.github.io/assets/css/extended/zz-theme-tc.css`
-  - `$HOME/Developer/GitHub/zlaabsi.github.io/static/olala/olala.css`
-  - `$HOME/Developer/GitHub/zlaabsi.github.io/static/olala/js/` (`core.js`, `fig-moe.js`, `fig-arch.js`, `fig-norms.js`, `fig-gate.js`, `fig-ratchet.js`, etc.)
-  - `$HOME/Developer/GitHub/zlaabsi.github.io/content/posts/olala-architecture/`
-  - `$HOME/Developer/GitHub/zlaabsi.github.io/content/explorables/olala/`
+- **Live references (source of truth for exact current styling & typography!):**
+  - Article: `https://zlaabsi.github.io/posts/olala-architecture/`
+  - Companion Explorable Atlas: `https://zlaabsi.github.io/explorables/olala/`
+- **Local repo files to inspect (note: `assets/css/extended/theme.css` is the OLD deprecated blog theme — `zz-theme-tc.css` is loaded last and overrides it; always verify against the LIVE rendered Olala pages!):**
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/content/posts/olala-architecture.md`
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/content/explorables/olala.md`
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/layouts/explorables/single.html` (`.ol-atlas` wide layout + sticky `.ol-atlas-nav` TOC)
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/layouts/shortcodes/olala.html`
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/assets/css/extended/zz-theme-tc.css` (active Transformer-Circuits CSS, NOT deprecated `theme.css`)
+  - `$HOME/Developer/GitHub/zlaabsi.github.io/static/olala/olala.css` and `$HOME/Developer/GitHub/zlaabsi.github.io/static/olala/js/` (`core.js`, `fig-*.js`)
 
 **Why the current v0 draft in `pqc/writeup_space/` is being replaced:**
-The current v0 draft (`index.html`, `js/fig-*.js`) is too compressed/generic — standard bar charts and boxed diagrams instead of deep, bespoke, tactile interactive explorables with Olala-level visual hierarchy, generous whitespace, clean prose, and rich mechanical intuition. Feel free to rewrite `index.html`, `style.css`, and every `js/fig-*.js` from scratch while keeping `pqc/writeup_space/` deployable as a **Hugging Face Static Space** (`sdk: static` in `README.md`, zero secrets, zero absolute local paths).
+1. It mixed deprecated blog styles/typography instead of faithfully matching the **live** Olala article + Olala explorable (both the article view AND the companion `.ol-atlas` explorable view).
+2. Its figures were generic/cramped charts rather than Olala-grade bespoke interactive explorables with deep component-by-component storytelling.
+Feel free to rewrite `index.html`, add a companion `explorable.html` (`.ol-atlas` layout), and rebuild `style.css` and every `js/fig-*.js` completely from scratch while keeping `pqc/writeup_space/` deployable as a **Hugging Face Static Space** (`sdk: static` in `README.md`, zero secrets, zero absolute local paths).
 
 ---
 
