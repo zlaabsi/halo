@@ -29,7 +29,7 @@
       <a href="#white-circle">White Circle A/B</a>
       <a href="#pipeline">Architecture</a>
       <a href="#blind-ctf">Blind CTF</a>
-      <a href="https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged" target="_blank" rel="noopener">Model (HF)</a>
+      <a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier" target="_blank" rel="noopener">Model (HF)</a>
       <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme">Theme</button>
     </div>
   </nav>
@@ -42,8 +42,8 @@
       <div class="post-meta">
         <span>By <strong>Zakaria Laabsi</strong> (<code>@zlaabsi</code>)</span>
         <span>Base: <code>google/gemma-4-26B-A4B-it</code> (26B / 4B active MoE)</span>
-        <span>V4 Champion: <a href="https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged" target="_blank" rel="noopener"><code>zlaabsi/gemma4-26b-a4b-crypto-v4-merged</code></a></span>
-        <span>V3 Pareto: <code>zlaabsi/gemma4-26b-a4b-crypto-v3-merged</code></span>
+        <span>V4 Champion: <a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier" target="_blank" rel="noopener"><code>zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</code></a></span>
+        <span>V3 Pareto: <code>zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit</code></span>
       </div>
     </header>
 
@@ -172,15 +172,15 @@
         <p>Every model, LoRA adapter, zero-contamination dataset, generator, unit test (<code>29/29 pytest</code>), and sealed trajectory archive (<code>1,200</code> sealed V4 trajectories + <code>720</code> sealed V3 trajectories in <code>pqc/results/trajectories.tar.gz</code>) is open-source:</p>
 <pre><code># 1. Sealed PQC-Frontier v2 frozen test (3 seeds) + General 400
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
 
 # 2. Sealed CryptoBench (54) + AICrypto MCQ (135)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --no-thinking
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --no-thinking
 
 # 3. Sealed AICrypto Static CTF (74 executable tasks, 8 turns)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>
         <ul>
           <li><strong>Zero-Contamination Hygiene:</strong> Regex-solvable T2 was permanently removed after independent audit (zero Lean 4 claims). All 5 sealed suites have <code>0</code> exact matches, <code>0 / 134,724</code> 13-gram overlaps, and <code>0</code> CryptanalysisBench T1 scheme leaks.</li>
           <li><strong>Explicit Pareto Frontier:</strong> V4 (<code>v4-soup-dpo50</code>) matches or beats Base across all 5/5 sealed suites simultaneously (<code>35.42%</code> PQC, <code>82.25%</code> General 400, <code>91.85%</code> AICrypto MCQ, <code>13.51%</code> CTF with RSA <code>38.1%</code>, <code>88.89%</code> CryptoBench), while V3 (<code>v3-dpo-strong</code>) remains the specialized peak on PQC (<code>39.31%</code>) and CryptoBench (<code>96.30%</code> / 5×↓ FPR).</li>

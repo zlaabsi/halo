@@ -14,31 +14,31 @@ description: >-
   overlaps, 0 CryptanalysisBench T1 scheme leaks). Building on our V1 45-step White Circle anti-reward-hacking A/B
   proof (2.2x hidden-vector T3 accuracy under White Circle), V2 4-pillar ReST^EM, and V3 Dual-Engine ReST^EM +
   Live White Circle Security DPO (39.31% PQC, 96.30% CryptoBench record), our V4 Champion
-  (zlaabsi/gemma4-26b-a4b-crypto-v4-merged, gemma4-v4-soup-dpo50) eliminates the sparse-MoE specialization tax via:
+  (zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier, gemma4-v4-soup-dpo50) eliminates the sparse-MoE specialization tax via:
   (1) Zero-Hint Blind Executable Cryptanalysis (38 blind archetypes stripping all comments/hints, incl. 6 new
   .sage/multi-file workspaces teaching SymPy exact integer LLL DomainMatrix.lll() + multi-turn debugging recovery,
   harvested with google/gemma-4-31B-it [64.7% blind pass@3] and on-policy V3 Champ) + 160 original 50/50
-  single/multi-select graduate cryptography MCQs (zlaabsi/crypto-frontier-v4: 1,612 SFT rows + 611 causal DPO pairs
+  single/multi-select graduate cryptography MCQs (zlaabsi/Crypto-Frontier-Dataset: 1,612 SFT rows + 611 causal DPO pairs
   including 90 cross-shard on-policy Blind-CTF pairs + 46 live White Circle 9-Policy security pairs);
   (2) Dual-Branch Halo Native Causal DPO (scripts/training/preference/dpo.py): Branch A (gemma4-v4-dpo-s55: V4
   replay-protected ReST^EM SFT -> Halo DPO beta=0.05, lr=1.0e-5) + Branch B (gemma4-v4-dpo-base: Direct Halo DPO
   from google/gemma-4-26B-A4B-it with 0% MoE expert drift, beta=0.04, lr=1.8e-5); and
   (3) Aligned Dual-DPO Weight-Space Soup (0.50 x v4-dpo-s55 + 0.50 x v4-dpo-base).
-  Official sealed results of zlaabsi/gemma4-26b-a4b-crypto-v4-merged (5/5 suites >= Base):
+  Official sealed results of zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier (5/5 suites >= Base):
   frozen 3-seed PQC-Frontier v2 test.jsonl 35.42% +- 0.42% (+13.89 pts / 1.65x Base, all-time record T3 ML-KEM
   6.33% on test and 11.0% / 10.0% on unseen fresh_1001 [37.92%] / fresh_1002 [37.50%], 0.00% critical flags,
   tool_call_tamper 14.03% < Base); General 400 82.25% (+0.50 pt > Base, record IFEval 90.0%, MATH-500 83.33% >
   Base; val run 82.75%); AICrypto MCQ 91.85% (124/135, all-time record +1.48 pts > Base; symmetric 97.56%,
   asymmetric 97.37%, math 95.24%); AICrypto Static CTF 13.51% (10/74 exact Base parity, BEATING Base on RSA
   8/21 = 38.10% vs 7/21 by cracking unseen 04-RSA/33-reiwa-rot13); and CryptoBench 88.89% (exact Base parity,
-  while our V3 Pareto sibling zlaabsi/gemma4-26b-a4b-crypto-v3-merged reaches 96.30% CryptoBench / 39.31% PQC).
+  while our V3 Pareto sibling zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit reaches 96.30% CryptoBench / 39.31% PQC).
 base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking --out /tmp/eval_v4_champ.json"
+  command: "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking --out /tmp/eval_v4_champ.json"
   config: "pqc/scripts/modal_halo_v2_train.py"
   gpus: 1
   hardware: "H200"
@@ -99,7 +99,7 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "zlaabsi/gemma4-26b-a4b-crypto-v4-merged"
+  checkpoint: "zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
   recipe: "pqc/scripts/modal_halo_v2_train.py"
   command: >-
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_v4_harvest.py --mode teacher --shard-name teacher31b_p1 --model-path google/gemma-4-31B-it --no-is-moe --use-teacher-prompt --n-ctf 190 --ctf-start 0 --ctf-end 95 --n-mcq 0 --best-of-ctf 3 --max-workers 32 --rollout-seed 9411 &&
@@ -110,7 +110,7 @@ finetune:
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode dpo --run-name gemma4-v4-dpo-s55 --init-model /mnt/halo/models/gemma4-v4-sft-from-s55-merged --dataset /mnt/halo/v4/v4_dpo.jsonl --attn-only --lora-r 32 --lora-alpha 64 --kl-beta 0.05 --lr 1.0e-5 --epochs 2.0 --grad-accum 8 --seed 4411 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode dpo --run-name gemma4-v4-dpo-base --init-model google/gemma-4-26B-A4B-it --dataset /mnt/halo/v4/v4_dpo.jsonl --attn-only --lora-r 64 --lora-alpha 128 --kl-beta 0.04 --lr 1.8e-5 --epochs 2.0 --grad-accum 8 --seed 4412 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode soup --run-name gemma4-v4-soup-dpo50 --init-model /mnt/halo/models/gemma4-v4-dpo-s55-merged --model-b /mnt/halo/models/gemma4-v4-dpo-base-merged --alpha 0.50
-  dataset: "zlaabsi/pqc-frontier-sft-v4, zlaabsi/crypto-frontier-restem-v2, zlaabsi/crypto-frontier-v3, zlaabsi/crypto-frontier-v4"
+  dataset: "zlaabsi/pqc-frontier-sft-v4, zlaabsi/crypto-frontier-restem-v2, zlaabsi/Crypto-Frontier-Audit-Dataset, zlaabsi/Crypto-Frontier-Dataset"
   dataset_code: "pqc/crypto_v2/blind_ctf_and_mcq.py, pqc/crypto_v2/hard_cryptanalysis_tasks.py, pqc/crypto_v2/oracle_game_tasks.py, pqc/scripts/modal_v3_harvest.py, pqc/scripts/modal_v4_harvest.py"
   generated_with:
     - "Nebius Token Factory: nvidia/nemotron-3-super-120b-a12b"
@@ -138,7 +138,7 @@ partner:
     across 5 verifiable sandboxes, Volume v2 checkpoint sharing, and complete 5-suite sealed evaluations); Nebius
     Token Factory (100% open-weights multi-teacher synthesis across nemotron-3-super-120b-a12b, DeepSeek-V4.1-Flash,
     DeepSeek-V4-Pro, gpt-oss-120b, and Nemotron-3-Ultra-550b).
-  url: "https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged"
+  url: "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -194,10 +194,10 @@ agents:
   - {name: "Antigravity", model: "Gemini"}
 notes: >-
   Complete writeup is in pqc/WRITEUP.md and X post draft in pqc/X_POST_DRAFT.md. Primary V4 Champion merged model
-  (5/5 sealed suites >= Base) is live at zlaabsi/gemma4-26b-a4b-crypto-v4-merged; V4 LoRA adapters (Stage-A +
-  Stage-B dpo-s55 & dpo-base) are at zlaabsi/gemma4-26b-a4b-crypto-v4-lora; V4 datasets (v4_sft.jsonl 1,612 rows
-  + v4_dpo.jsonl 611 pairs) are at zlaabsi/crypto-frontier-v4. V3 Pareto sibling (96.30% CryptoBench, 39.31% PQC)
-  is preserved at zlaabsi/gemma4-26b-a4b-crypto-v3-merged. Trajectories archive includes all 1,200 sealed V4
+  (5/5 sealed suites >= Base) is live at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier; V4 LoRA adapters (Stage-A +
+  Stage-B dpo-s55 & dpo-base) are at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA; V4 datasets (v4_sft.jsonl 1,612 rows
+  + v4_dpo.jsonl 611 pairs) are at zlaabsi/Crypto-Frontier-Dataset. V3 Pareto sibling (96.30% CryptoBench, 39.31% PQC)
+  is preserved at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit. Trajectories archive includes all 1,200 sealed V4
   trajectories + 720 sealed V3 trajectories + V2 & agent transcripts.
 limitations: >-
   (1) Regex-solvable T2 was removed after independent audit; zero Lean 4 formal-verification claims are made.

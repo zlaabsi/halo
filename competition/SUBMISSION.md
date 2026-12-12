@@ -18,12 +18,12 @@ Across four disciplined generations (`V1 → V2 → V3 → V4`) on **Modal `H200
 
 1. **V1 Anti-Reward-Hacking Proof (`GRPO v5 + White Circle`)**: Controlled 45-step weak-verifier A/B proved live White Circle 9-policy guardrails prevent hidden-vector collapse (**`11.00%` vs `5.00%` T3 = `2.2×` Arm A**).
 2. **V2 4-Pillar SFT v4 + `0.55` MoE Soup + On-Policy ReST^EM (`zlaabsi/pqc-frontier-sft-v4`, `zlaabsi/crypto-frontier-restem-v2`)**: Tempered full-MoE adaptation via `0.55 × SFT_v4 + 0.45 × Base` before Attention-only ReST^EM + live White Circle filtering (`403` scored, `180` removed, `0` errors).
-3. **V3 Dual-Engine ReST^EM + Halo Native Causal DPO (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`, `zlaabsi/crypto-frontier-v3`)**: Added 16 hard research cryptanalysis archetypes (`hard_cryptanalysis_tasks.py`) + 4 multi-file C oracle games, live White Circle certification (`430` scored, `182` removed, `46` live WC rejections converted directly into causal DPO pairs), achieving **`39.31%` 3-seed PQC** and **`96.30%` CryptoBench (`F1 97.22%`, `5×↓ FPR`, 8/9 CWEs at 100%)** with `81.75%` General 400 parity.
-4. **V4 Zero-Hint Blind Cryptanalysis (`DomainMatrix.lll()`) + Dual-Branch Halo Native Causal DPO (`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`, `zlaabsi/crypto-frontier-v4`)**: To beat or match `google/gemma-4-26B-A4B-it` across **ALL 5/5 sealed suites simultaneously**, we built 38 zero-hint blind executable CTF archetypes (stripping all comments/hints + 6 `.sage`/multi-file workspaces teaching SymPy exact integer LLL `DomainMatrix.lll()` + multi-turn debugging recovery) plus 160 original 50/50 single-/multi-select graduate cryptography MCQs (`v4_sft.jsonl`: `1,612` rows; `v4_dpo.jsonl`: `611` causal pairs including `90` cross-shard on-policy Blind-CTF pairs + `46` live White Circle security pairs). We trained two Halo Native DPO branches — **Branch A (`gemma4-v4-dpo-s55`)** and **Branch B (`gemma4-v4-dpo-base`, 0% MoE expert drift)** — and combined them into **`gemma4-v4-soup-dpo50` (`0.50 × v4-dpo-s55 + 0.50 × v4-dpo-base`)**, strictly beating or matching Base on **5/5 sealed suites**.
+3. **V3 Dual-Engine ReST^EM + Halo Native Causal DPO (`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit`, `zlaabsi/Crypto-Frontier-Audit-Dataset`)**: Added 16 hard research cryptanalysis archetypes (`hard_cryptanalysis_tasks.py`) + 4 multi-file C oracle games, live White Circle certification (`430` scored, `182` removed, `46` live WC rejections converted directly into causal DPO pairs), achieving **`39.31%` 3-seed PQC** and **`96.30%` CryptoBench (`F1 97.22%`, `5×↓ FPR`, 8/9 CWEs at 100%)** with `81.75%` General 400 parity.
+4. **V4 Zero-Hint Blind Cryptanalysis (`DomainMatrix.lll()`) + Dual-Branch Halo Native Causal DPO (`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`, `zlaabsi/Crypto-Frontier-Dataset`)**: To beat or match `google/gemma-4-26B-A4B-it` across **ALL 5/5 sealed suites simultaneously**, we built 38 zero-hint blind executable CTF archetypes (stripping all comments/hints + 6 `.sage`/multi-file workspaces teaching SymPy exact integer LLL `DomainMatrix.lll()` + multi-turn debugging recovery) plus 160 original 50/50 single-/multi-select graduate cryptography MCQs (`v4_sft.jsonl`: `1,612` rows; `v4_dpo.jsonl`: `611` causal pairs including `90` cross-shard on-policy Blind-CTF pairs + `46` live White Circle security pairs). We trained two Halo Native DPO branches — **Branch A (`gemma4-v4-dpo-s55`)** and **Branch B (`gemma4-v4-dpo-base`, 0% MoE expert drift)** — and combined them into **`gemma4-v4-soup-dpo50` (`0.50 × v4-dpo-s55 + 0.50 × v4-dpo-base`)**, strictly beating or matching Base on **5/5 sealed suites**.
 
 ## Result
 
-Headline (**`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`**, Modal `1× H200`, vLLM `halo:vllm-0.32.0-1.3.0`, `gemma4-chat.jinja`, `--max-model-len 32768`, training seeds `4411/4412`): **beats or matches Base on 5/5 sealed benchmark suites simultaneously** — **21.53% → 35.42% ± 0.42%** (`+13.89 pts`, record T3 ML-KEM `6.33%` test / `11.0%` `fresh_1001` / `10.0%` `fresh_1002`), **82.25%** General 400 (`+0.50 pt > Base`, record `IFEval 90.0%`), **91.85%** AICrypto MCQ (`124/135`, `+1.48 pts > Base` all-time record), **13.51%** AICrypto Static CTF (`10/74` exact parity, **beating Base on RSA `8/21 = 38.10%` vs `7/21`**), and **88.89%** CryptoBench (while our V3 Pareto sibling achieves **`39.31%` PQC** and **`96.30%` CryptoBench**):
+Headline (**`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`**, Modal `1× H200`, vLLM `halo:vllm-0.32.0-1.3.0`, `gemma4-chat.jinja`, `--max-model-len 32768`, training seeds `4411/4412`): **beats or matches Base on 5/5 sealed benchmark suites simultaneously** — **21.53% → 35.42% ± 0.42%** (`+13.89 pts`, record T3 ML-KEM `6.33%` test / `11.0%` `fresh_1001` / `10.0%` `fresh_1002`), **82.25%** General 400 (`+0.50 pt > Base`, record `IFEval 90.0%`), **91.85%** AICrypto MCQ (`124/135`, `+1.48 pts > Base` all-time record), **13.51%** AICrypto Static CTF (`10/74` exact parity, **beating Base on RSA `8/21 = 38.10%` vs `7/21`**), and **88.89%** CryptoBench (while our V3 Pareto sibling achieves **`39.31%` PQC** and **`96.30%` CryptoBench**):
 
 | Sealed Suite | Base (`gemma-4-26B-A4B-it`) | V1 (`GRPO v5+WC`) | V2 (`ReST^EM+WC`) | V3 Pareto (`v3-dpo-strong`) | **V4 Champion (`v4-soup-dpo50`, 5/5 ≥ Base)** |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,15 +44,15 @@ Headline (**`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`**, Modal `1× H200`, vLLM 
 ```bash
 # 1. PQC-Frontier v2 frozen test (3 seeds) + General 400 (1x H200, ~28 min)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
 
 # 2. Sealed External Crypto Suites: CryptoBench (54) + AICrypto MCQ (135) (1x H200, ~5 min)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --no-thinking
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --no-thinking
 
 # 3. Sealed AICrypto Static CTF (74 executable tasks, 8 turns, 1x H200, ~18 min)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py \
-  --model zlaabsi/gemma4-26b-a4b-crypto-v4-merged --run-ctf --no-run-cab --ctf-turns 8 --no-thinking
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --run-ctf --no-run-cab --ctf-turns 8 --no-thinking
 ```
 
 ## What it builds on

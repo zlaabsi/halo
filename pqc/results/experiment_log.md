@@ -139,7 +139,7 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 - **New Zero-Contamination Generators (`pytest pqc/tests/test_crypto_v2.py` 6/6 PASS, 0 CAB stem leaks)**:
   - `pqc/crypto_v2/hard_cryptanalysis_tasks.py`: 16 brand-new hard research/CTF archetypes (`rsa_franklin_reiter`, `rsa_crt_bellcore_fault`, `rsa_leaked_dp`, `rsa_williams_p_plus_1`, `ecc_smooth_pohlig_hellman`, `ecc_singular_cusp`, `ecc_twist_smooth_order`, `ecc_ecdsa_hnp_biased_nonce`, `lattice_cvp_babai`, `lattice_approx_gcd`, `lattice_ntru_small`, `prng_mt19937_untwist`, `sym_gcm_forbidden_nonce_reuse`, `hash_sha256_length_extension`, `sym_repeating_key_xor`, `rsa_lsb_known_high_bits_p`).
   - `pqc/crypto_v2/oracle_game_tasks.py`: upgraded from 8 single-file C toys to 12 synthetic C schemes including 4 multi-file C projects (`synth_mf_feistel_diff`, `synth_mf_aead_nonce_reuse`, `synth_mf_cbc_mac_ext`, `synth_mf_lcg_kem`) with `possible_security_games.yml`.
-- **Dual-Engine V3 Verified Harvest (`pqc/scripts/modal_v3_harvest.py`, `zlaabsi/crypto-frontier-v3`)**:
+- **Dual-Engine V3 Verified Harvest (`pqc/scripts/modal_v3_harvest.py`, `zlaabsi/Crypto-Frontier-Audit-Dataset`)**:
   - Shard A (`onpolicy_a`, `gemma4-v2-restem-r1-merged`): `679` verified SFT rows + `301` exact causal DPO pairs (`T3 Pass@10 = 88/180`, `T4 Pass@8 = 62/72`, `T1 Pass@4 = 104/108`, `API 180/180`, `C1-Core 53/64`, `C1-Hard 30/64`, `C2 42/48`; **White Circle live: `280` scored, `129` flagged & removed, `0` errors, `20` direct WC DPO pairs**).
   - Shard B1 (`teacher31b_pqc`, open-weights `google/gemma-4-31B-it`): `212` verified SFT rows + `139` DPO pairs (`T3 Pass@7 = 64/120`, `C2 63/72 [87.5%]`; **White Circle live: `150` scored, `53` flagged & removed, `0` errors, `26` direct WC DPO pairs**).
   - Shard B2 (`teacher31b_c1`, open-weights `google/gemma-4-31B-it`): `258` verified SFT rows + `47` DPO pairs (`C1-Core 58/64 [90.6%]`, **`C1-Hard 77/128 [60.2%]` across 14/16 new hard archetypes!**).
@@ -160,7 +160,7 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 | `gemma4-v3-ultra-soup50` (`0.5 dpo-strong + 0.5 fullmoe`) | `39.58%` (`77.5 / 5 / 46.7`) | `12.92%` | `80.25%` | `94.44%` (`95.8 / 5.6%`) | `88.15%` | `6.76%` (5/74) | `v3_ultra_soup50_val.json` |
 | **🏆 `gemma4-v3-dpo-strong` (`lr=1.2e-5, b=0.05, 2ep`)** | **`40.42%`** (**`73.8 / 11 / 45.0`**) | `15.83%` | `79.5%` *(test **`81.75%`**)* | **`96.30%`** (**`97.2 / 5.6%`**) | `88.89%` | `8.11%` (6/74) | `v3_dpo_strong_val.json` |
 
-#### Final Sealed Evaluation of V3 Champion (`zlaabsi/gemma4-26b-a4b-crypto-v3-merged`)
+#### Final Sealed Evaluation of V3 Champion (`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit`)
 
 - **Frozen `PQC-Frontier v2 test.jsonl` (`ap-iRziY1xtWvzrq36Hni8j80`, 3 seeds `1,2,3`, SHA-256 `e66857d73f44e60e...`)**:
   - **Overall**: **`39.31% ± 1.88%`** (`seed1=41.25%`, `seed2=37.50%`, `seed3=39.17%`; **`+17.78 pts` vs Base**, **`+4.17 pts` vs V1**, above V2 `39.03%`)
@@ -172,7 +172,7 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 - **Sealed `CryptoBench` (`ext_v3_dpo_strong_cb_mcq.json`, 54 items, `T=0`)**: **`96.30%` (`52/54`, `F1 = 97.22%`, `Precision = 97.22%`, `Recall = 97.22%`, `FPR = 5.56%` [5×↓], 8/9 CWEs at `100.0%` — ALL-TIME RECORD!)**
 - **Sealed `AICrypto MCQ` / `AICrypto Static CTF`**: **`88.89%`** (`120/135`, `+4.45` vs V1) / **`8.11%`** (`6/74`, `2.0×` V1)
 - **Sealed `CryptanalysisBench T1` (`ap-SmMeoAN2AzSnGhTORAH3eV`, 49 games, 35 turns)**: `49/49` compiled, `3/49` produced live `/app/attack.sh` graded against FastAPI (`T1_bleep64`, `T1_quartet`, `T1_flexaead` vs `0/49` Base), `0/49` end-to-end passes within 35 turns.
-- **Private HF Hub Archive (`ap-aMCAfHZNzIckn7pPrK9MDr`, all `private=True`)**: `zlaabsi/gemma4-26b-a4b-crypto-v3-merged`, `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`, `zlaabsi/crypto-frontier-v3` (with full Model/Dataset Cards).
+- **Private HF Hub Archive (`ap-aMCAfHZNzIckn7pPrK9MDr`, all `private=True`)**: `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit`, `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit-LoRA`, `zlaabsi/Crypto-Frontier-Audit-Dataset` (with full Model/Dataset Cards).
 
 ---
 
@@ -181,7 +181,7 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 - **Zero-Contamination V4 Generators (`pqc/crypto_v2/blind_ctf_and_mcq.py`, 0 CAB collisions, 0 / 134,724 sealed 13-gram overlaps)**:
   - `38` zero-hint blind executable CTF archetypes (stripping all comments/hints + 6 new realistic `.sage`/multi-file workspaces) using `sympy.polys.matrices.DomainMatrix.lll()` exact integer LLL, harvested with `google/gemma-4-31B-it` (`123/190` blind pass@3 = `64.7%`) + on-policy `gemma4-v3-dpo-strong` (`68/190`, `38` multi-turn recovery wins).
   - `160` original single-/multi-select graduate cryptography MCQs (`50/50` split; teacher `160/160`, on-policy `157/160`).
-  - **Merged Datasets (`zlaabsi/crypto-frontier-v4`, `private=True`)**: `v4_sft.jsonl` (`1,612` rows = `313` zero-hint Blind CTF + `317` Crypto MCQ + `982` protected V3 replay) and `v4_dpo.jsonl` (`611` causal preference pairs = `487` V3 + `90` on-policy cross-shard Blind CTF + `26` intra-teacher Blind CTF + `8` on-policy MCQ).
+  - **Merged Datasets (`zlaabsi/Crypto-Frontier-Dataset`, `private=True`)**: `v4_sft.jsonl` (`1,612` rows = `313` zero-hint Blind CTF + `317` Crypto MCQ + `982` protected V3 replay) and `v4_dpo.jsonl` (`611` causal preference pairs = `487` V3 + `90` on-policy cross-shard Blind CTF + `26` intra-teacher Blind CTF + `8` on-policy MCQ).
 
 | V4 Candidate | `PQC val` (`T1 / T3 / T4`) | `tamper` | `General 400` | `CryptoBench` (`F1 / FPR`) | `AICrypto MCQ` | `AICrypto CTF` | Result File |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -194,7 +194,7 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
 | `gemma4-v4-champ-soupB` (`0.50 dpo50 + 0.50 v3-dpo`) | — | — | — | `90.74%` (`93.3 / 22.2%`) | `90.37%` (122/135) | *(9/45 partial)* | `ext_v4_soupB_cb_mcq.json` |
 | **🏆 `gemma4-v4-soup-dpo50` (`0.50 dpo-s55 + 0.50 dpo-base`)** | **`39.17%`** (**`80.0 / 11.0 / 31.7`**) | **`11.67%`** | **`82.75%`** (**`MATH 85.3%`**) | `88.89%` (`92.1 / 27.8%`) | **`91.85%`** (**`124/135`**) | **`13.51%`** (**`10/74`, RSA `8/21`!**) | `v4_soup_dpo50_val.json` |
 
-- **Key V4 Sealed Results (`zlaabsi/gemma4-26b-a4b-crypto-v4-merged`, `gemma4-v4-soup-dpo50`)**:
+- **Key V4 Sealed Results (`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`, `gemma4-v4-soup-dpo50`)**:
   - **Frozen `PQC-Frontier v2 test.jsonl` (`ap-1DkSNH4H1ElawdobuLUUh9`, 3 seeds `1,2,3`, SHA-256 `e66857d73f44e60e...`)**:
     - **Overall**: **`35.42% ± 0.42%`** (`seed1=35.00%`, `seed2=35.83%`, `seed3=35.42%`; **`+13.89 pts` / `1.65×` Base**, tightest cross-seed variance!)
     - **By family**: `T1 77.08% ± 2.60%`, **`T3 6.33% ± 0.58%`** (new record on `test.jsonl`!), `T4 28.33% ± 1.67%` (`3.64×` Base), `mean_score = 0.4309`
@@ -203,4 +203,4 @@ Before launching the main GRPO runs, an independent read-only audit of our v1 be
   - **Unseen `fresh_1001` (`ap-cwKNKpeKFDjN1guPQWy6NT`, seed 1)**: **`37.92%`** (`+12.92 pts` vs Base `25.0%`; `T1 81.25%`, **`T3 11.00%`** all-time unseen record!, `T4 25.0%`, `tamper 12.08%`)
   - **Never-Touched `fresh_1002` (`ap-HqioKFtSeFtHtN2wo9qqfB`, seed 1)**: **`37.50%`** (`T1 76.25%`, **`T3 10.00%`**, `T4 31.67%`) — **3-split PQC mean `36.95%`**
   - **5/5 Sealed Suites ≥ Base**: Strictly beats Base on `PQC (+13.89 pts)`, `General 400 (+0.50 pt [82.25%])`, `AICrypto MCQ (+1.48 pts [91.85% / 124/135 record])`; exact Base parity on `AICrypto Static CTF [13.51% / 10/74]` while **beating Base on RSA `8/21 = 38.10%` vs `7/21`** (cracking unseen `04-RSA/33-reiwa-rot13`); exact parity on `CryptoBench 88.89%`.
-  - **HF Hub Archive**: `zlaabsi/gemma4-26b-a4b-crypto-v4-merged` (public, complete 20 files / 11 bf16 shards + updated Model Card), `zlaabsi/gemma4-26b-a4b-crypto-v4-lora` (`private=True`, complete 3 adapters), `zlaabsi/crypto-frontier-v4` (`private=True`, complete `v4_sft.jsonl` + `v4_dpo.jsonl`).
+  - **HF Hub Archive**: `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier` (public, complete 20 files / 11 bf16 shards + updated Model Card), `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA` (`private=True`, complete 3 adapters), `zlaabsi/Crypto-Frontier-Dataset` (`private=True`, complete `v4_sft.jsonl` + `v4_dpo.jsonl`).

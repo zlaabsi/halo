@@ -104,10 +104,10 @@ All verified numbers, narratives, and telemetry live in:
 | **White Circle 45-step A/B** (Arm A no-WC vs Arm B +WC) | — | — | — | — | **T3 `5.0% → 11.0% (2.2×)`**, overall `33.33% → 36.25%` |
 
 ### Hugging Face Artifacts
-- Primary V4 Champion (public): `https://huggingface.co/zlaabsi/gemma4-26b-a4b-crypto-v4-merged`
-- V4 LoRAs (3 adapters: Stage-A SFT, Stage-B `dpo-s55`, Stage-B `dpo-base`): `zlaabsi/gemma4-26b-a4b-crypto-v4-lora`
-- V4 Datasets (`v4_sft.jsonl` 1,612 rows, `v4_dpo.jsonl` 611 causal pairs): `zlaabsi/crypto-frontier-v4`
-- V3 Pareto Sibling: `zlaabsi/gemma4-26b-a4b-crypto-v3-merged`, `zlaabsi/gemma4-26b-a4b-crypto-v3-lora`, `zlaabsi/crypto-frontier-v3`
+- Primary V4 Champion (public): `https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`
+- V4 LoRAs (3 adapters: Stage-A SFT, Stage-B `dpo-s55`, Stage-B `dpo-base`): `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA`
+- V4 Datasets (`v4_sft.jsonl` 1,612 rows, `v4_dpo.jsonl` 611 causal pairs): `zlaabsi/Crypto-Frontier-Dataset`
+- V3 Pareto Sibling: `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit`, `zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit-LoRA`, `zlaabsi/Crypto-Frontier-Audit-Dataset`
 - V2 / V1 Datasets: `zlaabsi/crypto-frontier-restem-v2`, `zlaabsi/pqc-frontier-sft-v4`, `zlaabsi/pqc-frontier-tasks`
 
 ---
