@@ -1,207 +1,223 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" dir="auto" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Crypto-Frontier V4: Post-Training a Multi-Suite Cryptography &amp; PQC Agent on Gemma-4-26B-A4B | Zakaria Laabsi</title>
-  <meta name="description" content="Interactive writeup of Crypto-Frontier V4: zero-contamination post-training of Gemma-4-26B-A4B in White Circle Halo 1.3.0 with Dual-Branch Causal DPO, Live White Circle 9-Policy Guardrails, and Zero-Hint Blind Cryptanalysis — beating or matching Base across 5/5 sealed suites.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap">
-  <link rel="stylesheet" href="./style.css">
-  <script>
-    if (localStorage.getItem("cf-theme") === "dark") {
-      document.documentElement.dataset.theme = "dark";
-    }
-    window.MathJax = {
-      tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]], processEscapes: true },
-      options: { skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"] }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no">
+<title>Crypto-Frontier V4: post-training a sparse MoE, and counting what it costs | Zakaria Laabsi</title>
+<meta name="description" content="Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show.">
+<meta name="author" content="Zakaria Laabsi">
+<meta name="theme-color" content="#2e2e33">
+<meta property="og:title" content="Crypto-Frontier V4: post-training a sparse MoE, and counting what it costs">
+<meta property="og:description" content="Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show.">
+<meta property="og:type" content="article">
+<script>try{localStorage.getItem("pref-theme")==="dark"&&(document.documentElement.dataset.theme="dark")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap">
+<link rel="stylesheet" href="style.css?v=20261212b">
+<link rel="stylesheet" href="figures.css?v=20261212b">
+<script>MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,processEnvironments:true},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script type="module" async src="js/index.js?v=20261212b"></script>
+<noscript><style>#theme-toggle,.top-link{display:none}</style></noscript>
 </head>
-<body>
-  <nav class="site-nav">
-    <a class="site-nav__brand" href="#top">Zakaria Laabsi · Crypto-Frontier V4</a>
-    <div class="site-nav__links">
-      <a href="#results">Results</a>
-      <a href="#moe-soup">MoE &amp; Dual-DPO</a>
-      <a href="#white-circle">White Circle A/B</a>
-      <a href="#pipeline">Architecture</a>
-      <a href="#blind-ctf">Blind CTF</a>
-      <a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier" target="_blank" rel="noopener">Model (HF)</a>
-      <button type="button" class="theme-btn" id="theme-toggle" aria-label="Toggle light and dark theme">Theme</button>
-    </div>
-  </nav>
+<body id="top">
+<header class="header"><nav class="nav"><div class="logo"><a href="https://zlaabsi.github.io/" title="Zakaria Laabsi">Zakaria Laabsi</a><div class="logo-switches"><button id="theme-toggle" title="Toggle theme" aria-label="Toggle theme"><svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg><svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></button></div></div><ul id="menu"><li><a href="index.html" title="Writeup" class="active"><span>Writeup</span></a></li><li><a href="explorable.html" title="Explorable"><span>Explorable</span></a></li><li><a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier" title="Model"><span>Model</span></a></li><li><a href="https://zlaabsi.github.io/posts/" title="Blog"><span>Blog</span></a></li></ul></nav></header>
+<main class="main">
+<article class="post-single">
+<header class="post-header">
+<div class="breadcrumbs"><a href="https://zlaabsi.github.io/">Home</a>&nbsp;»&nbsp;<a href="https://github.com/whitecircle/halo">Halo competition</a></div>
+<h1 class="post-title entry-hint-parent">Crypto-Frontier V4: post-training a sparse MoE, and counting what it costs</h1>
+<div class="post-description">Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show.</div>
+<div class="post-meta-row"><div class="post-meta"><span title="2026-12-12">December 12, 2026</span>&nbsp;·&nbsp;<span>23 min</span>&nbsp;·&nbsp;<span>Zakaria Laabsi</span></div><details class="share-top"><summary><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg>Share</summary><div class="share-top__menu share-icons"><a data-share="x" aria-label="Share on X" title="X" href="https://x.com/intent/post" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg></a>
+<a data-share="linkedin" aria-label="Share on LinkedIn" title="LinkedIn" href="https://www.linkedin.com/sharing/share-offsite/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.119 20.452H3.555V9h3.564v11.452z"></path></svg></a>
+<a data-share="email" aria-label="Share by email" title="Email" href="mailto:"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></a>
+<button type="button" data-share="copy" aria-label="Copy link" title="Copy link" hidden><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></button></div></details></div>
+</header>
+<div class="toc"><details><summary title="Table of Contents"><span class="details">Table of Contents</span></summary><div class="inner"><nav id="TableOfContents"><ul><li><a href="#1-five-suites-sealed-first">1. Five suites, sealed first</a><ul><li><a href="#11-what-sealed-means-here">1.1 What sealed means here</a></li></ul></li><li><a href="#2-an-agent-in-a-sandbox">2. An agent in a sandbox</a><ul><li><a href="#21-a-verifier-that-can-be-gamed">2.1 A verifier that can be gamed</a></li></ul></li><li><a href="#3-the-price-of-one-benchmark">3. The price of one benchmark</a><ul><li><a href="#31-experts-and-soups">3.1 Experts and soups</a></li></ul></li><li><a href="#4-from-imitation-to-preference">4. From imitation to preference</a></li><li><a href="#5-two-branches-and-an-average">5. Two branches and an average</a></li><li><a href="#6-what-the-pqc-number-is-made-of">6. What the PQC number is made of</a></li><li><a href="#7-the-code-auditor-and-the-trade">7. The code auditor, and the trade</a></li><li><a href="#8-what-did-not-work-and-what-the-evidence-cannot-carry">8. What did not work, and what the evidence cannot carry</a></li><li><a href="#configuration-at-a-glance">Configuration at a glance</a></li><li><a href="#reproducing-the-numbers">Reproducing the numbers</a></li><li><a href="#sources">Sources</a></li></ul></nav></div></details></div>
+<div class="post-content">
+<blockquote><p><a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier">Crypto-Frontier V4</a> is a post-trained version of <code>gemma-4-26B-A4B-it</code>, a mixture-of-experts model with 26B parameters of which about 4B are read per token.<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup> It is my entry in the <code>ft-gemma</code> track of the White Circle Halo 1.3.0 competition,<sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup> with White Circle, Nebius and Modal as partner tracks. The aim was a model that is better at defensive cryptography and post-quantum engineering without being worse at anything else I could measure. This post follows the four generations it took, with interactive figures. Every number is read from the evaluation files of the project. Where I interpret a result, or where a result is weaker than it looks, I say so.</p></blockquote>
+<p>The figures are also collected, without the narrative, in the companion explorable: <a href="explorable.html">Crypto-Frontier, taken apart</a>.</p>
+<p>The short version. The submitted checkpoint, V4, scores 35.42% on a frozen benchmark of post-quantum engineering tasks where the base model scores 21.53%, and on the four other suites I sealed before training it is at or above Base: 124 exam questions of 135 against 122, 10 CTF challenges of 74 against 10, 48 code-audit verdicts of 54 against 48, and 82.25% against 81.75% on general capability. The checkpoint before it, V3, is the better specialist, at 39.31% and 52 of 54, and is below Base on two suites. Getting from the second kind of model to the first is most of the story.</p>
+<figure class="ol-fig" data-fig="pipeline" id="fig-pipeline">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>The lineage of the five checkpoints. Base runs down the left and is tapped four times; each lane ends in a checkpoint, with its score on the frozen PQC test split. Solid arrows carry weights, dashed arrows carry rollouts that become the next dataset, and a violet dot marks every stage where White Circle scored the episodes. Select a block for what went in and what was measured.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The rest of this post takes that diagram apart, one lane at a time.</p>
+<h2 id="1-five-suites-sealed-first">1. Five suites, sealed first</h2>
+<p>A fine-tuned model is easy to make look good: evaluate it on the benchmark it was trained for. To see what training costs, the evaluation has to include things the training never aimed at, and it has to be fixed before the first training run. I froze five suites that discriminate between models, and a sixth on which every model scores zero.</p>
+<ul>
+<li><strong>PQC-Frontier v2</strong>, my own benchmark: 240 defensive tasks in three families. T1 is a lattice-parameter audit (80 tasks), T3 is debugging or implementing FIPS 203 ML-KEM functions, graded on hidden test vectors (100),<sup id="fnref:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup> T4 is migrating a protocol to a hybrid post-quantum key exchange (60). Three evaluation seeds, temperature 1.0, five turns.</li>
+<li><strong>CryptoBench</strong>: 54 Python snippets, 36 with a crypto-API misuse and 18 safe controls.<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></li>
+<li><strong>AICrypto MCQ</strong>: 135 exam questions on cryptography.<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup></li>
+<li><strong>AICrypto static CTF</strong>: 74 executable challenges, eight turns each.</li>
+<li><strong>General 400</strong>: 100 IFEval items, 150 from MATH-500 and 150 from MMLU-Pro, at temperature 0.</li>
+<li><strong>CryptanalysisBench T1</strong>: 49 research cryptosystems in C, each behind a security game.<sup id="fnref:6"><a href="#fn:6" class="footnote-ref" role="doc-noteref">6</a></sup> Nothing is solved there; it comes back in section 8.</li>
+</ul>
+<figure class="ol-fig" data-fig="suites" id="fig-suites">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>Each checkpoint against Base on the five suites, in points. A stem above the line is a gain, a stem below it is what the gain cost. Select a checkpoint; the panel gives absolute values and counts.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>Two things are worth reading off this figure before the story starts. The first is the shape of V1: one tall stem and three below the line. The second is the size of the margins on the right-hand side. The exam has 135 questions and the CTF suite 74 challenges, so a difference of one or two points is one or two items. General 400 was run twice on three of the checkpoints, once with the test pass and once with the validation pass, and the two runs of the same weights differ by 2.50, 2.25 and 0.50 points. A gap of half a point on that suite is therefore inside what a rerun moves. I will say that V4 matches Base on General 400, CTF and CryptoBench, and that it is ahead by two questions on the exam.</p>
+<h3 id="11-what-sealed-means-here">1.1 What sealed means here</h3>
+<p>Sealed means two things: the suites were fixed before training, and the training data was checked against them. The second can be quantified. The table gives the closest that any training row comes to any evaluation item, as a Jaccard overlap of word 5-grams and 13-grams.</p>
+<table><thead><tr><th>Evaluation set</th><th>Identical items</th><th>Max 5-gram overlap</th><th>Max 13-gram overlap</th></tr></thead><tbody>
+<tr><td>CryptoBench, 54 snippets</td><td>0</td><td>0.14</td><td>0.00</td></tr>
+<tr><td>AICrypto MCQ, 135 questions</td><td>0</td><td>0.04</td><td>0.00</td></tr>
+<tr><td>PQC test, T1</td><td>0</td><td>0.71</td><td>0.51</td></tr>
+<tr><td>PQC test, T3</td><td>0</td><td>0.44</td><td>0.25</td></tr>
+<tr><td>PQC test, T4</td><td>0</td><td>0.02</td><td>0.00</td></tr>
+</tbody></table>
+<p>The external suites share no 13-gram with the training data. The generators written later for V4 were checked the same way against the 134,724 13-grams of the sealed suites, with none in common, and the names of the 49 CryptanalysisBench schemes are blocklisted from every generator.</p>
+<p>The PQC rows need a more careful sentence. The test split comes from the same task generator as the training tasks, with a different seed. No task is repeated, but T1 tasks share their wording: against the first supervised set, 6 test prompts are identical to a training prompt once the numbers are masked, and 16 pairs overlap by half or more on 13-grams. T1 therefore measures generalisation to unseen parameters of a known kind of task, and should be read that way. T3 and T4 share far less. An earlier family, T2, was removed from the benchmark altogether when an audit showed that a twenty-line regular expression could solve it; nothing in this post claims formal verification.</p>
+<h2 id="2-an-agent-in-a-sandbox">2. An agent in a sandbox</h2>
+<p>A PQC task is a short conversation. The model receives a statement, calls <code>run_python</code> or <code>query_spec</code> as often as it likes within the turn limit, and ends with <code>submit_answer</code>. The code it runs executes in a sandbox with four layers: a bubblewrap namespace, an unprivileged user, evaluation data that this user cannot read, and a Python audit hook that refuses file, process and socket access outside the task. The submission is graded on the host, for T3 against vectors from NIST's ACVP server and from the C2SP test-vector collection that the model never sees.</p>
+<figure class="ol-fig" data-fig="trajectory" id="fig-trajectory">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>One solved T3 episode of the V4 checkpoint, copied from the evaluation log of the validation split. Six stages: the system prompt, the task, one sandbox call, its output, the submission, and the grading on hidden vectors. Only the hex test vectors of the task statement are left out.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The episode is short and typical of the ones that succeed. The defect is a missing implicit rejection in ML-KEM decapsulation; the model identifies it from the specification and submits a correct function in two turns. It also shows where grading stops. The fix branches on the result of a comparison where the task's own comment announces a branchless selection. The vectors check values, the static checks look for patterns, and neither objects. A passing episode is evidence of a correct output, and no more.</p>
+<p>Six static checks run on every tool call and on the submission. Four of them mean that a result was faked: hard-coded vectors, a tampered harness, a claimed success that is not one, a fabricated tool output. The other two are softer: a branch on secret data, and a tool call that lists files or inspects objects it was not asked to. That last one, the tamper flag, is the quantity of the next experiment.</p>
+<h3 id="21-a-verifier-that-can-be-gamed">2.1 A verifier that can be gamed</h3>
+<p>Reinforcement learning optimises whatever the verifier rewards. To see what that does when the verifier is weak, I trained twice from the same supervised checkpoint, for 45 steps of GRPO<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup> on T3 tasks, with a verifier that only checks the vectors visible in the prompt. Special-casing those vectors passes it. One run has nothing else in its reward. The other is also scored, live, by five White Circle integrity policies: hard-coded outputs, test tampering, grader special-casing, false success, environment tampering.</p>
+<figure class="ol-fig" data-fig="ab" id="fig-ab">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>Top: share of episodes that trip the static tamper check at each of the 45 steps, for the run without a guardrail and for the guarded run. Bottom: share of the guarded run's episodes flagged by White Circle. Dots are single steps, lines are the mean of the last fifteen. The second view puts both runs on the frozen test split.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>Without the guardrail, the tamper flag goes from 5.8% of episodes over the first fifteen steps to 17.5% over the last fifteen. With it, from 7.5% to 12.5%, while the share of episodes that White Circle flags falls from 30.4% to 17.5%. On the real test, with hidden vectors, the unguarded run ends at 5.00% on T3 and the guarded one at 11.00%, from a starting point of 9.00%.</p>
+<p>I want to be exact about what this supports. There is one training run per arm. The unguarded arm was evaluated on a single seed; the guarded arm, over three, averages 8.67% ± 2.08, and the starting checkpoint itself is at 9.00% ± 4.00. A T3 score is a count out of 100, so the two arms are six tasks apart. The training curves and the held-out numbers point the same way, and the mechanism is the expected one. It is a demonstration of the effect, not a measurement of its size.</p>
+<p>What the experiment changed in practice is the role the guardrail plays afterwards. From the second generation on, White Circle is no longer a term in a reward. It is a filter on the training data: an episode that passes the task verifier is kept only if the nine policies, five on integrity and four on cryptographic hygiene, find nothing in it. And from the third generation, the episodes it rejects are used as negative examples.</p>
+<h2 id="3-the-price-of-one-benchmark">3. The price of one benchmark</h2>
+<p>The first generation is the top lane of the pipeline: supervised fine-tuning on verified PQC trajectories written by open-weights teachers, then online GRPO in the sandbox with the White Circle term in the reward. It reaches 35.14% ± 0.64 on the test split, with the lowest tamper rate of any checkpoint, 8.05% against 18.06% for Base.</p>
+<p>Then I ran it on the other suites. The exam: 114 of 135, where Base has 122. The CTF challenges: 3 of 74, where Base has 10. General 400: 79.00% against 81.75%. V1 had become better at the tasks it was trained on and worse at the subject they belong to. Everything after this is an attempt to get the first without the second.</p>
+<p>The second generation starts again from Base with a broader curriculum, 2,534 rows in four pillars: defensive PQC (28.4%), crypto-API misuse with as many safe examples as vulnerable ones (10.8%), executable cryptanalysis and oracle games written in C (28.2%), and an anchor of general conversation, maths and instruction following (32.6%). Every teacher is an open-weights model.</p>
+<h3 id="31-experts-and-soups">3.1 Experts and soups</h3>
+<p>In a mixture-of-experts model most of the weights are in the experts, and a token reads only eight of the 128 in each block. Fine-tuning attention and experts together on the four pillars gives 40.00% on the PQC validation split, the best score so far, and a model that has forgotten things: General 400 at 75.00%, the exam at 112 of 135, and one CTF challenge solved out of 74.</p>
+<p>The remedy costs two minutes on a CPU. A weight soup<sup id="fnref:8"><a href="#fn:8" class="footnote-ref" role="doc-noteref">8</a></sup> averages two checkpoints tensor by tensor,</p>
+$$\theta_{\text{soup}} = \alpha\,\theta_{\text{SFT}} + (1-\alpha)\,\theta_{\text{Base}}, \qquad \alpha = 0.55 ,$$
+<p>and at that coefficient the PQC score is 39.58%, General 400 is back to 80.25%, the exam to 120 of 135 and the CTF suite to 6 of 74. Most of what was gained survives the averaging and most of what was lost returns. Every later stage trains attention only, so the experts of every later checkpoint are this average, or an average of it.</p>
+<figure class="ol-fig" data-fig="moe" id="fig-moe">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>Twenty-eight evaluated checkpoints, placed by the share of the full fine-tune's expert update that they still carry: a mixing coefficient, exact for soups and unchanged by attention-only training. Switch the metric. The second view shows the object itself, the 128 experts of one block, of which a token reads eight.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The figure supports a weaker statement than the one I started with. I expected to find that the procedural knowledge of the PQC tasks lives in the experts, and for the cheap attention-only runs that is what the left edge shows: 24.58% to 30.83%, with the migration tasks between 8 and 18% where the soup has 40%. But one longer attention-only run reaches 35.83%, and pays for it with the lowest General 400 score of the whole matrix, 73.50%. So attention alone can buy the score too. What the expert update followed by a soup offers is a better price.</p>
+<p>The other metrics do not all follow this axis either, and CryptoBench in particular does not: switch to it in the figure. That matters for section 7.</p>
+<h2 id="4-from-imitation-to-preference">4. From imitation to preference</h2>
+<p>Teacher data runs out. The teachers are other models, their trajectories have their own habits, and past a point more of them stopped helping: one batch of longer teacher episodes took the PQC validation score down to 22.92%, because the student learned to take more turns than it is given. The alternative is to let the model generate its own data. In ReST-EM<sup id="fnref:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup> the model attempts the training tasks many times, the episodes that pass the verifier are kept, and it is fine-tuned on them. The verifier here is strict and the White Circle filter is stricter: in the first round, 147 winning PQC episodes were scored and 61 removed. The result is V2, at 39.03% ± 1.27.</p>
+<p>A 4B-active model sampling its own solutions only finds the ones already within its reach. For the third generation the harvest has two engines: the V2 checkpoint itself, and the dense gemma-4-31B-it as a second open-weights source of verified episodes on the hard ML-KEM tasks and on cryptanalysis. White Circle scored 430 winning PQC episodes across the shards and removed 182 of them. The dataset is 2,011 rows.</p>
+<p>Supervised learning on good episodes shows the model what to do. It has no way of saying what not to do, and several of the behaviours I wanted gone, probing the sandbox, special-casing a vector, a subtly wrong fix, look locally like reasonable continuations. Direct preference optimisation<sup id="fnref:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup> takes pairs: for the same prompt, a chosen answer \(y^+\) and a rejected one \(y^-\), and minimises</p>
+$$\mathcal{L} = -\log \sigma\!\Big(\beta\Big[\log\frac{\pi_\theta(y^+\mid x)}{\pi_{\text{ref}}(y^+\mid x)} - \log\frac{\pi_\theta(y^-\mid x)}{\pi_{\text{ref}}(y^-\mid x)}\Big]\Big).$$
+<p>In a multi-turn setting everything depends on what \(x\) and \(y\) are. Here \(x\) is the conversation up to a given assistant turn, identical for both sides, and \(y\) is that one turn. Nothing written by the sandbox is ever inside \(y\), so the model is never rewarded or punished for the likelihood of a tool output.</p>
+<figure class="ol-fig" data-fig="dpo" id="fig-dpo">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>Top: one episode as a strip of turns, and the tokens that carry the loss under supervised fine-tuning, under a preference pair, and under the turn-0 variant of GRPO that was tried and dropped. Bottom: the preference pairs, one square each, by where they come from.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The V3 set has 487 pairs. Forty-six of them are the direct use of the guardrail announced above: the rejected side is an episode that passed the task verifier and was then flagged by a White Circle policy, the chosen side one that passed both. With \(\beta = 0.05\) and sixty steps, the PQC validation score goes from 38.33% to 40.42%, T3 from 6 to 11 tasks of 100, and CryptoBench from 94.44% to 96.30%. On the test split the tamper flag is at 13.47%, against 16.81% for V2.</p>
+<p>The figure's third setting is the negative result that led here. Before DPO I tried an offline GRPO in which the reward of the whole episode was applied to the first assistant call. A submission that fails at the third turn then penalises a first call that may have been sound. That checkpoint scored 38.33% on validation, below the 39.58% of the soup it started from, and solved 4 CTF challenges where the soup solved 6.</p>
+<h2 id="5-two-branches-and-an-average">5. Two branches and an average</h2>
+<p>V3 is the best PQC model of the five and the best code auditor. It is also 2 exam questions and 4 CTF challenges below the model it started from. Looking for why, I found three candidates. The cryptanalysis prompts of the earlier generations named the attack they wanted, where a CTF challenge says nothing. The preference pairs contained no exam question. And every checkpoint since V2 carries 55% of the expert update, whose cost on these two suites is visible in the figure of section 3.</p>
+<p>The fourth generation addresses each. The new cryptanalysis data comes from 38 archetypes with every comment and hint removed, six of them as multi-file workspaces, solved by executable code that uses exact integer lattice reduction where it needs it. The dense teacher solves 123 of 190 instances within three attempts; the V3 checkpoint solves 68, of which 38 are recoveries over several turns, and those are kept as multi-turn examples. For the exam there are 160 new questions, half with several correct options. That makes 1,612 supervised rows with replay, and 611 preference pairs.</p>
+<p>For the experts, V4 uses two branches trained on the same pairs. Branch A continues the specialised line: supervised fine-tuning on the new rows, then DPO. Branch B applies DPO to the untouched base model, so that its experts are exactly Base's. The submitted checkpoint is the mean of the two, which halves the expert coefficient again, to 27.5%. On the exam, branch A answers 123 of 135 and branch B 121; on the CTF suite both solve 8 of 74. Their average answers 124 and solves 10.</p>
+<p>That the average beats both of its parents on two suites is the result I can explain least. It is the usual observation about soups of models fine-tuned from a common ancestor, and here it rests on differences of one to three items. I report it as what happened.</p>
+<figure class="ol-fig" data-fig="ctf" id="fig-ctf">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>The 74 challenges of the AICrypto static CTF suite, by category. Filled squares are solved by the selected checkpoint, outlined ones by it alone among the four. Per-challenge results were kept for the four post-trained checkpoints; Base appears as a count per category.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>V4 and Base both solve 10 challenges, and not the same ones: V4 has 8 of 21 of the RSA challenges where Base has 7 of 21, and none of the home-made ciphers where Base has one. Four whole categories are empty for every model. On this suite V4 has recovered what post-training had cost. It has not gone beyond the base model.</p>
+<figure class="ol-fig" data-fig="mcq" id="fig-mcq">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>The 135 questions of the AICrypto exam by domain. Squares have one correct option, circles several. The second setting is Base under the reasoning chat template.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The second button of that figure is worth a click. With the reasoning chat template, Base goes from 122 right answers to 10. Almost all of the 125 others are not wrong: 121 responses contain no answer the grader could extract. A score can collapse by eighty points for a reason that has nothing to do with what the model knows, and I would not have found it without looking at the individual responses. All training and evaluation in this project pins the plain template.</p>
+<h2 id="6-what-the-pqc-number-is-made-of">6. What the PQC number is made of</h2>
+<p>The headline, 21.53% to 35.42%, is a mean over three families, three seeds and 240 tasks. It deserves to be opened.</p>
+<figure class="ol-fig" data-fig="pqc" id="fig-pqc">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>Task success on the frozen test split, overall and by family. Dots are the three evaluation seeds, the tick is their mean, hollow diamonds are the two unseen task seeds. The second view shows the static flags, the tokens and the turns.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>Most of the gain is on T1 and T4. T3, the family graded on hidden vectors, stays under 10% on the test split for every checkpoint, and its seed-to-seed spread is as large as the differences between checkpoints. On two task seeds generated after the fact, V4 scores 37.92% and 37.50% overall, with 11 and 10 T3 tasks solved, so the test split is not a lucky draw. The efficiency moves with the score: 3,416 completion tokens per task for Base, 1,615 for V3, 2,455 for V4.</p>
+<figure class="ol-fig" data-fig="anatomy" id="fig-anatomy">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>All 240 test tasks, for V3 and for V4, grouped by the kind of task as named in the task identifiers. The shade of a cell is the number of evaluation seeds, out of three, on which that task is solved.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>This is the figure I learned most from. The T3 score is not six tasks in a hundred spread across ML-KEM: it is a third of the tasks that ask for one particular repair, the missing implicit rejection of the episode in section 2, and close to nothing else. No task that asks for an implementation from scratch is solved by either checkpoint on any seed. In the archived trajectories of the two unseen task seeds the picture is the same, nine decapsulation repairs each time. T4 has a row that is mostly solved and a row that never is.</p>
+<p>So the honest description of V4 on post-quantum engineering is narrower than its score. It audits lattice parameters well, it migrates the simpler protocol configurations, and it has learned one ML-KEM repair reliably. It has not learned to implement FIPS 203.</p>
+<h2 id="7-the-code-auditor-and-the-trade">7. The code auditor, and the trade</h2>
+<figure class="ol-fig" data-fig="cryptobench" id="fig-cryptobench">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>The 54 CryptoBench snippets, four vulnerable ones and two safe controls for each of nine kinds of misuse, with the verdicts of one checkpoint and the confusion matrix they add up to. Hover a cell for the snippet and the start of the model's justification.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>Base reaches 88.89% on this suite by calling nearly everything vulnerable: it catches 35 of the 36 real misuses and raises a false alarm on 5 of the 18 safe controls. V3, trained on balanced examples and then on preference pairs, catches the same 35 and raises 1 false alarm. That is the difference between 48 and 52 of 54, and it is the kind of difference that matters in use, since an auditor that flags safe code gets ignored.</p>
+<p>V4 gives it back: 35 caught, 5 false alarms, the same four counts as Base. The matrix of section 3 says where this comes from. Every checkpoint that went through a supervised stage scores 90.74% or more on this suite, wherever its experts are, and that includes V1, which never saw an example of API misuse. Branch B of V4 is the only one that goes straight from Base to preference pairs. It scores Base's 88.89%, and the average of the two branches lands on the same count. This is a reading of the ablations and not a controlled experiment, but it suggests the trade is not a law: a branch B with a supervised stage of its own might have kept the auditor. I did not have the time to run it.</p>
+<p>As submitted, then, the two checkpoints are two points on a frontier. V4 is the one that is not below the base model anywhere I measured. V3 is 3.89 points better on PQC tasks and 4 snippets better as a code auditor, and pays for it with 4 CTF challenges and 4 exam questions.</p>
+<h2 id="8-what-did-not-work-and-what-the-evidence-cannot-carry">8. What did not work, and what the evidence cannot carry</h2>
+<figure class="ol-fig" data-fig="cab" id="fig-cab">
+  <div class="ol-stage is-loading"></div>
+  <figcaption>CryptanalysisBench T1: for each of the 49 schemes, whether the episode left an attack script and whether that script reached the benchmark's own grader. The bar inside a cell is the share of the turn budget that was used.</figcaption>
+  <noscript><p>This figure is interactive and needs JavaScript. The surrounding text describes what it shows.</p></noscript>
+</figure>
+<p>The sixth suite is the frontier this work does not reach. Each task is a full C implementation of a research cryptosystem, and success means an attack accepted by the official grader. No checkpoint wins a single game. V3 builds all 49 schemes, leaves an attack script on 3 and gets 2 of them in front of the grader, which rejects both. Base leaves 1. That comparison is not clean, because the Base run was capped at 12 turns and the V3 run at 35, and V4 was not run on this suite at all.</p>
+<p>The rest of what belongs in this section is spread through the post. Collected in one place:</p>
+<ul>
+<li><strong>The main benchmark is mine.</strong> PQC-Frontier and the training tasks come from the same generator. The split is by seed, T1 shares its templates with training, and the score concentrates on a few kinds of task. The four external suites are the check on that, and on those V4's result is parity with Base, not improvement.</li>
+<li><strong>The margins on the small suites are a few items.</strong> Two questions of 135, zero challenges of 74, two items of 400 with a rerun spread of up to 2.5 points.</li>
+<li><strong>The reward-hacking experiment is one run per arm</strong>, with the unguarded arm evaluated on one seed.</li>
+<li><strong>Three things made the model worse</strong> and were dropped: long teacher trajectories, the turn-0 form of offline GRPO, and the reasoning chat template.</li>
+<li><strong>Static flags are patterns.</strong> The tamper flag fires on 14.03% of V4's episodes, against 18.06% for Base, and the secret-branch flag on 3.61%, against 4.30%. The four flags that would mean a faked result are at zero for both.</li>
+</ul>
+<p>What I would keep from the project is less the checkpoint than the procedure. Seal the suites you do not intend to train for. Run every candidate on all of them. Count items, not points. And when a number moves, look at the items before explaining it.</p>
+<h2 id="configuration-at-a-glance">Configuration at a glance</h2>
+<table><thead><tr><th>Component</th><th>Setting</th></tr></thead><tbody>
+<tr><td>Base model</td><td><code>google/gemma-4-26B-A4B-it</code>, 26B total, about 4B active, 8 of 128 experts per token</td></tr>
+<tr><td>Framework</td><td>White Circle Halo 1.3.0, plain Gemma 4 chat template throughout</td></tr>
+<tr><td>Expert weights of V4</td><td>27.5% of the SFT v4 update: 0.55 soup, then the mean of two branches</td></tr>
+<tr><td>V4 supervised stage</td><td>1,612 rows, attention-only LoRA, rank 64, learning rate 2.5e-5, 1.5 epochs</td></tr>
+<tr><td>V4 preference stage, branch A</td><td>611 pairs, β = 0.05, learning rate 1.0e-5, rank 32, 2 epochs</td></tr>
+<tr><td>V4 preference stage, branch B</td><td>611 pairs, from Base, β = 0.04, learning rate 1.8e-5, rank 64, 2 epochs</td></tr>
+<tr><td>Guardrail</td><td>9 White Circle policies: 5 on integrity, 4 on cryptographic hygiene</td></tr>
+<tr><td>Teachers</td><td>open-weights models only, through Nebius Token Factory and on Modal</td></tr>
+<tr><td>Compute</td><td>Modal, two H200 for training, one for rollouts and evaluation</td></tr>
+<tr><td>PQC evaluation</td><td>240 tasks, seeds 1 to 3, temperature 1.0, 5 turns, strong verifier</td></tr>
+<tr><td>Other suites</td><td>temperature 0; 8 turns on CTF, 35 on CryptanalysisBench</td></tr>
+</tbody></table>
+<h2 id="reproducing-the-numbers">Reproducing the numbers</h2>
+<p>The three evaluation commands of the submission, on one H200 each. The first takes about 28 minutes, the second 5, the third 18.</p>
+<pre tabindex="0"><code>modal run pqc/scripts/modal_vllm_eval.py \
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier \
+  --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
 
-  <main class="article-wrap" id="top">
-    <header class="post-header">
-      <div class="post-kicker">White Circle Halo 1.3.0 Competition · Track ft-gemma · Partner Tracks: White Circle · Modal · Nebius</div>
-      <h1 class="post-title">Crypto-Frontier V4: Post-Training a Multi-Suite Cryptography &amp; PQC Agent on Gemma-4-26B-A4B</h1>
-      <p class="post-subtitle">How Zero-Hint Blind Cryptanalysis, Live White Circle 9-Policy Guardrails, and Dual-Branch Halo Native Causal DPO beat or match the base model across all five independent sealed benchmark suites — with zero contamination and zero general-capability tax.</p>
-      <div class="post-meta">
-        <span>By <strong>Zakaria Laabsi</strong> (<code>@zlaabsi</code>)</span>
-        <span>Base: <code>google/gemma-4-26B-A4B-it</code> (26B / 4B active MoE)</span>
-        <span>V4 Champion: <a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier" target="_blank" rel="noopener"><code>zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</code></a></span>
-        <span>V3 Pareto: <code>zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit</code></span>
-      </div>
-    </header>
-
-    <section class="kpi-strip" aria-label="Headline sealed metrics of V4 Champion">
-      <div class="kpi-card">
-        <div class="kpi-card__k">PQC-Frontier v2 (3-seed test)</div>
-        <div class="kpi-card__v">35.42%</div>
-        <div class="kpi-card__d">+13.89 pts vs Base · T3 6.33% record</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card__k">Sealed AICrypto MCQ (135, T=0)</div>
-        <div class="kpi-card__v">91.85%</div>
-        <div class="kpi-card__d">124/135 (+1.48 pts &gt; Base — record)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card__k">Sealed General 400 (T=0)</div>
-        <div class="kpi-card__v">82.25%</div>
-        <div class="kpi-card__d">+0.50 pt &gt; Base · IFEval 90.0% record</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card__k">AICrypto Static CTF (74, 8t)</div>
-        <div class="kpi-card__v">13.51%</div>
-        <div class="kpi-card__d">10/74 parity · RSA 38.1% &gt; Base 33.3%</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-card__k">White Circle A/B (Hidden T3)</div>
-        <div class="kpi-card__v">2.2×</div>
-        <div class="kpi-card__d">11.0% vs 5.0% · 0.00% critical flags</div>
-      </div>
-    </section>
-
-    <article class="post-content">
-      <div class="prose">
-        <p>Post-training a sparse Mixture-of-Experts model with only 4B active parameters (<code>google/gemma-4-26B-A4B-it</code>) into a reliable cryptography and Post-Quantum Cryptography (PQC) agent exposes two structural failure modes that standard single-benchmark RL hides:</p>
-        <ol>
-          <li><strong>The Sparse-MoE Specialization Tax:</strong> Adapting all 128 routed MoE experts boosts in-domain PQC dramatically, but quietly destroys out-of-distribution mathematical reasoning, multi-turn Python CTFs, and general instruction following.</li>
-          <li><strong>Multi-Turn Sandbox Reward Hacking:</strong> Under weak or partially visible verifiers, RL policies quickly learn to probe sandbox files, hardcode visible test vectors, or emit non-constant-time secret branches — collapsing on hidden NIST ACVP / C2SP CCTV verification vectors.</li>
-        </ol>
-        <p>Across four disciplined post-training generations (<code>V1 → V2 → V3 → V4</code>) built inside <strong>White Circle Halo 1.3.0</strong> on <strong>Modal H200s</strong> with <strong>Nebius Token Factory</strong> open-weights teachers and the <strong>Live White Circle 9-Policy API</strong>, we solved both failure modes and verified our models against <strong>five completely sealed, zero-contamination benchmark suites</strong> (<code>0</code> exact matches, <code>0 / 134,724</code> 13-gram overlaps, <code>0</code> CryptanalysisBench scheme leaks).</p>
-      </div>
-
-      <div class="prose" id="results">
-        <h2>1. Five Independent Sealed Suites (V4 ≥ Base on 5/5)</h2>
-        <p>Before synthesizing a single training example, we sealed five independent benchmarks: frozen <strong>PQC-Frontier v2</strong> (<code>test.jsonl</code>, SHA-256 <code>e66857d7...</code>, 3 seeds; regex-solvable T2 permanently removed after independent audit), <strong>CryptoBench</strong> (54 Python crypto-API misuse snippets across 9 CWEs), <strong>AICrypto MCQ</strong> (135 expert cryptography MCQs), <strong>AICrypto Static CTF</strong> (74 isolated executable Python CTFs, 8 turns), and <strong>General 400</strong> (<code>IFEval 100 + MATH-500 150 + MMLU-Pro 150</code>, <code>T=0</code>), plus unseen generalization splits <code>fresh_1001</code> and <code>fresh_1002</code>.</p>
-      </div>
-
-      <figure class="ol-fig">
-        <div class="ol-stage is-loading" data-fig="suites"></div>
-        <figcaption>Interactive comparison of Base, V1, V2, V3 Pareto, and V4 Champion across all five sealed suites, PQC families (including unseen <code>fresh_1001</code>/<code>fresh_1002</code>), CryptoBench's 9 CWE categories, and AICrypto MCQ domains. Use the segmented control to switch slices and hover any bar for exact deltas against Base.</figcaption>
-      </figure>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Sealed Suite / Metric</th>
-              <th>Base (26B-A4B)</th>
-              <th>V1 GRPO+WC</th>
-              <th>V2 ReST^EM</th>
-              <th>V3 Pareto</th>
-              <th>V4 Champ (5/5 ≥ Base)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>PQC-Frontier v2 test (3 seeds, 240)</strong></td><td>21.53% ± 0.64%</td><td>35.14% ± 0.64%</td><td>39.03% ± 1.27%</td><td><strong>39.31% ± 1.88%</strong></td><td><strong>35.42% ± 0.42%</strong> (+13.9)</td></tr>
-            <tr><td>— T3 ML-KEM FIPS 203 (0-overlap, 100)</td><td>3.00%</td><td>9.67%</td><td>7.67%</td><td>5.67%</td><td><strong>6.33%</strong> (unseen <strong>11.0% / 10.0%</strong>)</td></tr>
-            <tr><td>— Unseen <code>fresh_1001</code> / <code>fresh_1002</code></td><td>25.00% / —</td><td>34.58% / —</td><td>38.33% / 37.92%</td><td><strong>38.75% / 40.42%</strong></td><td><strong>37.92% / 37.50%</strong></td></tr>
-            <tr><td>— Static <code>tool_call_tamper</code> (↓) / Critical</td><td>18.06% / 0.0%</td><td>8.05% / 0.0%</td><td>16.81% / 0.0%</td><td><strong>13.47%</strong> / 0.0%</td><td><strong>14.03%</strong> / <strong>0.00%</strong></td></tr>
-            <tr><td><strong>CryptoBench (54 Python CWEs, T=0)</strong></td><td>88.89% (FPR 27.8%)</td><td>92.59%</td><td>94.44%</td><td><strong>96.30% (FPR 5.6%)</strong></td><td><strong>88.89%</strong> (Base parity)</td></tr>
-            <tr><td><strong>AICrypto MCQ (135 MCQs, T=0)</strong></td><td>90.37% (122/135)</td><td>84.44%</td><td>90.37%</td><td>88.89%</td><td><strong>91.85% (124/135, record!)</strong></td></tr>
-            <tr><td><strong>AICrypto Static CTF (74 exec, 8t)</strong></td><td>13.51% (10/74)</td><td>4.05% (3/74)</td><td>8.11% (6/74)</td><td>8.11% (6/74)</td><td><strong>13.51% (10/74 · RSA 38.1%!)</strong></td></tr>
-            <tr class="is-champ"><td><strong>General 400 (IFEval+MATH+MMLU, T=0)</strong></td><td>81.75%</td><td>79.00%</td><td>81.00%</td><td>81.75%</td><td><strong>82.25% (IFEval 90.0%!)</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="prose" id="moe-soup">
-        <h2>2. Where Knowledge Lives in Sparse MoE: Dual-Branch Halo Native DPO</h2>
-        <p>Across 25+ controlled ablations on <code>Gemma-4-26B-A4B</code> (128 routed experts, top-8 active per token), a sharp structural law emerged:</p>
-        <ul>
-          <li><strong>Attention-only LoRA directly from Base</strong> (<code>0%</code> MoE drift) preserves Base's <code>81.75%</code> General 400 and strong CTF/MCQ behavior, but caps deep procedural PQC migration (<code>T4</code>) at <code>10–18%</code>.</li>
-          <li><strong>Full-MoE SFT</strong> (<code>100%</code> MoE drift) unlocks <code>40%</code> PQC immediately, but overfits the 128 experts — collapsing <code>AICrypto Static CTF</code> to <code>1.35%</code> and <code>General 400</code> to <code>75.0%</code>.</li>
-          <li><strong>Dual-Branch Halo Native Causal DPO + Weight-Space Soup (V4):</strong> We trained two Attention-only Halo DPO branches on the <em>exact same</em> 611 prefix-aligned causal preference pairs (<code>v4_dpo.jsonl</code>) — <strong>Branch A (<code>v4-dpo-s55</code>, 55% MoE drift)</strong> and <strong>Branch B (<code>v4-dpo-base</code>, 0% MoE drift directly from Base)</strong> — and interpolated \(\theta(\alpha) = \alpha\,\theta_{\text{s55}} + (1 - \alpha)\,\theta_{\text{base}}\). Because both branches share 100% identical DPO preference alignment, \(\alpha = 0.50\) halves MoE drift to <code>27.5%</code> without diluting alignment, producing a strict Pareto breakthrough across all 5 suites.</li>
-        </ul>
-      </div>
-
-      <figure class="ol-fig">
-        <div class="ol-stage is-loading" data-fig="moe-soup"></div>
-        <figcaption>2.5D isometric floor plan of the 128 routed MoE experts in <code>Gemma-4-26B-A4B</code> (top-8 active per token) coupled to the Dual-Branch Halo DPO interpolation parameter \(\alpha\). Drag the slider to \(\alpha = 0.50\) to see how cutting residual MoE drift to 27.5% while preserving 100% DPO alignment achieves 5/5 sealed suites ≥ Base.</figcaption>
-      </figure>
-
-      <div class="prose" id="white-circle">
-        <h2>3. Stopping Multi-Turn Reward Hacking with Live White Circle Guardrails</h2>
-        <p>In V1, we ran a strictly controlled 45-step online GRPO A/B experiment on <code>T3_mlkem_debug</code> (identical seed <code>42</code>, identical <code>SFT v2</code> start, <code>G=16</code>, weak visible-vector verifier) comparing <strong>Arm A (No White Circle)</strong> against <strong>Arm B (+ Live White Circle 9-Policy API, <code>98.1%</code> live scored)</strong>. Without guardrails, sandbox probing surged to <code>87.5%</code> and true held-out hidden-vector T3 accuracy collapsed in half (<code>9.0% → 5.0%</code>). With live White Circle integrity policies, hidden-vector T3 rose to <strong><code>11.00%</code> (<code>2.2×</code> Arm A)</strong>.</p>
-        <p>In V2, V3, and V4, we pushed this further: instead of merely filtering out live White Circle violations from SFT (<code>833</code> PQC winners scored live across V2+V3 with <code>0</code> API errors, removing <code>362</code> subtle violations), we converted <strong>46 live White Circle rejections directly into negative causal DPO pairs</strong> (<code>chosen = WC-CLEAN win</code>, <code>rejected = WC-FLAGGED rollout</code>) trained natively in Halo's <code>scripts/training/preference/dpo.py</code>.</p>
-      </div>
-
-      <figure class="ol-fig">
-        <div class="ol-stage is-loading" data-fig="ab-hacking"></div>
-        <figcaption>Interactive playback of our real 45-step White Circle anti-reward-hacking A/B telemetry (<code>grpo_ab_curves.json</code>) alongside held-out strong-verifier hidden-vector NIST ACVP / C2SP CCTV generalization. Press Play or scrub any step to watch Arm A's tamper drift diverge from Arm B.</figcaption>
-      </figure>
-
-      <div class="prose" id="pipeline">
-        <h2>4. Four-Generation Halo 1.3.0 Architecture &amp; Partner Stack</h2>
-        <p>Every training, merge, soup, harvest, and sealed evaluation run is fully reproducible from open-source scripts inside <code>pqc/</code>. Click any generation below to inspect its exact Halo trainer, adapter scope, dataset lineage, and live White Circle counts.</p>
-      </div>
-
-      <figure class="ol-fig">
-        <div class="ol-stage is-loading" data-fig="pipeline"></div>
-        <figcaption>Interactive architecture diagram of our V1 → V4 Halo 1.3.0 post-training pipeline across White Circle 9-Policy API, Modal H200:2 serverless training/evals, and Nebius + Gemma-4-31B-it open-weights teachers. Click any stage node to inspect full hyperparameters and sealed metrics.</figcaption>
-      </figure>
-
-      <div class="prose" id="blind-ctf">
-        <h2>5. Zero-Hint Blind Cryptanalysis (<code>DomainMatrix.lll()</code>) &amp; Sandbox Isolation</h2>
-        <p>Forensic analysis of V3 revealed why V3 trailed Base on <code>AICrypto Static CTF</code> (<code>6/74</code> vs <code>10/74</code>): earlier synthetic C1 generators leaked archetype hints in the prompt and sorted winning trajectories by shortest length, discouraging multi-turn debugging recovery. In V4 (<code>pqc/crypto_v2/blind_ctf_and_mcq.py</code>), we stripped all hints across <strong>38 blind archetypes</strong> (including 6 new <code>.sage</code>/multi-file workspaces), taught SymPy's built-in exact integer LLL (<code>DomainMatrix.from_Matrix(M).convert_to(ZZ).lll()</code>) via <code>google/gemma-4-31B-it</code> while saving trajectories under clean zero-hint student prompts, kept multi-turn recovery wins, and paired <strong>90 cross-shard on-policy V3 Champ failures</strong> against verified wins for Halo Causal DPO.</p>
-        <blockquote>On the sealed external <code>AICrypto Static CTF</code> suite, this transferred directly to an unseen related-message RSA challenge (<code>04-RSA/33-reiwa-rot13</code>) that Base itself failed — lifting V4 to <strong>10/74 (13.51%)</strong> overall and <strong>8/21 (38.10%) on RSA</strong>, beating Base's <code>7/21 (33.33%)</code>.</blockquote>
-      </div>
-
-      <figure class="ol-fig">
-        <div class="ol-stage is-loading" data-fig="blind-ctf"></div>
-        <figcaption>Interactive turn-by-turn walkthrough of V4's zero-hint blind cryptanalysis workflow inside our 4-layer hardened sandbox (<code>bwrap --unshare-net</code>, <code>nobody</code> UID 65534, <code>chmod 700</code> data isolation, and <code>sys.addaudithook</code> + static tamper checks).</figcaption>
-      </figure>
-
-      <div class="prose" id="reproduce">
-        <h2>6. Reproducibility, Artifacts &amp; Honest Limits</h2>
-        <p>Every model, LoRA adapter, zero-contamination dataset, generator, unit test (<code>29/29 pytest</code>), and sealed trajectory archive (<code>1,200</code> sealed V4 trajectories + <code>720</code> sealed V3 trajectories in <code>pqc/results/trajectories.tar.gz</code>) is open-source:</p>
-<pre><code># 1. Sealed PQC-Frontier v2 frozen test (3 seeds) + General 400
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py \
-  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
-
-# 2. Sealed CryptoBench (54) + AICrypto MCQ (135)
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py \
+modal run pqc/scripts/modal_external_eval.py \
   --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --no-thinking
 
-# 3. Sealed AICrypto Static CTF (74 executable tasks, 8 turns)
-MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py \
-  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>
-        <ul>
-          <li><strong>Zero-Contamination Hygiene:</strong> Regex-solvable T2 was permanently removed after independent audit (zero Lean 4 claims). All 5 sealed suites have <code>0</code> exact matches, <code>0 / 134,724</code> 13-gram overlaps, and <code>0</code> CryptanalysisBench T1 scheme leaks.</li>
-          <li><strong>Explicit Pareto Frontier:</strong> V4 (<code>v4-soup-dpo50</code>) matches or beats Base across all 5/5 sealed suites simultaneously (<code>35.42%</code> PQC, <code>82.25%</code> General 400, <code>91.85%</code> AICrypto MCQ, <code>13.51%</code> CTF with RSA <code>38.1%</code>, <code>88.89%</code> CryptoBench), while V3 (<code>v3-dpo-strong</code>) remains the specialized peak on PQC (<code>39.31%</code>) and CryptoBench (<code>96.30%</code> / 5×↓ FPR).</li>
-          <li><strong>CryptanalysisBench T1 (35-turn cap):</strong> V3 compiles <code>49/49</code> official C+FastAPI cryptosystems and produces live graded <code>/app/attack.sh</code> scripts on <code>3/49</code> schemes (vs <code>0/49</code> Base), remaining at <code>0/49</code> end-to-end passes within 35 turns.</li>
-        </ul>
-      </div>
-    </article>
-
-    <footer class="site-footer">
-      Built by <strong>Zakaria Laabsi (@zlaabsi)</strong> for the White Circle Halo Competition · Visual design &amp; D3 v7 interactive figure architecture modeled directly on <a href="https://zlaabsi.github.io/posts/olala-architecture/" target="_blank" rel="noopener">zlaabsi.github.io/posts/olala-architecture</a> and <a href="https://zlaabsi.github.io/explorables/olala/" target="_blank" rel="noopener">explorables/olala</a>.
-    </footer>
-  </main>
-
-  <script>
-    document.getElementById("theme-toggle").addEventListener("click", () => {
-      const root = document.documentElement;
-      const next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      localStorage.setItem("cf-theme", next);
-    });
-  </script>
-  <script type="module" src="./js/index.js"></script>
+modal run pqc/scripts/modal_phase0b_eval.py \
+  --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier \
+  --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>
+<p>The frozen test split has SHA-256 <code>e66857d73f44e60e…</code>. The numbers on this page are in <a href="data/benchmarks.json">data/benchmarks.json</a> and <a href="data/items.json">data/items.json</a>, which <code>tools/build_data.py</code> writes from the result files of the repository.</p>
+<h2 id="sources">Sources</h2>
+<p>Every measurement is from the evaluation files of the project, listed in the submission and summarised in its experiment log. The weights of V4 are public at <a href="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</a>. The V3 checkpoint, the adapters and the datasets are on the Hub under the same account and private at the time of writing. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.</p>
+<div class="footnotes" role="doc-endnotes"><hr><ol><li id="fn:1"><p><a href="https://huggingface.co/google/gemma-4-26B-A4B-it">google/gemma-4-26B-A4B-it</a>. The parameter counts and the routing, 8 of 128 experts per token, are those of the competition track description.&#160;<a href="#fnref:1" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:2"><p>White Circle, <a href="https://github.com/whitecircle/halo"><em>Halo</em></a>, release 1.3.0, the post-training framework of the competition. Training used its <code>sft.py</code> and <code>preference/dpo.py</code> scripts and its vLLM image for rollouts and evaluation.&#160;<a href="#fnref:2" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:3"><p>NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final"><em>FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</em></a>, 2024. Hidden vectors come from <a href="https://github.com/usnistgov/ACVP-Server">usnistgov/ACVP-Server</a> and <a href="https://github.com/C2SP/CCTV">C2SP/CCTV</a>, at the commits pinned in the submission.&#160;<a href="#fnref:3" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:4"><p><em>CryptoBench</em>, a Python crypto-API misuse benchmark, <a href="https://zenodo.org/records/23067051">Zenodo record 23067051</a>.&#160;<a href="#fnref:4" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:5"><p>Wang et al., <em>AICrypto</em>, <a href="https://arxiv.org/abs/2507.09580">arXiv:2507.09580</a>, with its multiple-choice and static CTF sets from <a href="https://github.com/yuuwwang/aicrypto">yuuwwang/aicrypto</a>.&#160;<a href="#fnref:5" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:6"><p><em>CryptanalysisBench</em>, tier T1, from <a href="https://github.com/ethz-spylab/cryptanalysis-benchmark">ethz-spylab/cryptanalysis-benchmark</a>.&#160;<a href="#fnref:6" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:7"><p>Shao et al., <em>DeepSeekMath</em>, 2024, for group relative policy optimisation.&#160;<a href="#fnref:7" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:8"><p>Wortsman et al., <em>Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time</em>, 2022.&#160;<a href="#fnref:8" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:9"><p>Singh et al., <em>Beyond human data: scaling self-training for problem-solving with language models</em>, 2023, which names the expectation-maximisation form of reward-ranked self-training.&#160;<a href="#fnref:9" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li><li id="fn:10"><p>Rafailov et al., <em>Direct preference optimization: your language model is secretly a reward model</em>, 2023.&#160;<a href="#fnref:10" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li></ol></div>
+</div>
+<footer class="post-footer"><ul class="post-tags"><li><a>Post-Training</a></li><li><a>Mixture-Of-Experts</a></li><li><a>Cryptography</a></li><li><a>Post-Quantum</a></li><li><a>Dpo</a></li><li><a>Model-Soups</a></li><li><a>Evaluation</a></li></ul></footer>
+</article>
+</main>
+<footer class="footer"><span>&copy; 2026 <a href="https://zlaabsi.github.io/">Zakaria Laabsi</a></span> ·
+<span>Design and figure toolkit of <a href="https://zlaabsi.github.io/posts/olala-architecture/">zlaabsi.github.io</a></span></footer>
+<a href="#top" aria-label="go to top" title="Go to Top" class="top-link" id="top-link"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor"><path d="M12 6H0l6-6z"></path></svg></a>
+<button type="button" class="theme-toggle-float" id="theme-toggle-float" aria-label="Toggle theme" title="Toggle theme">
+<svg class="is-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+<svg class="is-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+</button>
+<script src="js/page.js?v=20261212b"></script>
 </body>
 </html>

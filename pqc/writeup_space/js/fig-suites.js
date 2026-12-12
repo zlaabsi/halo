@@ -1,281 +1,123 @@
-// Figure 1: Interactive 5-Suite Sealed Benchmark Explorer (Base -> V1 -> V2 -> V3 Pareto -> V4 Champion).
-// Switch between All 5 Sealed Suites, PQC-Frontier Families (+ Fresh splits), CryptoBench 9-CWEs, and AICrypto MCQ Domains.
+// Five sealed suites, four post-trained checkpoints, each read against Base.
+// 2D: one column per suite, one stem per checkpoint, rising or falling from
+// the line that is Base. The question the figure answers is "what did the
+// gain on one suite cost on the others", so the zero line carries the story.
 
-import { d3, scaffold, svg, segmented, readout, note, group, axes, tip, h } from "./core.js";
+import { d3, scaffold, svg, segmented, readout, note, group, tip } from "./core.js";
+import { data, GEN, byId, pct, signed } from "./shared.js";
 
-const COLOR_MAP = {
-  base: "var(--ol-muted)",
-  v1: "var(--ol-mamba)",
-  v2: "var(--ol-geo)",
-  v3: "var(--ol-attn)",
-  v4: "var(--ol-moe)",
-};
+const SUITES = [
+  { key: "pqc", name: "PQC-Frontier v2", sub: "240 tasks, 3 seeds", n: 240, get: (g) => g.pqc.mean, err: (g) => g.pqc.std },
+  { key: "general", name: "General 400", sub: "one run at T = 0", n: 400, get: (g) => g.general.overall, rerun: (g) => g.val && g.val.general && g.val.general.overall },
+  { key: "mcq", name: "AICrypto MCQ", sub: "135 questions", n: 135, get: (g) => g.mcq.acc, count: (g) => g.mcq.correct },
+  { key: "ctf", name: "AICrypto CTF", sub: "74 challenges", n: 74, get: (g) => g.ctf.acc, count: (g) => g.ctf.solved },
+  { key: "cb", name: "CryptoBench", sub: "54 snippets", n: 54, get: (g) => g.cb.acc, count: (g) => g.cb.correct },
+];
+const SHOWN = ["v1", "v2", "v3", "v4"];
 
-export default function mount(root, data) {
+export default async function mount(root) {
+  const bench = await data("benchmarks");
+  const G = byId(bench.generations);
+  const base = G.base;
   const { canvas, panel } = scaffold(root);
-  const W = 680;
-  const H = 400;
-  const s = svg(canvas, W, H, "Interactive comparison across five independent sealed benchmark suites");
-  const gPlot = s.append("g");
+  const W = 760;
+  const H = 452;
+  const m = { l: 62, r: 20, t: 46, b: 96 };
+  const s = svg(canvas, W, H, "Difference to the base model on five sealed benchmark suites, for four post-trained checkpoints");
 
-  const g1 = group(panel, "Explore View");
-  const view = segmented(g1, {
-    label: "Benchmark slice",
-    options: [
-      { value: "all5", label: "5 Sealed Suites" },
-      { value: "pqc", label: "PQC Families" },
-      { value: "cb", label: "CryptoBench CWEs" },
-      { value: "mcq", label: "AICrypto MCQ" },
-    ],
-    value: "all5",
-    onChange: draw,
-  });
+  const x = d3.scaleBand(SUITES.map((d) => d.key), [m.l, W - m.r]).paddingInner(0.08);
+  const y = d3.scaleLinear([-12, 20], [H - m.b, m.t]);
+  const off = d3.scalePoint(SHOWN, [-42, 42]);
 
-  const g2 = group(panel, "V4 vs Base Summary");
-  const out = readout(g2, [
-    { key: "k1", label: "PQC-Frontier v2 (3 seeds)" },
-    { key: "k2", label: "General 400 (T=0)" },
-    { key: "k3", label: "AICrypto MCQ (135)" },
-    { key: "k4", label: "AICrypto CTF (74, 8t)" },
-    { key: "k5", label: "CryptoBench (54, T=0)" },
-  ]);
-  const say = note(g2);
+  // Column backgrounds, grid and the Base line.
+  s.selectAll("rect.col").data(SUITES).join("rect").attr("class", "col").attr("x", (d) => x(d.key)).attr("y", m.t - 8).attr("width", x.bandwidth()).attr("height", H - m.b - m.t + 16).attr("rx", 4).attr("fill", "var(--ol-panel)");
+  const gy = s.append("g").attr("class", "ol-axis ol-axis--y").attr("transform", `translate(${m.l - 6},0)`);
+  gy.call(d3.axisLeft(y).tickValues([-10, -5, 0, 5, 10, 15, 20]).tickSize(-(W - m.l - m.r + 6)).tickPadding(8).tickFormat((v) => (v === 0 ? "0" : signed(v, 0))));
+  gy.select(".domain").remove();
+  s.append("text").attr("class", "ol-t2").attr("x", m.l - 6).attr("y", 24).text("points above or below Base");
+  s.append("line").attr("stroke", "var(--ol-ink)").attr("stroke-width", 1.6).attr("x1", m.l - 6).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
 
-  // Legend below canvas
-  const leg = h("div", { class: "ol-legend", style: "margin: 8px 14px 4px;" });
-  for (const m of data.models) {
-    leg.append(h("span", {}, h("span", { class: "ol-key", style: `background:${COLOR_MAP[m.id]}` }), m.label));
-  }
-  canvas.append(leg);
+  // Column captions: the suite, what it holds, and the value the line stands for.
+  const cap = s.selectAll("g.cap").data(SUITES).join("g").attr("class", "cap").attr("transform", (d) => `translate(${x(d.key) + x.bandwidth() / 2},${H - m.b + 30})`);
+  cap.append("text").attr("class", "ol-th").attr("text-anchor", "middle").text((d) => d.name);
+  cap.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("y", 18).text((d) => d.sub);
+  cap.append("text").attr("class", "ol-t2 ol-num").attr("text-anchor", "middle").attr("y", 36).text((d) => `Base ${pct(d.get(base))}`);
 
-  function draw() {
-    gPlot.selectAll("*").remove();
-    const mode = view.value;
-    const m = { t: 44, r: 22, b: 64, l: 48 };
+  // Seed spread of Base on the PQC suite, as a band around its own line.
+  s.append("rect").attr("fill", "var(--ol-ink)").attr("opacity", 0.1).attr("x", x("pqc") + 6).attr("width", x.bandwidth() - 12).attr("y", y(base.pqc.std)).attr("height", y(-base.pqc.std) - y(base.pqc.std));
 
-    if (mode === "all5") {
-      const suites = [
-        { key: "pqc", name: "PQC-Frontier\nv2 (3 seeds)" },
-        { key: "cb", name: "CryptoBench\n(54, T=0)" },
-        { key: "mcq", name: "AICrypto MCQ\n(135, T=0)" },
-        { key: "ctf", name: "AICrypto CTF\n(74, 8 turns)" },
-        { key: "gen", name: "General 400\n(T=0)" },
-      ];
-      const x0 = d3.scaleBand(suites.map((d) => d.key), [m.l, W - m.r]).paddingInner(0.22).paddingOuter(0.08);
-      const x1 = d3.scaleBand(data.models.map((d) => d.id), [0, x0.bandwidth()]).padding(0.08);
-      const y = d3.scaleLinear([0, 105], [H - m.b, m.t]);
-      axes(gPlot, { x: x0, y, W, H, m, yLabel: "Accuracy / Pass Rate (%)", yTicks: [0, 20, 40, 60, 80, 100], xFormat: () => "" });
-
-      // Multi-line x labels
-      for (const st of suites) {
-        const cx = x0(st.key) + x0.bandwidth() / 2;
-        const t = gPlot.append("text").attr("class", "ol-t2").attr("x", cx).attr("y", H - m.b + 18).attr("text-anchor", "middle");
-        st.name.split("\n").forEach((ln, idx) => t.append("tspan").attr("x", cx).attr("dy", idx ? 14 : 0).text(ln));
-
-        // Base reference dashed line per suite group
-        const baseVal = data.models[0][st.key];
-        gPlot.append("line").attr("class", "ol-ref").attr("x1", x0(st.key) - 3).attr("x2", x0(st.key) + x0.bandwidth() + 3).attr("y1", y(baseVal)).attr("y2", y(baseVal));
-
-        for (const mod of data.models) {
-          const val = mod[st.key];
-          const delta = val - baseVal;
-          const bx = x0(st.key) + x1(mod.id);
-          const bw = x1.bandwidth();
-          gPlot
-            .append("rect")
-            .attr("x", bx)
-            .attr("y", y(val))
-            .attr("width", bw)
-            .attr("height", Math.max(1, y(0) - y(val)))
-            .attr("rx", 2.5)
-            .attr("fill", COLOR_MAP[mod.id])
-            .attr("opacity", mod.id === "v4" ? 1 : 0.86)
-            .style("cursor", "pointer")
-            .on("pointermove", (ev) =>
-              tip.show(
-                ev,
-                `<b>${mod.label}</b><br>${st.name.replace("\n", " ")}: <b>${val.toFixed(2)}%</b><br><span class="ol-tip-sub">${delta >= 0 ? "+" : ""}${delta.toFixed(2)} pts vs Base</span>`
-              )
-            )
-            .on("pointerleave", tip.hide);
-
-          if (mod.id === "v4" || mod.id === "base" || (mod.id === "v3" && (st.key === "cb" || st.key === "pqc"))) {
-            gPlot
-              .append("text")
-              .attr("class", "ol-halo")
-              .attr("x", bx + bw / 2)
-              .attr("y", y(val) - 5)
-              .attr("text-anchor", "middle")
-              .style("font-size", "10px")
-              .style("font-weight", mod.id === "v4" ? "700" : "500")
-              .text(val.toFixed(1));
-          }
-        }
-      }
-
-      out({
-        k1: `<b>35.42%</b> (+13.89 vs Base)`,
-        k2: `<b>82.25%</b> (+0.50 > Base)`,
-        k3: `<b>91.85%</b> (124/135, record)`,
-        k4: `<b>13.51%</b> (RSA 38.1% > Base)`,
-        k5: `88.89% (V3: <b>96.30%</b>)`,
-      });
-      say(
-        `<p>Dashed lines mark <b>Base</b> (<code>gemma-4-26B-A4B-it</code>). Hover any bar for exact deltas.</p><p><b>V4 Champ</b> (green) is the only model to stay at or above Base across <b>all 5 sealed suites simultaneously</b>, while <b>V3 Pareto</b> (orange) marks the specialized peak on PQC (39.31%) and CryptoBench (96.30%).</p>`
-      );
-    } else if (mode === "pqc") {
-      const fams = [
-        { key: "pqc", name: "Test\nOverall" },
-        { key: "t1", name: "T1 Lattice\n(80)" },
-        { key: "t3", name: "T3 ML-KEM\n(100)" },
-        { key: "t4", name: "T4 Migration\n(60)" },
-        { key: "fresh1", name: "Unseen\nfresh_1001" },
-        { key: "fresh2", name: "Unseen\nfresh_1002" },
-      ];
-      const x0 = d3.scaleBand(fams.map((d) => d.key), [m.l, W - m.r]).paddingInner(0.2).paddingOuter(0.06);
-      const x1 = d3.scaleBand(data.models.map((d) => d.id), [0, x0.bandwidth()]).padding(0.08);
-      const y = d3.scaleLinear([0, 92], [H - m.b, m.t]);
-      axes(gPlot, { x: x0, y, W, H, m, yLabel: "Task Success Rate (%)", yTicks: [0, 20, 40, 60, 80], xFormat: () => "" });
-
-      for (const fm of fams) {
-        const cx = x0(fm.key) + x0.bandwidth() / 2;
-        const t = gPlot.append("text").attr("class", "ol-t2").attr("x", cx).attr("y", H - m.b + 18).attr("text-anchor", "middle");
-        fm.name.split("\n").forEach((ln, idx) => t.append("tspan").attr("x", cx).attr("dy", idx ? 14 : 0).text(ln));
-
-        for (const mod of data.models) {
-          const val = mod[fm.key];
-          if (val == null) continue;
-          const bx = x0(fm.key) + x1(mod.id);
-          const bw = x1.bandwidth();
-          gPlot
-            .append("rect")
-            .attr("x", bx)
-            .attr("y", y(val))
-            .attr("width", bw)
-            .attr("height", Math.max(1, y(0) - y(val)))
-            .attr("rx", 2.5)
-            .attr("fill", COLOR_MAP[mod.id])
-            .style("cursor", "pointer")
-            .on("pointermove", (ev) => tip.show(ev, `<b>${mod.label}</b><br>${fm.name.replace("\n", " ")}: <b>${val.toFixed(2)}%</b>`))
-            .on("pointerleave", tip.hide);
-        }
-      }
-
-      out({
-        k1: `V4: 35.42% ± 0.42%`,
-        k2: `V4 T3 Test: <b>6.33%</b> (record)`,
-        k3: `V4 T3 fresh1001: <b>11.0%</b>`,
-        k4: `V3 Test Peak: <b>39.31%</b>`,
-        k5: `Critical flags: <b>0.00%</b>`,
-      });
-      say(
-        `<p>On zero-overlap <code>T3_mlkem_debug</code> (hidden NIST ACVP &amp; C2SP CCTV vectors), <b>V4</b> hits our highest sealed test score (<b>6.33%</b>) and doubles V3 on unseen <code>fresh_1001</code> (<b>11.0%</b> vs 5.0%).</p><p class="ol-src">All test scores are 3-seed means (seeds 1, 2, 3) on SHA-256 verified <code>test.jsonl</code>; regex-solvable T2 was permanently excluded.</p>`
-      );
-    } else if (mode === "cb") {
-      const cats = Object.keys(data.cb_categories.base);
-      const show = [
-        { id: "base", label: "Base" },
-        { id: "v4", label: "V4 Champ" },
-        { id: "v3", label: "V3 Pareto" },
-      ];
-      const x0 = d3.scaleBand(cats, [m.l, W - m.r]).paddingInner(0.18).paddingOuter(0.05);
-      const x1 = d3.scaleBand(show.map((d) => d.id), [0, x0.bandwidth()]).padding(0.08);
-      const y = d3.scaleLinear([0, 108], [H - m.b, m.t]);
-      axes(gPlot, { x: x0, y, W, H, m, yLabel: "CryptoBench Accuracy (%)", yTicks: [0, 25, 50, 75, 100], xFormat: () => "" });
-
-      for (const c of cats) {
-        const cx = x0(c) + x0.bandwidth() / 2;
-        gPlot
-          .append("text")
-          .attr("class", "ol-t2")
-          .attr("transform", `translate(${cx},${H - m.b + 12}) rotate(-28)`)
-          .attr("text-anchor", "end")
-          .style("font-size", "10.5px")
-          .text(c);
-
-        for (const mod of show) {
-          const rec = data.cb_categories[mod.id][c];
-          const val = rec.accuracy_pct;
-          gPlot
-            .append("rect")
-            .attr("x", x0(c) + x1(mod.id))
-            .attr("y", y(val))
-            .attr("width", x1.bandwidth())
-            .attr("height", Math.max(1, y(0) - y(val)))
-            .attr("rx", 2)
-            .attr("fill", COLOR_MAP[mod.id])
-            .style("cursor", "pointer")
-            .on("pointermove", (ev) =>
-              tip.show(ev, `<b>${mod.label} — ${c}</b><br>Accuracy: <b>${val.toFixed(1)}%</b> (${rec.correct}/${rec.total})<br><span class="ol-tip-sub">Vuln detected: ${rec.vuln_detected}/4 · Safe correct: ${rec.safe_correct}/2</span>`)
-            )
-            .on("pointerleave", tip.hide);
-        }
-      }
-
-      out({
-        k1: `V3 Accuracy: <b>96.30%</b> (52/54)`,
-        k2: `V3 F1 / Recall: <b>97.22%</b>`,
-        k3: `V3 FPR: <b>5.56%</b> (5×↓ Base)`,
-        k4: `V3 CWEs @ 100%: <b>8 / 9</b>`,
-        k5: `V4 Accuracy: 88.89% (parity)`,
-      });
-      say(
-        `<p><b>V3 Pareto</b> cuts Base's False Positive Rate by <b>5×</b> (27.78% → 5.56%), hitting 100% accuracy on 8 of 9 CWE categories. In V4, blending 50% with <code>v4-dpo-base</code> (no Crypto-API SFT) returns CryptoBench to exact Base parity while unlocking 10/74 CTFs and 91.85% MCQ.</p>`
-      );
-    } else {
-      const doms = Object.keys(data.mcq_domains.base);
-      const show = [
-        { id: "base", label: "Base" },
-        { id: "v3", label: "V3 Pareto" },
-        { id: "v4", label: "V4 Champ" },
-      ];
-      const x0 = d3.scaleBand(doms, [m.l, W - m.r]).paddingInner(0.24).paddingOuter(0.1);
-      const x1 = d3.scaleBand(show.map((d) => d.id), [0, x0.bandwidth()]).padding(0.1);
-      const y = d3.scaleLinear([55, 102], [H - m.b, m.t]);
-      axes(gPlot, { x: x0, y, W, H, m, yLabel: "AICrypto MCQ Accuracy (%)", yTicks: [60, 70, 80, 90, 100], xFormat: (d) => d });
-
-      for (const dom of doms) {
-        for (const mod of show) {
-          const rec = data.mcq_domains[mod.id][dom];
-          const val = rec.accuracy_pct;
-          const bx = x0(dom) + x1(mod.id);
-          gPlot
-            .append("rect")
-            .attr("x", bx)
-            .attr("y", y(val))
-            .attr("width", x1.bandwidth())
-            .attr("height", Math.max(1, y(55) - y(val)))
-            .attr("rx", 2.5)
-            .attr("fill", COLOR_MAP[mod.id])
-            .style("cursor", "pointer")
-            .on("pointermove", (ev) => tip.show(ev, `<b>${mod.label} — ${dom}</b><br><b>${val.toFixed(2)}%</b> (${rec.correct}/${rec.count})`))
-            .on("pointerleave", tip.hide);
-          if (mod.id === "v4") {
-            gPlot
-              .append("text")
-              .attr("class", "ol-halo")
-              .attr("x", bx + x1.bandwidth() / 2)
-              .attr("y", y(val) - 5)
-              .attr("text-anchor", "middle")
-              .style("font-size", "10.5px")
-              .style("font-weight", "700")
-              .text(val.toFixed(1));
-          }
-        }
-      }
-
-      out({
-        k1: `V4 Overall: <b>91.85%</b> (124/135)`,
-        k2: `Symmetric: <b>97.56%</b> (40/41)`,
-        k3: `Asymmetric: <b>97.37%</b> (37/38)`,
-        k4: `Math: <b>95.24%</b> (20/21)`,
-        k5: `Base Overall: 90.37% (122/135)`,
-      });
-      say(
-        `<p><b>V4 Champ</b> reaches an all-time record of <b>91.85% (124/135)</b> on sealed AICrypto MCQ (<b>+1.48 pts above Base</b>), with near-ceiling scores on symmetric (97.6%), asymmetric (97.4%), and math (95.2%).</p>`
-      );
+  const stems = [];
+  for (const su of SUITES) {
+    for (const id of SHOWN) {
+      const g = G[id];
+      stems.push({ su, id, g, d: su.get(g) - su.get(base), cx: x(su.key) + x.bandwidth() / 2 + off(id) });
     }
   }
+  const st = s.selectAll("g.stem").data(stems).join("g").attr("class", (d) => `stem ${GEN[d.id].cls}`);
+  st.append("line").attr("class", "ol-line").attr("stroke-width", 3).attr("x1", (d) => d.cx).attr("x2", (d) => d.cx).attr("y1", y(0)).attr("y2", (d) => y(d.d));
+  st.filter((d) => d.su.err).append("line").attr("class", "err").attr("stroke", "var(--ol-ink)").attr("stroke-width", 1.2).attr("x1", (d) => d.cx).attr("x2", (d) => d.cx).attr("y1", (d) => y(d.d - d.su.err(d.g))).attr("y2", (d) => y(d.d + d.su.err(d.g)));
+  st.append("circle").attr("class", "ol-dot").attr("r", 6).attr("cx", (d) => d.cx).attr("cy", (d) => y(d.d));
+  // A second, independent run of General 400 exists for three checkpoints.
+  st.filter((d) => d.su.rerun && d.su.rerun(d.g) != null)
+    .append("circle")
+    .attr("class", "rerun")
+    .attr("r", 4.5)
+    .attr("fill", "var(--ol-surface)")
+    .attr("stroke", "var(--c)")
+    .attr("stroke-width", 1.6)
+    .attr("cx", (d) => d.cx + 9)
+    .attr("cy", (d) => y(d.su.rerun(d.g) - d.su.get(base)));
+  st.append("text").attr("class", "tag ol-small").attr("text-anchor", "middle").attr("x", (d) => d.cx).attr("y", H - m.b + 10).text((d) => GEN[d.id].name);
+  st.append("text").attr("class", "val ol-halo ol-num").attr("text-anchor", "middle").attr("font-weight", 600);
+  st.append("rect")
+    .attr("class", "ol-hit")
+    .attr("x", (d) => d.cx - 14)
+    .attr("width", 28)
+    .attr("y", m.t - 8)
+    .attr("height", H - m.b - m.t + 30)
+    .on("pointermove", (ev, d) => tip.show(ev, describe(d)))
+    .on("pointerleave", tip.hide)
+    .on("click", (ev, d) => pick.set(d.id, true));
 
+  function describe(d) {
+    const { su, g } = d;
+    const count = su.count ? `<br>${su.count(g)} of ${su.n} against ${su.count(base)} for Base` : "";
+    const err = su.err ? ` ± ${su.err(g).toFixed(2)} over three seeds` : "";
+    const rerun = su.rerun && su.rerun(g) != null ? `<br><span class="ol-tip-sub">second run, with the validation pass: ${pct(su.rerun(g))}</span>` : "";
+    return `<b>${GEN[d.id].name} on ${su.name}</b><br>${pct(su.get(g))}${err}, ${signed(d.d)} points${count}${rerun}`;
+  }
+
+  const g1 = group(panel);
+  const pick = segmented(g1, { label: "Checkpoint", options: SHOWN.map((id) => ({ value: id, label: GEN[id].name })), value: "v4", onChange: draw });
+  const g2 = group(panel);
+  const out = readout(g2, SUITES.map((su) => ({ key: su.key, label: su.name })));
+  const say = note(g2);
+
+  function draw() {
+    const id = pick.value;
+    const g = G[id];
+    st.classed("ol-dim", (d) => d.id !== id);
+    st.select("text.tag").attr("font-weight", (d) => (d.id === id ? 700 : 400));
+    st.select("text.val")
+      .attr("display", (d) => (d.id === id ? null : "none"))
+      .attr("x", (d) => d.cx)
+      .attr("y", (d) => (d.d >= 0 ? y(d.d + (d.su.err ? d.su.err(d.g) : 0)) - 11 : y(d.d) + 22))
+      .text((d) => (Math.abs(d.d) < 0.005 ? "0.00" : signed(d.d)));
+    st.filter((d) => d.id === id).raise();
+    const vals = {};
+    for (const su of SUITES) {
+      const c = su.count ? ` <small>${su.count(g)}/${su.n}</small>` : su.err ? ` <small>± ${su.err(g).toFixed(2)}</small>` : "";
+      vals[su.key] = `${pct(su.get(base))} → ${pct(su.get(g))}${c}`;
+    }
+    out(vals);
+    const dq = (k) => signed(SUITES.find((u) => u.key === k).get(g) - SUITES.find((u) => u.key === k).get(base));
+    const text = {
+      v1: () => `<p>V1 was trained on the PQC tasks alone. It gains ${dq("pqc")} points there and loses on three of the four suites it never saw: ${dq("mcq")} on the exam, ${dq("ctf")} on the CTF challenges (${g.ctf.solved} solved against ${base.ctf.solved}), ${dq("general")} on general capability. CryptoBench moves the other way, by ${g.cb.correct - base.cb.correct} snippets.</p>`,
+      v2: () => `<p>Restarting from a four-pillar curriculum removes most of that tax. The exam is back at Base's ${g.mcq.correct} of 135 and CryptoBench is at ${g.cb.correct} of 54. Two gaps remain: ${g.ctf.solved} CTF challenges against ${base.ctf.solved}, and General 400 at ${pct(g.general.overall)} on this run, ${pct(g.val.general.overall)} on the other.</p>`,
+      v3: () => `<p>The specialised peak: the highest PQC score and ${g.cb.correct} of 54 on CryptoBench, with General 400 equal to Base. It is still ${base.mcq.correct - g.mcq.correct} exam questions and ${base.ctf.solved - g.ctf.solved} CTF challenges short of the model it started from.</p>`,
+      v4: () => `<p>No stem below the line. V4 keeps ${dq("pqc")} points on PQC, answers ${g.mcq.correct - base.mcq.correct} more exam questions than Base and gets ${Math.round(((g.general.overall - base.general.overall) * 400) / 100)} more General items right; on CTF and CryptoBench the counts are identical, ${g.ctf.solved} of 74 and ${g.cb.correct} of 54. Against V3 it gives back ${(G.v3.pqc.mean - g.pqc.mean).toFixed(2)} PQC points and ${G.v3.cb.correct - g.cb.correct} CryptoBench snippets.</p>`,
+    }[id]();
+    say(`${text}<p class="ol-src">Bars on PQC are one standard deviation over three evaluation seeds; the grey band is Base's own. The hollow dot on General 400 is a second run of the same 400 items. Hover a stem for counts.</p>`);
+  }
   draw();
 }
