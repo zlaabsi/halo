@@ -72,7 +72,7 @@ html = head(title, desc) + header("explorable") + f'''<main class="main">
     <h1>{title}</h1>
     <p>{desc}</p>
     <div class="post-meta-row">
-      <p class="ol-view-tag">Companion article: <a href="index.html">Crypto-Frontier: post-training a sparse MoE, and counting what it costs</a></p>
+      <p class="ol-view-tag">Companion article: <a href="index.html">Crypto-Frontier: Post-training a sparse MoE for cryptography, and measuring every regression</a></p>
       {SHARE}
     </div>
     <p class="ol-view-links"><a href="{MODEL}">Model on Hugging Face</a> · <a href="https://github.com/whitecircle/halo">White Circle Halo</a> · <a href="data/benchmarks.json">Aggregated results (JSON)</a> · <a href="data/items.json">Per-item results (JSON)</a></p>

@@ -6,7 +6,7 @@ schema: 1
 # ------------------------------------------------------------------------------------------------------------
 track: "ft-gemma"
 partner_tracks: ["white-circle", "nebius", "modal"]
-title: "Crypto-Frontier V4: Zero-Hint Blind Cryptanalysis & Dual-Branch Halo Native Causal DPO on Gemma-4-26B-A4B (Beats or Matches Base on 5/5 Sealed Suites)"
+title: "Crypto-Frontier: Post-training a sparse MoE for cryptography, and measuring every regression"
 description: >-
   Post-trained google/gemma-4-26B-A4B-it (26B total / 4B active MoE) in White Circle Halo 1.3.0 to build a
   genuinely capable cryptography and post-quantum security agent that matches or beats Base across ALL FIVE
@@ -158,7 +158,7 @@ builds_on:
   - "https://huggingface.co/datasets/TIGER-Lab/MMLU-Pro (Apache-2.0)"
   - "https://huggingface.co/datasets/HuggingFaceH4/MATH-500 (MIT)"
   - "https://huggingface.co/datasets/google/IFEval (Apache-2.0)"
-writeup: ""
+writeup: "https://huggingface.co/spaces/zlaabsi/crypto-frontier"
 artifacts:
   - "pqc/WRITEUP.md"
   - "pqc/results/experiment_log.md"

@@ -248,7 +248,7 @@ for lvl, hid, text in toc_src:
         toc += f'<li><a href="#{hid}">{text}</a></li>'
 toc += ("</ul></li>" if open_sub else "</li>") + "</ul>"
 
-title = "Crypto-Frontier: post-training a sparse MoE, and counting what it costs"
+title = "Crypto-Frontier: Post-training a sparse MoE for cryptography, and measuring every regression"
 desc = "Four generations of post-training on Gemma-4-26B-A4B for cryptography and post-quantum engineering, up to the submitted checkpoint, V4, measured on five sealed suites: what each stage bought, what it cost on the suites it was not trained for, and what the evidence does not show."
 tags = ["post-training", "mixture-of-experts", "cryptography", "post-quantum", "dpo", "model-soups", "evaluation"]
 html = head(title, desc) + header("writeup") + f'''<main class="main">

@@ -12,5 +12,5 @@ Three findings across 25+ Halo ablations on Gemma-4-26B-A4B:
 2. Zero-hint blind cryptanalysis + SymPy exact integer LLL (DomainMatrix.lll()) + on-policy cross-shard DPO transfers to unseen real-world RSA CTFs that Base fails.
 3. Live White Circle 9-policy API powered our 2.2x hidden-vector anti-reward-hacking A/B proof, filtered 833+ V2/V3 PQC trajectories (0 errors), and directly generated 46 causal security DPO pairs.
 
-Full open-source weights, datasets, code, trajectories & writeup: [LINK_TO_HF_SPACE_WRITEUP]
+Full interactive writeup (12 live D3 figures + explorable), open-source weights (zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier), datasets & trajectories: https://huggingface.co/spaces/zlaabsi/crypto-frontier
 #HaloCompetition #PostTraining #Cryptography #PQC #OpenSourceAI

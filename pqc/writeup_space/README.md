@@ -1,5 +1,5 @@
 ---
-title: Crypto-Frontier V4 (Halo Writeup)
+title: Crypto-Frontier (Halo Writeup)
 emoji: 🔐
 colorFrom: green
 colorTo: indigo
