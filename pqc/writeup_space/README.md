@@ -117,7 +117,7 @@ as on the live site. Everything else is served from this folder.
 Upload the folder as it is, without the internal handoff note:
 
 ```bash
-huggingface-cli upload <user>/<space-name> pqc/writeup_space . --repo-type space --exclude "HANDOFF_FOR_CLAUDE.md"
+hf upload <user>/<space-name> pqc/writeup_space . --repo-type space --exclude "HANDOFF_FOR_CLAUDE.md"
 ```
 
 Before that, check that every repository linked at the end of the article

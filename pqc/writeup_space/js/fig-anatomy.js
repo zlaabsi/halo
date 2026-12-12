@@ -61,7 +61,7 @@ export default async function mount(root) {
     .on("pointerleave", tip.hide);
 
   const ky = H - 12;
-  const key = s.selectAll("g.key").data([0, 1, 2, 3]).join("g").attr("class", "key").attr("transform", (d, i) => `translate(${x0 + i * 92},${ky})`);
+  const key = s.selectAll("g.key").data([0, 1, 2, 3]).join("g").attr("class", "key").attr("transform", (d, i) => `translate(${x0 + i * 108},${ky})`);
   key.append("rect").attr("class", "sw ol-cell").attr("width", 11).attr("height", 11).attr("y", -10).attr("rx", 2);
   key.append("text").attr("class", "ol-t2").attr("x", 17);
 

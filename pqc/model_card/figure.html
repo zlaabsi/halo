@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- Export page for the model card's illustrations. It mounts one figure of
+     the writeup, without its side panel, on a white page of fixed width, so
+     that export_figures.py can photograph it with a headless browser.
+     Served from pqc/ :  /model_card/figure.html?fig=suites&click=v4 -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>figure export</title>
+<link rel="stylesheet" href="../writeup_space/style.css">
+<link rel="stylesheet" href="../writeup_space/figures.css">
+<style>
+  html { overflow: hidden; }
+  body { width: 800px; margin: 0; padding: 12px 10px; background: #fff; }
+  .ol-fig { margin: 0; }
+  .ol-fig .ol-stage { border: 0; border-radius: 0; min-height: 0; }
+  .ol-fig .ol-panel { display: none !important; }
+  .ol-fig .ol-canvas { padding: 0; overflow: visible; }
+  .ol-fig .ol-canvas > svg { width: 780px; min-width: 0; }
+</style>
+</head>
+<body>
+<figure class="ol-fig"><div class="ol-stage"></div></figure>
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const stage = document.querySelector(".ol-stage");
+  const mod = await import(`../writeup_space/js/fig-${q.get("fig")}.js`);
+  await mod.default(stage, {});
+  // Optional state: data-value of the segmented buttons to press, in order.
+  for (const v of (q.get("click") || "").split(",").filter(Boolean)) {
+    const b = stage.querySelector(`.ol-seg button[data-value="${v}"]`);
+    if (b) b.click();
+  }
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>
