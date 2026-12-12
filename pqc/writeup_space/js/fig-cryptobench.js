@@ -16,7 +16,7 @@ export default async function mount(root) {
   const cats = d3.groups(all, (d) => d.cat);
   for (const [, arr] of cats) arr.sort((a, b) => b.vuln - a.vuln || a.i - b.i);
   const x0 = 214;
-  const cw = 38;
+  const cw = 48;
   const ch = 26;
   const gapSafe = 22;
   const y0 = 92;
@@ -53,24 +53,25 @@ export default async function mount(root) {
     .on("pointerleave", tip.hide);
 
   // Confusion matrix, on the right.
-  const mx = 548;
+  const mx = 562; // the grid ends at x = 520; 42px of air before the matrix
   const my = y0 + 44;
-  const mw = 84;
+  const mw = 82;
   const mh = 62;
+  const GAP = 10; // air between the four cells of the matrix
   s.append("text").attr("class", "ol-th").attr("x", mx).attr("y", y0 - 14).text("All 54 verdicts");
   s.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("x", mx + mw / 2).attr("y", my - 10).text("says vulnerable");
-  s.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("x", mx + mw * 1.5 + 4).attr("y", my - 10).text("says safe");
+  s.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("x", mx + mw * 1.5 + GAP).attr("y", my - 10).text("says safe");
   const quad = [
     { k: "tp", r: 0, c: 0, name: "caught" },
     { k: "fn", r: 0, c: 1, name: "missed", bad: true },
     { k: "fp", r: 1, c: 0, name: "false alarm", bad: true },
     { k: "tn", r: 1, c: 1, name: "cleared" },
   ];
-  const q = s.selectAll("g.q").data(quad).join("g").attr("class", "q").attr("transform", (d) => `translate(${mx + d.c * (mw + 4)},${my + d.r * (mh + 4)})`);
+  const q = s.selectAll("g.q").data(quad).join("g").attr("class", "q").attr("transform", (d) => `translate(${mx + d.c * (mw + GAP)},${my + d.r * (mh + GAP)})`);
   q.append("rect").attr("width", mw).attr("height", mh).attr("rx", 5);
   q.append("text").attr("class", "n ol-num").attr("text-anchor", "middle").attr("x", mw / 2).attr("y", 30).attr("font-size", 22).attr("font-weight", 600);
   q.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("x", mw / 2).attr("y", 50).text((d) => d.name);
-  s.append("text").attr("class", "ol-small").attr("x", mx).attr("y", my + 2 * mh + 26).text("rows: 36 vulnerable, then 18 safe");
+  s.append("text").attr("class", "ol-small").attr("x", mx).attr("y", my + 2 * mh + GAP + 24).text("rows: 36 vulnerable, then 18 safe");
 
   const g1 = group(panel);
   const pick = segmented(g1, { label: "Checkpoint", options: ORDER.map((id) => ({ value: id, label: GEN[id].name })), value: "v3", onChange: draw });

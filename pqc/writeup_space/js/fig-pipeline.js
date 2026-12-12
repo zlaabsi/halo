@@ -40,8 +40,19 @@ export default async function mount(root) {
   const A = byId(bench.ablations);
   const { canvas, panel } = scaffold(root, { wide: true });
   const s = svg(canvas, W, H, "Lineage of the four post-trained checkpoints, from the base model to V4");
+  const bands = s.append("g");
   const wires = s.append("g");
   const nodes = s.append("g");
+  // One tinted band per generation, behind everything, so that a lane reads as a unit.
+  const BX = 68;
+  [
+    ["v1", LANE.v1, LANE.v1],
+    ["v2", LANE.v2, LANE.v2],
+    ["v3", LANE.v3, LANE.v3],
+    ["v4", LANE.v4a, LANE.v4b],
+  ].forEach(([id, top, bottom]) => {
+    bands.append("rect").attr("class", `ol-fill ${GEN[id].cls}`).attr("opacity", 0.07).attr("x", BX).attr("y", top - 52).attr("width", W - BX - 4).attr("height", bottom - top + 88).attr("rx", 10);
+  });
 
   const pills = [
     { id: "v1", y: LANE.v1 },
@@ -90,7 +101,12 @@ export default async function mount(root) {
   line([[right(N.dpo_b), LANE.v4b], [avg.x, LANE.v4b], [avg.x, avg.y + 15]]);
   line([[avg.x + 15, avg.y], [PILL.x, avg.y]]);
 
-  for (const l of LABELS) s.append("text").attr("class", "ol-t2").attr("x", COL[2]).attr("y", l.y - 38).text(l.text);
+  for (const l of LABELS) {
+    const [gen, rest] = l.text.split(" · ");
+    const t = s.append("text").attr("class", "ol-t2").attr("x", COL[2]).attr("y", l.y - 36);
+    t.append("tspan").attr("font-weight", 700).style("fill", "var(--ol-ink)").text(gen);
+    t.append("tspan").text(`  ${rest}`);
+  }
 
   /* ---------- blocks ---------- */
   let selected = "v4";

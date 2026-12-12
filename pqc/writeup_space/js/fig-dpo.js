@@ -34,7 +34,7 @@ const PAIRS = [
 export default function mount(root) {
   const { canvas, panel } = scaffold(root);
   const W = 760;
-  const H = 540;
+  const H = 580;
   const s = svg(canvas, W, H, "Which tokens of a multi-turn episode carry the loss under SFT, DPO and turn-0 GRPO, and the composition of the DPO pairs");
   const gStrip = s.append("g");
   const gPairs = s.append("g");
@@ -63,8 +63,8 @@ export default function mount(root) {
 
   /* ---------- the strip ---------- */
   const x0 = 46;
-  const gap = 8;
-  const sy = 96;
+  const gap = 12;
+  const sy = 104;
   const bh = 40;
   let acc = x0;
   for (const t of TURNS) {
@@ -89,20 +89,40 @@ export default function mount(root) {
       for (const t of TURNS) block(gStrip, t, sy, t.role === "asst" ? "c-v4" : "c-muted", t.role === "asst");
       gStrip.append("text").attr("class", "ol-t2").attr("x", x0).attr("y", sy + bh + 26).text("prompts and tool outputs are context only: masked out after each model-turn marker");
     } else if (md === "dpo") {
+      // Geometry, all derived from the prefix row (top sy, height bh, centre cy):
+      //   the two answers sit one above and one below the centre line, 20px apart;
+      //   a fork of FORK px separates them from the last prefix block;
+      //   both captions go under the lowest block, so that no text shares a
+      //   line with a block whatever the branching turn.
       const k = turn.value;
       const at = TURNS.find((t) => t.n === k);
-      for (const t of TURNS) {
-        if (t.x < at.x) block(gStrip, t, sy, "c-muted", false);
-      }
-      block(gStrip, at, sy - 26, "c-v4", true, "chosen");
-      block(gStrip, at, sy + 26, "c-bad", true, "rejected");
-      const px = at.x - gap / 2;
-      gStrip.append("path").attr("class", "ol-wire").attr("d", `M${px - 4},${sy + bh / 2}L${px},${sy + bh / 2}M${px},${sy - 6}L${px},${sy + bh + 6}`);
-      gStrip.append("line").attr("stroke", "var(--ol-muted)").attr("stroke-dasharray", "3 4").attr("x1", x0).attr("x2", at.x - gap).attr("y1", sy + bh + 16).attr("y2", sy + bh + 16);
-      gStrip.append("text").attr("class", "ol-t2").attr("x", x0).attr("y", sy + bh + 34).text("identical prefix for both sides: it conditions the answer and is never scored");
-      gStrip.append("text").attr("class", "ol-t2").attr("x", at.x + at.w + 14).attr("y", sy - 2).text("log-probability summed");
-      gStrip.append("text").attr("class", "ol-t2").attr("x", at.x + at.w + 14).attr("y", sy + 15).text("over these tokens only,");
-      gStrip.append("text").attr("class", "ol-t2").attr("x", at.x + at.w + 14).attr("y", sy + 32).text("for both sides");
+      const prefix = TURNS.filter((t) => t.x < at.x);
+      const cy = sy + bh / 2;
+      const SEP = 10; // half of the gap between the two answers
+      const FORK = 48;
+      const AW = 100; // width of an answer block
+      const px = prefix[prefix.length - 1].x + prefix[prefix.length - 1].w;
+      const ax = px + FORK;
+      const yTop = cy - SEP - bh;
+      const yBot = cy + SEP;
+      for (const t of prefix) block(gStrip, t, sy, "c-muted", false);
+      const answer = { x: ax, w: AW };
+      block(gStrip, answer, yTop, "c-v4", true, "chosen");
+      block(gStrip, answer, yBot, "c-bad", true, "rejected");
+      // The fork: out of the prefix, then up to one answer and down to the other.
+      const jx = px + 20;
+      gStrip.append("path").attr("class", "ol-wire").attr("d", `M${px + 3},${cy}H${jx}M${jx},${yTop + bh / 2}V${yBot + bh / 2}`);
+      arrow(gStrip, jx, yTop + bh / 2, ax - 3, yTop + bh / 2, "", { width: 1.4, head: 7 });
+      arrow(gStrip, jx, yBot + bh / 2, ax - 3, yBot + bh / 2, "", { width: 1.4, head: 7 });
+      // Rule under the prefix, and the two captions under everything.
+      gStrip.append("line").attr("stroke", "var(--ol-muted)").attr("stroke-dasharray", "3 4").attr("x1", x0).attr("x2", px).attr("y1", sy + bh + 9).attr("y2", sy + bh + 9);
+      const k1 = yBot + bh + 30; // 30px under the lowest block
+      gStrip.append("line").attr("stroke", "var(--ol-muted)").attr("stroke-dasharray", "3 4").attr("x1", x0).attr("x2", x0 + 26).attr("y1", k1 - 4).attr("y2", k1 - 4);
+      gStrip.append("text").attr("class", "ol-t2").attr("x", x0 + 36).attr("y", k1).text("identical prefix for both sides: it conditions the answer and is never scored");
+      const k2 = k1 + 22;
+      gStrip.append("rect").attr("class", "ol-soft c-v4").attr("x", x0).attr("y", k2 - 10).attr("width", 11).attr("height", 11).attr("rx", 2);
+      gStrip.append("rect").attr("class", "ol-soft c-bad").attr("x", x0 + 15).attr("y", k2 - 10).attr("width", 11).attr("height", 11).attr("rx", 2);
+      gStrip.append("text").attr("class", "ol-t2").attr("x", x0 + 36).attr("y", k2).text("the two answers: log-probability summed over these tokens only, for both sides");
     } else {
       for (const t of TURNS) block(gStrip, t, sy, t.n === 1 ? "c-v2" : "c-muted", t.n === 1);
       const vx = endX + 22;
@@ -122,7 +142,7 @@ export default function mount(root) {
   const COLS = 47;
   const P = 13;
   const wx0 = (W - COLS * P) / 2;
-  const wy0 = 250;
+  const wy0 = 290; // the strip and its captions end at y = 226 in the tallest mode
   const cells = [];
   for (const g of PAIRS) for (let i = 0; i < g.n; i++) cells.push(g);
   gPairs.append("text").attr("class", "ol-th").attr("x", wx0).attr("y", wy0 - 18).text("The preference pairs, one square each");

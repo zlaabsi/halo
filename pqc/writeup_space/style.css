@@ -646,6 +646,189 @@ pre {
   color: var(--theme-text-secondary);
 }
 
+/* ---------- definition lists (PaperMod: term on the left, text on the right) ---------- */
+
+.post-content dl {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 var(--content-gap);
+}
+
+.post-content dt {
+  width: 25%;
+  font-weight: 700;
+}
+
+.post-content dd {
+  width: 75%;
+  margin-inline-start: 0;
+  padding-inline-start: 10px;
+}
+
+.post-content dd ~ dd,
+.post-content dt ~ dt {
+  margin-top: 10px;
+}
+
+/* The glossary is folded by default, in the same box as the table of contents. */
+.gl-fold {
+  margin-bottom: var(--content-gap);
+  padding: 0.4em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+}
+
+.gl-fold summary {
+  margin-inline-start: 10px;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.gl-fold[open] summary {
+  cursor: zoom-out;
+}
+
+.gl-fold summary:focus {
+  outline: 0;
+}
+
+.gl-fold .details {
+  display: inline;
+  font-weight: 500;
+}
+
+.gl-fold .gl-list {
+  margin: 14px 20px 10px;
+}
+
+.post-content .gl-list dt {
+  color: var(--tc-head);
+  scroll-margin-top: 1rem;
+}
+
+.post-content .gl-list dt:target,
+.post-content .gl-list dt:target + dd {
+  background: var(--theme-bg-secondary);
+}
+
+@media (max-width: 600px) {
+  .post-content .gl-list dt,
+  .post-content .gl-list dd {
+    width: 100%;
+    padding-inline-start: 0;
+  }
+  .post-content .gl-list dd ~ dd {
+    margin-top: 2px;
+  }
+}
+
+/* ---------- glossary: marked terms, their card, the margin column ----------
+   Not on the live site. A marked term is not a link to somewhere else, so it
+   gets a dotted rule where a link has a solid one. */
+
+.post-content a.gl,
+.ol-atlas-body a.gl {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--tc-link-rule-hover);
+  box-shadow: none;
+  cursor: help;
+}
+
+.post-content a.gl:hover,
+.post-content a.gl[aria-describedby],
+.ol-atlas-body a.gl:hover,
+.ol-atlas-body a.gl[aria-describedby] {
+  border-bottom-style: solid;
+}
+
+.gl-pop {
+  position: absolute;
+  z-index: 60;
+  padding: 10px 13px 11px;
+  font-family: var(--tc-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--theme-text);
+  background: var(--theme-bg);
+  border: 1px solid var(--theme-border);
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+}
+
+.gl-pop.is-pinned {
+  border-color: var(--theme-accent-secondary);
+}
+
+.gl-pop b {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 700;
+  color: var(--tc-head);
+}
+
+/* The mirror image of the table of contents, in the other margin. */
+.gl-margin {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .gl-margin {
+    display: block;
+    position: sticky;
+    top: 5rem;
+    float: left;
+    width: 205px;
+    margin-left: -240px;
+    max-height: calc(100vh - 13rem);
+    overflow: hidden;
+    padding-right: 1rem;
+    border-right: 2px solid var(--theme-border);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--theme-text-secondary);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .gl-margin.is-on {
+    opacity: 1;
+  }
+  .gl-margin.is-on.is-away {
+    opacity: 0;
+  }
+  .gl-margin-title {
+    margin-bottom: 0.7rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .gl-margin dl {
+    margin: 0;
+  }
+  .gl-margin dt {
+    font-weight: 700;
+    color: var(--tc-head);
+  }
+  .gl-margin dd {
+    margin: 0 0 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-margin {
+    transition: none;
+  }
+}
+
+@media print {
+  .gl-margin,
+  .gl-pop {
+    display: none;
+  }
+}
+
 /* ---------- article footer ---------- */
 
 .post-footer {

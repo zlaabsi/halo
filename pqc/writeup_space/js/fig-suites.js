@@ -21,24 +21,24 @@ export default async function mount(root) {
   const base = G.base;
   const { canvas, panel } = scaffold(root);
   const W = 760;
-  const H = 452;
-  const m = { l: 62, r: 20, t: 46, b: 96 };
+  const H = 472;
+  const m = { l: 62, r: 20, t: 64, b: 98 };
   const s = svg(canvas, W, H, "Difference to the base model on five sealed benchmark suites, for four post-trained checkpoints");
 
   const x = d3.scaleBand(SUITES.map((d) => d.key), [m.l, W - m.r]).paddingInner(0.08);
   const y = d3.scaleLinear([-12, 20], [H - m.b, m.t]);
-  const off = d3.scalePoint(SHOWN, [-42, 42]);
+  const off = d3.scalePoint(SHOWN, [-36, 36]); // a 45px value label centred on the outer stems stays inside its column
 
   // Column backgrounds, grid and the Base line.
-  s.selectAll("rect.col").data(SUITES).join("rect").attr("class", "col").attr("x", (d) => x(d.key)).attr("y", m.t - 8).attr("width", x.bandwidth()).attr("height", H - m.b - m.t + 16).attr("rx", 4).attr("fill", "var(--ol-panel)");
+  s.selectAll("rect.col").data(SUITES).join("rect").attr("class", "col").attr("x", (d) => x(d.key)).attr("y", m.t - 30).attr("width", x.bandwidth()).attr("height", H - m.b - m.t + 52).attr("rx", 4).attr("fill", "var(--ol-panel)");
   const gy = s.append("g").attr("class", "ol-axis ol-axis--y").attr("transform", `translate(${m.l - 6},0)`);
   gy.call(d3.axisLeft(y).tickValues([-10, -5, 0, 5, 10, 15, 20]).tickSize(-(W - m.l - m.r + 6)).tickPadding(8).tickFormat((v) => (v === 0 ? "0" : signed(v, 0))));
   gy.select(".domain").remove();
-  s.append("text").attr("class", "ol-t2").attr("x", m.l - 6).attr("y", 24).text("points above or below Base");
+  s.append("text").attr("class", "ol-t2").attr("x", m.l - 6).attr("y", 20).text("points above or below Base");
   s.append("line").attr("stroke", "var(--ol-ink)").attr("stroke-width", 1.6).attr("x1", m.l - 6).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
 
   // Column captions: the suite, what it holds, and the value the line stands for.
-  const cap = s.selectAll("g.cap").data(SUITES).join("g").attr("class", "cap").attr("transform", (d) => `translate(${x(d.key) + x.bandwidth() / 2},${H - m.b + 30})`);
+  const cap = s.selectAll("g.cap").data(SUITES).join("g").attr("class", "cap").attr("transform", (d) => `translate(${x(d.key) + x.bandwidth() / 2},${H - m.b + 42})`);
   cap.append("text").attr("class", "ol-th").attr("text-anchor", "middle").text((d) => d.name);
   cap.append("text").attr("class", "ol-t2").attr("text-anchor", "middle").attr("y", 18).text((d) => d.sub);
   cap.append("text").attr("class", "ol-t2 ol-num").attr("text-anchor", "middle").attr("y", 36).text((d) => `Base ${pct(d.get(base))}`);
@@ -67,14 +67,14 @@ export default async function mount(root) {
     .attr("stroke-width", 1.6)
     .attr("cx", (d) => d.cx + 9)
     .attr("cy", (d) => y(d.su.rerun(d.g) - d.su.get(base)));
-  st.append("text").attr("class", "tag ol-small").attr("text-anchor", "middle").attr("x", (d) => d.cx).attr("y", H - m.b + 10).text((d) => GEN[d.id].name);
+  st.append("text").attr("class", "tag ol-small").attr("text-anchor", "middle").attr("x", (d) => d.cx).attr("y", H - m.b + 15).text((d) => GEN[d.id].name);
   st.append("text").attr("class", "val ol-halo ol-num").attr("text-anchor", "middle").attr("font-weight", 600);
   st.append("rect")
     .attr("class", "ol-hit")
     .attr("x", (d) => d.cx - 14)
     .attr("width", 28)
-    .attr("y", m.t - 8)
-    .attr("height", H - m.b - m.t + 30)
+    .attr("y", m.t - 30)
+    .attr("height", H - m.b - m.t + 52)
     .on("pointermove", (ev, d) => tip.show(ev, describe(d)))
     .on("pointerleave", tip.hide)
     .on("click", (ev, d) => pick.set(d.id, true));
@@ -96,7 +96,9 @@ export default async function mount(root) {
   function draw() {
     const id = pick.value;
     const g = G[id];
-    st.classed("ol-dim", (d) => d.id !== id);
+    st.attr("opacity", (d) => (d.id === id ? 1 : 0.45));
+    st.select("line.ol-line").attr("stroke-width", (d) => (d.id === id ? 4 : 2.5));
+    st.select("circle.rerun").attr("display", (d) => (d.id === id ? null : "none"));
     st.select("text.tag").attr("font-weight", (d) => (d.id === id ? 700 : 400));
     st.select("text.val")
       .attr("display", (d) => (d.id === id ? null : "none"))

@@ -69,10 +69,12 @@ js/core.js          shared D3 v7 toolkit of the Olala figures, unchanged
 js/shared.js        data loader, the five checkpoints and their hues
 js/index.js         mounts each <figure data-fig="name"> when it nears the viewport
 js/page.js          theme toggle, back-to-top, heading anchors, share menu
+js/glossary.js      definition cards on marked terms, "terms on screen" margin column
 js/fig-*.js         one module per figure: export default function mount(root)
 data/*.json         written by tools/build_data.py
 tools/build_data.py the only place that reads pqc/results
 tools/build_*.py     write the two pages; page_chrome.py is their shared head and footer
+tools/glossary.py   the glossary (one list) and the pass that marks its terms in the prose
 ```
 
 | Figure | Module | What it draws |
@@ -89,6 +91,16 @@ tools/build_*.py     write the two pages; page_chrome.py is their shared head an
 | 10 | `fig-anatomy.js` | the 240 test tasks by kind, for V3 and V4 |
 | 11 | `fig-cryptobench.js` | 54 verdicts and their confusion matrix |
 | 12 | `fig-cab.js` | 49 CryptanalysisBench schemes, how far each episode got |
+
+## Glossary
+
+`tools/glossary.py` holds one list of terms and definitions. The page builders
+use it three times: a term is marked with a dotted underline at its first
+occurrence in each section (a definition card on hover, focus or tap); on a
+screen at least 1280px wide the article shows, in its left margin, the
+definitions of the marked terms currently on screen; and the Glossary section
+at the end of the article lists them all, which is also where the terms link
+to when JavaScript is off. To add a term, add a row to `TERMS` and rebuild.
 
 One hue names one checkpoint in every figure: Base grey, V1 blue, V2 gold,
 V3 orange, V4 green. Violet is White Circle, pink is a failure or a flag.

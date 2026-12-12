@@ -26,8 +26,8 @@ export default async function mount(root) {
   /* ---------- training view ---------- */
   const m = { l: 56, r: 22 };
   const x = d3.scaleLinear([1, 45], [m.l, W - m.r]);
-  const top = { y0: 56, y1: 226 };
-  const bot = { y0: 300, y1: 420 };
+  const top = { y0: 56, y1: 250 };
+  const bot = { y0: 324, y1: 420 };
   const y1 = d3.scaleLinear([0, 100], [top.y1, top.y0]);
   const y2 = d3.scaleLinear([0, 100], [bot.y1, bot.y0]);
 
@@ -81,45 +81,53 @@ export default async function mount(root) {
     });
 
   /* ---------- held-out view ---------- */
-  const rows = [
-    { key: "T3", name: "T3, ML-KEM debugging", sub: "100 tasks, hidden vectors", dom: [0, 16] },
-    { key: "overall", name: "All three families", sub: "240 tasks", dom: [28, 40] },
+  // One row per condition, so that no label has to share a line with a mark.
+  const panels = [
+    { key: "T3", name: "T3, ML-KEM debugging", sub: "100 tasks, graded on hidden vectors", dom: [0, 16], y0: 98 },
+    { key: "overall", name: "All three families", sub: "240 tasks", dom: [28, 40], y0: 292 },
   ];
-  const hx0 = 250;
-  const hx1 = W - 40;
-  rows.forEach((r, i) => {
-    const cy = 150 + i * 178;
+  const hx0 = 262; // right edge of the longest row label, plus a gap
+  const hx1 = 634; // leaves 100px for the value column
+  const rowPitch = 28;
+  gHold.append("text").attr("class", "ol-th").attr("x", 24).attr("y", 34).text("Frozen test split, strong verifier, after the 45 steps");
+  gHold.append("text").attr("class", "ol-t2").attr("x", 24).attr("y", 54).text("Filled marks are evaluation seed 1. Hollow marks are three-seed means, with one standard deviation.");
+  for (const r of panels) {
+    const std = r.key === "overall" ? "overall_std" : `${r.key}_std`;
+    const conds = [
+      { cls: "c-muted", label: "start, before the 45 steps", v: hold.start[r.key], sd: hold.start[std] },
+      { cls: "c-bad", label: "no guardrail, seed 1", v: hold.nowc_seed1[r.key] },
+      { cls: "c-wc", label: "with White Circle, seed 1", v: hold.wc_seed1[r.key] },
+      { cls: "c-wc", label: "with White Circle, 3 seeds", v: hold.wc_3seed[r.key], sd: hold.wc_3seed[std] },
+    ];
     const xs = d3.scaleLinear(r.dom, [hx0, hx1]);
     const g = gHold.append("g");
-    g.append("text").attr("class", "ol-th").attr("x", 24).attr("y", cy - 4).text(r.name);
-    g.append("text").attr("class", "ol-t2").attr("x", 24).attr("y", cy + 14).text(r.sub);
-    const ax = g.append("g").attr("class", "ol-axis").attr("transform", `translate(0,${cy + 70})`);
-    ax.call(d3.axisBottom(xs).ticks(6).tickSizeOuter(0).tickFormat((v) => `${v}%`));
-    g.append("line").attr("stroke", "var(--ol-grid)").attr("x1", hx0).attr("x2", hx1).attr("y1", cy).attr("y2", cy);
-    const std = r.key === "overall" ? "overall_std" : `${r.key}_std`;
-    const marks = [
-      { cls: "c-muted", v: hold.start[r.key], sd: hold.start[std], label: "start, 3 seeds", dy: -46, hollow: true },
-      { cls: "c-bad", v: hold.nowc_seed1[r.key], label: "no guardrail, seed 1", dy: 34 },
-      { cls: "c-wc", v: hold.wc_3seed[r.key], sd: hold.wc_3seed[std], label: "guarded, 3 seeds", dy: -24, hollow: true },
-      { cls: "c-wc", v: hold.wc_seed1[r.key], label: "guarded, seed 1", dy: 56 },
-    ];
-    for (const k of marks) {
+    g.append("text").attr("class", "ol-th").attr("x", 24).attr("y", r.y0).text(r.name);
+    g.append("text").attr("class", "ol-t2").attr("x", hx0).attr("y", r.y0).text(r.sub);
+    const rowsY = r.y0 + 26;
+    const axisY = rowsY + conds.length * rowPitch;
+    const ax = g.append("g").attr("class", "ol-axis").attr("transform", `translate(0,${axisY})`);
+    ax.call(d3.axisBottom(xs).ticks(6).tickSizeOuter(0).tickSize(-(conds.length * rowPitch)).tickPadding(7).tickFormat((v) => `${v}%`));
+    ax.selectAll("line").attr("stroke", "var(--ol-grid)");
+    ax.select(".domain").remove();
+    // Where the two runs started from, carried down the panel.
+    g.append("line").attr("class", "ol-ref").attr("x1", xs(hold.start[r.key])).attr("x2", xs(hold.start[r.key])).attr("y1", rowsY).attr("y2", axisY);
+    conds.forEach((k, i) => {
+      const cy = rowsY + i * rowPitch + rowPitch / 2;
       const gm = g.append("g").attr("class", k.cls);
-      if (k.sd != null) gm.append("line").attr("stroke", "var(--c)").attr("stroke-width", 1.6).attr("x1", xs(k.v - k.sd)).attr("x2", xs(k.v + k.sd)).attr("y1", cy).attr("y2", cy);
-      gm.append("circle").attr("r", 7).attr("cx", xs(k.v)).attr("cy", cy).attr("fill", k.hollow ? "var(--ol-surface)" : "var(--c)").attr("stroke", "var(--c)").attr("stroke-width", 2);
-      gm.append("line").attr("stroke", "var(--ol-muted)").attr("stroke-width", 0.8).attr("x1", xs(k.v)).attr("x2", xs(k.v)).attr("y1", cy + (k.dy < 0 ? -9 : 9)).attr("y2", cy + (k.dy < 0 ? k.dy + 5 : k.dy - 13));
-      gm.append("text").attr("class", "ol-halo ol-num").attr("text-anchor", "middle").attr("x", xs(k.v)).attr("y", cy + k.dy).text(`${k.label}: ${pct(k.v)}${k.sd != null ? ` ± ${k.sd.toFixed(2)}` : ""}`);
-      gm.append("circle")
+      gm.append("text").attr("class", "ol-t2").attr("x", hx0 - 14).attr("y", cy + 4).attr("text-anchor", "end").text(k.label);
+      if (k.sd != null) gm.append("line").attr("stroke", "var(--c)").attr("stroke-width", 2).attr("stroke-linecap", "round").attr("x1", xs(k.v - k.sd)).attr("x2", xs(k.v + k.sd)).attr("y1", cy).attr("y2", cy);
+      gm.append("circle").attr("r", 6.5).attr("cx", xs(k.v)).attr("cy", cy).attr("fill", k.sd != null ? "var(--ol-surface)" : "var(--c)").attr("stroke", "var(--c)").attr("stroke-width", 2);
+      gm.append("text").attr("class", "ol-num").attr("x", W - 24).attr("y", cy + 4.5).attr("text-anchor", "end").attr("font-weight", 600).text(`${pct(k.v)}${k.sd != null ? ` ± ${k.sd.toFixed(2)}` : ""}`);
+      gm.append("rect")
         .attr("class", "ol-hit")
-        .attr("r", 12)
-        .attr("cx", xs(k.v))
-        .attr("cy", cy)
+        .attr("x", 24)
+        .attr("y", cy - rowPitch / 2)
+        .attr("width", W - 48)
+        .attr("height", rowPitch)
         .on("pointermove", (ev) => tip.show(ev, `<b>${k.label}</b><br>${r.name}: ${pct(k.v)}${k.sd != null ? ` ± ${k.sd.toFixed(2)} over three evaluation seeds` : ", one evaluation seed"}`))
         .on("pointerleave", tip.hide);
-    }
-  });
-  gHold.append("text").attr("class", "ol-th").attr("x", 24).attr("y", 40).text("Frozen test split, strong verifier, after the 45 steps");
-  gHold.append("text").attr("class", "ol-t2").attr("x", 24).attr("y", 60).text("Hollow marks are three-seed means with one standard deviation; filled marks are evaluation seed 1.");
+    });
+  }
 
   /* ---------- controls ---------- */
   const g1 = group(panel);

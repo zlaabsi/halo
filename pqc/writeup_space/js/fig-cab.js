@@ -22,14 +22,14 @@ export default async function mount(root) {
   const { canvas, panel } = scaffold(root);
   const W = 760;
   const types = d3.groups(C.items.map((d, i) => ({ ...d, i })), (d) => d.type).sort((a, b) => b[1].length - a[1].length);
-  const P = 26;
+  const P = 30;
   const x0 = 168;
   const y0 = 86;
   const pitch = 38;
   const H = y0 + types.length * pitch + 44;
   const s = svg(canvas, W, H, "The 49 schemes of CryptanalysisBench T1 by type, with how far each episode of one checkpoint got");
   s.append("text").attr("class", "ol-th").attr("x", 24).attr("y", 30).text("49 schemes, none broken");
-  s.append("text").attr("class", "ol-t2").attr("x", x0).attr("y", 58).text("one square per scheme; the bar inside is the share of the turn budget used");
+  s.append("text").attr("class", "ol-t2").attr("x", x0).attr("y", 58).text("one square per scheme, grouped by the kind of scheme");
 
   const row = s.selectAll("g.row").data(types).join("g").attr("class", "row").attr("transform", (d, i) => `translate(0,${y0 + i * pitch})`);
   row.append("text").attr("class", "ol-mono").attr("x", x0 - 14).attr("y", 16).attr("text-anchor", "end").text((d) => d[0]);
@@ -40,7 +40,6 @@ export default async function mount(root) {
     .attr("class", "cell")
     .attr("transform", (d, j) => `translate(${x0 + j * P},0)`);
   cell.append("rect").attr("class", "bg").attr("width", P - 4).attr("height", P - 4).attr("rx", 3);
-  cell.append("rect").attr("class", "bar").attr("x", 3).attr("height", 3).attr("y", P - 10).attr("rx", 1.5).attr("fill", "var(--ol-ink2)").attr("opacity", 0.55);
   cell
     .append("rect")
     .attr("class", "ol-hit")
@@ -52,7 +51,7 @@ export default async function mount(root) {
     })
     .on("pointerleave", tip.hide);
   const ky = y0 + types.length * pitch + 18;
-  const key = s.selectAll("g.key").data(["none", "script", "graded", "err"]).join("g").attr("class", "key").attr("transform", (d, i) => `translate(${[24, 190, 400, 24][i]},${ky + (i === 3 ? 19 : 0)})`);
+  const key = s.selectAll("g.key").data(["none", "script", "graded", "err"]).join("g").attr("class", "key").attr("transform", (d, i) => `translate(${i % 2 ? 300 : 24},${ky + Math.floor(i / 2) * 19})`);
   key.append("rect").attr("class", (d) => `sw st-${d}`).attr("width", 11).attr("height", 11).attr("y", -10).attr("rx", 2);
   key.append("text").attr("class", "ol-t2").attr("x", 17).text((d) => STAGES[d]);
 
@@ -86,7 +85,6 @@ export default async function mount(root) {
     const g = G[id].cab;
     paint(cell.select("rect.bg"), id);
     paint(key.select("rect.sw"), id);
-    cell.select("rect.bar").attr("width", (d) => ((P - 10) * m.turns[d.i]) / g.max_turns);
     out({ b: `${g.build_ok} of 49`, s: String(g.script_left), g: String(g.graded), w: `${g.solved} of 49`, t: `${g.max_turns} turns` });
     const v3 = G.v3.cab;
     const b = G.base.cab;

@@ -1,7 +1,7 @@
 """Head, header, footer and floating controls shared by the two pages,
 with the markup that Hugo and PaperMod emit on zlaabsi.github.io."""
 import json
-V = "20261212b"
+V = "20261212h"
 MODEL = "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
 
 MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
@@ -76,7 +76,7 @@ FOOT = (
     f'<svg class="is-moon" {SVG} viewBox="0 0 24 24" {STROKE}>{MOON}</svg>\n'
     f'<svg class="is-sun" {SVG} viewBox="0 0 24 24" {STROKE}>{SUN}</svg>\n'
     "</button>\n"
-    f'<script src="js/page.js?v={V}"></script>\n</body>\n</html>\n'
+    f'<script src="js/page.js?v={V}"></script>\n<script src="js/glossary.js?v={V}"></script>\n</body>\n</html>\n'
 )
 
 

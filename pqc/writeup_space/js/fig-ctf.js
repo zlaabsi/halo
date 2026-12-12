@@ -16,7 +16,7 @@ export default async function mount(root) {
   const { canvas, panel } = scaffold(root);
   const W = 760;
   const cats = d3.groups(C.items.map((d, i) => ({ ...d, i })), (d) => d.cat).sort((a, b) => b[1].length - a[1].length);
-  const P = 21;
+  const P = 24;
   const x0 = 168;
   const y0 = 74;
   const pitch = 38;

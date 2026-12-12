@@ -17,8 +17,8 @@ export default async function mount(root) {
   const W = 760;
   const all = pqc.items.map((d, i) => ({ ...d, i }));
   const fams = d3.groups(all, (d) => d.fam).map(([fam, arr]) => [fam, d3.groups(arr, (d) => d.kind)]);
-  const P = 15.6;
-  const x0 = 252;
+  const P = 15.2;
+  const x0 = 264;
   const rowH = 23;
   const headH = 34;
   let yy = 44;

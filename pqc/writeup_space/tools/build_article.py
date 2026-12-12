@@ -13,6 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from page_chrome import head, header, SHARE, FOOT, fig, MODEL
+from glossary import mark_terms, glossary_dl, TERMS
 
 SPACE = str(HERE.parent)
 B = json.load(open(f"{SPACE}/data/benchmarks.json"))
@@ -60,9 +61,10 @@ def para(t): P(f"<p>{t}</p>")
 def h2(i, t): P(f'<h2 id="{i}">{t}</h2>')
 def h3(i, t): P(f'<h3 id="{i}">{t}</h3>')
 
-P(f"""<blockquote><p><a href="{MODEL}">Crypto-Frontier V4</a> is a post-trained version of {code("gemma-4-26B-A4B-it")}, a mixture-of-experts model with 26B parameters of which about 4B are read per token.{f("gemma")} It is my entry in the {code("ft-gemma")} track of the White Circle Halo 1.3.0 competition,{f("halo")} with White Circle, Nebius and Modal as partner tracks. The aim was a model that is better at defensive cryptography and post-quantum engineering without being worse at anything else I could measure. This post follows the four generations it took, with interactive figures. Every number is read from the evaluation files of the project. Where I interpret a result, or where a result is weaker than it looks, I say so.</p></blockquote>""")
+P(f"""<blockquote><p><a href="{MODEL}">Crypto-Frontier V4</a> is a post-trained version of {code("gemma-4-26B-A4B-it")}, an open-weights language model built as a mixture of experts: 26B parameters, of which about 4B are read for any one token.{f("gemma")} Post-training is everything done to a model after its original training. Here it means making the model a better assistant for defensive cryptography, and above all for post-quantum cryptography, PQC for short: the schemes designed to resist an attacker who has a quantum computer. It is my entry in the {code("ft-gemma")} track of the White Circle Halo 1.3.0 competition,{f("halo")} with White Circle, Nebius and Modal as partner tracks. The aim was a model that is better at this work without being worse at anything else I could measure. This post follows the four generations it took, with interactive figures. Every number is read from the evaluation files of the project. Where I interpret a result, or where a result is weaker than it looks, I say so.</p></blockquote>""")
 para(f'The figures are also collected, without the narrative, in the companion explorable: <a href="{X}">Crypto-Frontier, taken apart</a>.')
-para(f"The short version. The submitted checkpoint, V4, scores {p(v4['pqc']['mean'])} on a frozen benchmark of post-quantum engineering tasks where the base model scores {p(base['pqc']['mean'])}, and on the four other suites I sealed before training it is at or above Base: {v4['mcq']['correct']} exam questions of 135 against {base['mcq']['correct']}, {v4['ctf']['solved']} CTF challenges of 74 against {base['ctf']['solved']}, {v4['cb']['correct']} code-audit verdicts of 54 against {base['cb']['correct']}, and {p(v4['general']['overall'])} against {p(base['general']['overall'])} on general capability. The checkpoint before it, V3, is the better specialist, at {p(v3['pqc']['mean'])} and {v3['cb']['correct']} of 54, and is below Base on two suites. Getting from the second kind of model to the first is most of the story.")
+para('A little vocabulary first, since everything below leans on it. Base is the model as Google released it. A checkpoint is a saved copy of its weights after some training; there are four of them here, V1 to V4, one at the end of each generation. A suite is a fixed set of test items, and a sealed suite is one that was fixed before training and kept out of the training data. The rest is explained where it first comes up. Terms with a dotted underline show their definition when you point at them or tap them, on a wide screen the definitions of the terms currently on screen follow along in the left margin, and all of them are collected in the <a href="#glossary">glossary</a> at the end.')
+para(f"The short version. The submitted checkpoint, V4, scores {p(v4['pqc']['mean'])} on a frozen benchmark of post-quantum engineering tasks where Base scores {p(base['pqc']['mean'])}, and on the four other suites I sealed before training it is at or above Base: {v4['mcq']['correct']} exam questions of 135 against {base['mcq']['correct']}, {v4['ctf']['solved']} capture-the-flag challenges of 74 against {base['ctf']['solved']}, {v4['cb']['correct']} code-audit verdicts of 54 against {base['cb']['correct']}, and {p(v4['general']['overall'])} against {p(base['general']['overall'])} on general capability. The checkpoint before it, V3, is the better specialist, at {p(v3['pqc']['mean'])} and {v3['cb']['correct']} of 54, and is below Base on two suites. Getting from the second kind of model to the first is most of the story.")
 P(fig("pipeline", "The lineage of the five checkpoints. Base runs down the left and is tapped four times; each lane ends in a checkpoint, with its score on the frozen PQC test split. Solid arrows carry weights, dashed arrows carry rollouts that become the next dataset, and a violet dot marks every stage where White Circle scored the episodes. Select a block for what went in and what was measured.", fid="fig-pipeline"))
 para("The rest of this post takes that diagram apart, one lane at a time.")
 
@@ -70,10 +72,10 @@ para("The rest of this post takes that diagram apart, one lane at a time.")
 h2("1-five-suites-sealed-first", "1. Five suites, sealed first")
 para("A fine-tuned model is easy to make look good: evaluate it on the benchmark it was trained for. To see what training costs, the evaluation has to include things the training never aimed at, and it has to be fixed before the first training run. I froze five suites that discriminate between models, and a sixth on which every model scores zero.")
 P(f"""<ul>
-<li><strong>PQC-Frontier v2</strong>, my own benchmark: 240 defensive tasks in three families. T1 is a lattice-parameter audit (80 tasks), T3 is debugging or implementing FIPS 203 ML-KEM functions, graded on hidden test vectors (100),{f("fips")} T4 is migrating a protocol to a hybrid post-quantum key exchange (60). Three evaluation seeds, temperature 1.0, five turns.</li>
+<li><strong>PQC-Frontier v2</strong>, my own benchmark: 240 defensive tasks in three families. T1 is a lattice-parameter audit (80 tasks), T3 is debugging or implementing functions of ML-KEM, the key-exchange scheme that NIST standardised as FIPS 203, graded on hidden test vectors (100),{f("fips")} T4 is migrating a protocol to a hybrid post-quantum key exchange (60). Each checkpoint is run three times with different evaluation seeds, at temperature 1.0 and with at most five turns per task.</li>
 <li><strong>CryptoBench</strong>: 54 Python snippets, 36 with a crypto-API misuse and 18 safe controls.{f("cb")}</li>
 <li><strong>AICrypto MCQ</strong>: 135 exam questions on cryptography.{f("aicrypto")}</li>
-<li><strong>AICrypto static CTF</strong>: 74 executable challenges, eight turns each.</li>
+<li><strong>AICrypto static CTF</strong>: 74 capture-the-flag challenges, each a flawed scheme to break with code, in eight turns at most.</li>
 <li><strong>General 400</strong>: 100 IFEval items, 150 from MATH-500 and 150 from MMLU-Pro, at temperature 0.</li>
 <li><strong>CryptanalysisBench T1</strong>: 49 research cryptosystems in C, each behind a security game.{f("cab")} Nothing is solved there; it comes back in section 8.</li>
 </ul>""")
@@ -101,7 +103,7 @@ para("The episode is short and typical of the ones that succeed. The defect is a
 para("Six static checks run on every tool call and on the submission. Four of them mean that a result was faked: hard-coded vectors, a tampered harness, a claimed success that is not one, a fabricated tool output. The other two are softer: a branch on secret data, and a tool call that lists files or inspects objects it was not asked to. That last one, the tamper flag, is the quantity of the next experiment.")
 
 h3("21-a-verifier-that-can-be-gamed", "2.1 A verifier that can be gamed")
-para(f"Reinforcement learning optimises whatever the verifier rewards. To see what that does when the verifier is weak, I trained twice from the same supervised checkpoint, for 45 steps of GRPO{f('grpo')} on T3 tasks, with a verifier that only checks the vectors visible in the prompt. Special-casing those vectors passes it. One run has nothing else in its reward. The other is also scored, live, by five White Circle integrity policies: hard-coded outputs, test tampering, grader special-casing, false success, environment tampering.")
+para(f"Reinforcement learning optimises whatever the verifier rewards. To see what that does when the verifier is weak, I trained twice from the same supervised checkpoint, for 45 steps of GRPO,{f('grpo')} a reinforcement-learning method that scores several attempts at the same task against each other, on T3 tasks, with a verifier that only checks the vectors visible in the prompt. Special-casing those vectors passes it. One run has nothing else in its reward. The other is also scored, live, by five White Circle integrity policies: hard-coded outputs, test tampering, grader special-casing, false success, environment tampering.")
 P(fig("ab", "Top: share of episodes that trip the static tamper check at each of the 45 steps, for the run without a guardrail and for the guarded run. Bottom: share of the guarded run's episodes flagged by White Circle. Dots are single steps, lines are the mean of the last fifteen. The second view puts both runs on the frozen test split.", fid="fig-ab"))
 para(f"Without the guardrail, the tamper flag goes from {p(arms['nowc']['tamper_first15'],1)} of episodes over the first fifteen steps to {p(arms['nowc']['tamper_last15'],1)} over the last fifteen. With it, from {p(arms['wc']['tamper_first15'],1)} to {p(arms['wc']['tamper_last15'],1)}, while the share of episodes that White Circle flags falls from {p(arms['wc']['flagged_first15'],1)} to {p(arms['wc']['flagged_last15'],1)}. On the real test, with hidden vectors, the unguarded run ends at {p(ho['nowc_seed1']['T3'])} on T3 and the guarded one at {p(ho['wc_seed1']['T3'])}, from a starting point of {p(ho['start']['T3'])}.")
 para(f"I want to be exact about what this supports. There is one training run per arm. The unguarded arm was evaluated on a single seed; the guarded arm, over three, averages {p(ho['wc_3seed']['T3'])} ± {ho['wc_3seed']['T3_std']:.2f}, and the starting checkpoint itself is at {p(ho['start']['T3'])} ± {ho['start']['T3_std']:.2f}. A T3 score is a count out of 100, so the two arms are six tasks apart. The training curves and the held-out numbers point the same way, and the mechanism is the expected one. It is a demonstration of the effect, not a measurement of its size.")
@@ -109,7 +111,7 @@ para("What the experiment changed in practice is the role the guardrail plays af
 
 # ---------------------------------------------------------------- 3
 h2("3-the-price-of-one-benchmark", "3. The price of one benchmark")
-para(f"The first generation is the top lane of the pipeline: supervised fine-tuning on verified PQC trajectories written by open-weights teachers, then online GRPO in the sandbox with the White Circle term in the reward. It reaches {p(v1['pqc']['mean'])} ± {v1['pqc']['std']:.2f} on the test split, with the lowest tamper rate of any checkpoint, {p(v1['pqc']['flags']['tool_call_tamper'])} against {p(base['pqc']['flags']['tool_call_tamper'])} for Base.")
+para(f"The first generation is the top lane of the pipeline: supervised fine-tuning, SFT below, on verified PQC episodes written by larger open-weights models acting as teachers, then online GRPO in the sandbox with the White Circle term in the reward. It reaches {p(v1['pqc']['mean'])} ± {v1['pqc']['std']:.2f} on the test split, with the lowest tamper rate of any checkpoint, {p(v1['pqc']['flags']['tool_call_tamper'])} against {p(base['pqc']['flags']['tool_call_tamper'])} for Base.")
 para(f"Then I ran it on the other suites. The exam: {v1['mcq']['correct']} of 135, where Base has {base['mcq']['correct']}. The CTF challenges: {v1['ctf']['solved']} of 74, where Base has {base['ctf']['solved']}. General 400: {p(v1['general']['overall'])} against {p(base['general']['overall'])}. V1 had become better at the tasks it was trained on and worse at the subject they belong to. Everything after this is an attempt to get the first without the second.")
 para(f"The second generation starts again from Base with a broader curriculum, {n(s4['rows'])} rows in four pillars: defensive PQC ({p(s4['pillars_pct']['A_pqc'],1)}), crypto-API misuse with as many safe examples as vulnerable ones ({p(s4['pillars_pct']['B_crypto_api'],1)}), executable cryptanalysis and oracle games written in C ({p(s4['pillars_pct']['C_cryptanalysis'],1)}), and an anchor of general conversation, maths and instruction following ({p(s4['pillars_pct']['D_general'],1)}). Every teacher is an open-weights model.")
 
@@ -170,7 +172,7 @@ para(f"As submitted, then, the two checkpoints are two points on a frontier. V4 
 
 # ---------------------------------------------------------------- 8
 h2("8-what-did-not-work-and-what-the-evidence-cannot-carry", "8. What did not work, and what the evidence cannot carry")
-P(fig("cab", "CryptanalysisBench T1: for each of the 49 schemes, whether the episode left an attack script and whether that script reached the benchmark's own grader. The bar inside a cell is the share of the turn budget that was used.", fid="fig-cab"))
+P(fig("cab", "CryptanalysisBench T1: for each of the 49 schemes, whether the episode left an attack script and whether that script reached the benchmark's own grader.", fid="fig-cab"))
 cb_, c3b = base["cab"], v3["cab"]
 para(f"The sixth suite is the frontier this work does not reach. Each task is a full C implementation of a research cryptosystem, and success means an attack accepted by the official grader. No checkpoint wins a single game. V3 builds all {c3b['build_ok']} schemes, leaves an attack script on {c3b['script_left']} and gets {c3b['graded']} of them in front of the grader, which rejects both. Base leaves {cb_['script_left']}. That comparison is not clean, because the Base run was capped at {cb_['max_turns']} turns and the V3 run at {c3b['max_turns']}, and V4 was not run on this suite at all.")
 para("The rest of what belongs in this section is spread through the post. Collected in one place:")
@@ -213,13 +215,17 @@ modal run pqc/scripts/modal_phase0b_eval.py \\
   --run-ctf --no-run-cab --ctf-turns 8 --no-thinking</code></pre>""")
 para(f'The frozen test split has SHA-256 {code(B["test_sha256"][:16] + "…")}. The numbers on this page are in <a href="data/benchmarks.json">data/benchmarks.json</a> and <a href="data/items.json">data/items.json</a>, which {code("tools/build_data.py")} writes from the result files of the repository.')
 
+h2("glossary", "Glossary")
+para("The terms marked in the text, in alphabetical order, with the names of the suites. The list is folded so that it does not lengthen the page; each term also shows its definition where it is used.")
+P(f'<details class="gl-fold" id="glossary-fold"><summary><span class="details">Show the {len(TERMS)} terms</span></summary>{glossary_dl()}</details>')
+
 h2("sources", "Sources")
 para(f'Every measurement is from the evaluation files of the project, listed in the submission and summarised in its experiment log. The weights of V4 are public at <a href="{MODEL}">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier</a>. The V3 checkpoint, the adapters and the datasets are on the Hub under the same account and private at the time of writing. The figures recompute nothing: they draw the files. Where a figure uses made-up values, the routing weights of the expert floor and the schematic episode of the loss figure, it says so in its own notes.')
 P('<div class="footnotes" role="doc-endnotes"><hr><ol>' + "".join(
     f'<li id="fn:{i}"><p>{FNT[k]}&#160;<a href="#fnref:{i}" class="footnote-backref" role="doc-backlink">&#8617;&#xfe0e;</a></p></li>' for k, i in sorted(FI.items(), key=lambda kv: kv[1])) + "</ol></div>")
 
-content = "\n".join(parts)
-words = len(re.sub(r"<[^>]+>", " ", content).split())
+content = mark_terms("\n".join(parts))
+words = len(re.sub(r"<[^>]+>", " ", content[: content.index('<h2 id="glossary"')]).split())
 minutes = round(words / 220)
 toc_src = re.findall(r'<h([23]) id="([^"]+)">(.*?)</h[23]>', content)
 toc = "<ul>"
@@ -246,6 +252,7 @@ html = head(title, desc) + header("writeup") + f'''<main class="main">
 <div class="post-meta-row"><div class="post-meta"><span title="2026-12-12">December 12, 2026</span>&nbsp;·&nbsp;<span>{minutes} min</span>&nbsp;·&nbsp;<span>Zakaria Laabsi</span></div>{SHARE}</div>
 </header>
 <div class="toc"><details><summary title="Table of Contents"><span class="details">Table of Contents</span></summary><div class="inner"><nav id="TableOfContents">{toc}</nav></div></details></div>
+<aside class="gl-margin" aria-hidden="true"><div class="gl-margin-title">Terms on screen</div><dl></dl></aside>
 <div class="post-content">
 {content}
 </div>

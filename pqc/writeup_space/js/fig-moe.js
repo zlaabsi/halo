@@ -157,7 +157,7 @@ export default async function mount(root) {
   }
 
   /* ---------- view 2: the experts ---------- */
-  const iso = isoProjector({ ox: 226, oy: 152 });
+  const iso = isoProjector({ ox: 300, oy: 162 }); // floor spans x 155 to 591, y 162 to 414
   const C = 21;
 
   function drawFloor() {
@@ -175,9 +175,12 @@ export default async function mount(root) {
     const tiles = d3.range(NEXP).map((i) => ({ i, gx: i % COLS, gy: Math.floor(i / COLS) })).sort((p, q) => p.gx + p.gy - (q.gx + q.gy));
     for (const t of tiles) {
       const on = weight.has(t.i);
-      const hgt = on ? 16 + 200 * weight.get(t.i) : 3;
+      const hgt = on ? 16 + 170 * weight.get(t.i) : 3;
       const b = iso.box(t.gx * C, t.gy * C, 0, C - 3, C - 3, hgt);
       const g = gFloor.append("g");
+      // A raised expert is solid: back its faces with the surface colour first,
+      // so that the tiles behind it do not show through the tinted sides.
+      if (on) for (const face of [b.left, b.right]) g.append("path").attr("d", face).attr("fill", "var(--ol-surface)");
       g.append("path").attr("d", b.left).style("fill", on ? "var(--ol-moe)" : tintSide).attr("opacity", on ? 0.6 : 1);
       g.append("path").attr("d", b.right).style("fill", on ? "var(--ol-moe)" : tintSide).attr("opacity", on ? 0.8 : 1);
       g.append("path").attr("d", b.top).style("fill", on ? "var(--ol-moe)" : tint).attr("stroke", "var(--ol-rule)").attr("stroke-width", 0.5);
@@ -187,20 +190,23 @@ export default async function mount(root) {
         .on("pointermove", (ev) => tip.show(ev, `<b>Expert ${t.i + 1} of ${NEXP}</b><br>${on ? `read for this token, weight ${weight.get(t.i).toFixed(3)}` : "not read for this token"}<br><span class="ol-tip-sub">its weights: ${a.toFixed(1)}% of the way from Base to the fine-tune</span>`))
         .on("pointerleave", tip.hide);
     }
-    const lab = (pt, dx, dy, lines, anchor = "start") => {
-      const [px, py] = iso(...pt);
-      const t = gFloor.append("text").attr("text-anchor", anchor).attr("x", px + dx).attr("y", py + dy);
-      lines.forEach((ln, i) => t.append("tspan").attr("x", px + dx).attr("dy", i ? 17 : 0).attr("class", i ? "ol-t2" : "ol-th").text(ln));
-      gFloor.append("line").attr("stroke", "var(--ol-muted)").attr("stroke-width", 0.8).attr("x1", px).attr("y1", py).attr("x2", px + dx + (anchor === "end" ? 6 : -6)).attr("y2", py + dy - 4);
-    };
-    lab([COLS * C, 0, 0], 26, -70, ["128 routed experts", "tinted by how far a soup", "has moved their weights"]);
-    lab([0, ROWS * C, 0], -62, 70, ["8 read per token", "height is the routing weight"]);
+    // Key, in the corner the floor never reaches: at x > 500 its tiles are below y = 270.
+    const kx = 512;
+    const k1 = gFloor.append("g").attr("transform", `translate(${kx},30)`);
+    k1.append("rect").attr("class", "ol-fill c-v4").attr("width", 12).attr("height", 12).attr("y", -11).attr("rx", 2);
+    k1.append("text").attr("class", "ol-th").attr("x", 20).text("8 read per token");
+    k1.append("text").attr("class", "ol-t2").attr("x", 20).attr("y", 18).text("height is the routing weight");
+    const k2 = gFloor.append("g").attr("transform", `translate(${kx},78)`);
+    k2.append("rect").attr("width", 12).attr("height", 12).attr("y", -11).attr("rx", 2).style("fill", tint).attr("stroke", "var(--ol-rule)");
+    k2.append("text").attr("class", "ol-th").attr("x", 20).text("128 routed experts");
+    k2.append("text").attr("class", "ol-t2").attr("x", 20).attr("y", 18).text("tinted by how far the soup");
+    k2.append("text").attr("class", "ol-t2").attr("x", 20).attr("y", 35).text("has moved their weights");
     gFloor.append("text").attr("class", "ol-th").attr("x", 40).attr("y", 30).text("One feed-forward block, one token");
-    gFloor.append("text").attr("class", "ol-t2").attr("x", 40).attr("y", 50).text("Routing weights are drawn at random here; the tint follows the slider.");
+    gFloor.append("text").attr("class", "ol-t2").attr("x", 40).attr("y", 50).text("Routing weights are drawn at random; the tint follows the slider.");
     // The mix as a bar.
     const bx = 60;
     const bw = W - 120;
-    const by = H - 40;
+    const by = H - 36;
     gFloor.append("rect").attr("x", bx).attr("y", by).attr("width", bw).attr("height", 12).attr("rx", 3).attr("fill", "var(--ol-grid)").attr("stroke", "var(--ol-rule)");
     gFloor.append("rect").attr("class", "ol-fill c-v2").attr("x", bx).attr("y", by).attr("width", (bw * a) / 100).attr("height", 12).attr("rx", 3);
     gFloor.append("text").attr("class", "ol-t2").attr("x", bx).attr("y", by - 8).text(`expert weights = ${(a / 100).toFixed(3)} × fine-tuned + ${(1 - a / 100).toFixed(3)} × Base`);

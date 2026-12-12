@@ -977,3 +977,7 @@
 .ol-atlas-nav #TableOfContents li ul {
   margin: 0.45rem 0 0 0.9rem;
 }
+
+.ol-atlas-body a.gl {
+  text-decoration: none;
+}

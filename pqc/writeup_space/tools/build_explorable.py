@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from page_chrome import head, header, SHARE, FOOT, fig, MODEL
+from glossary import mark_terms, glossary_dl
 
 A = "index.html"
 SECTIONS = [
@@ -81,7 +82,7 @@ html = head(title, desc) + header("explorable") + f'''<main class="main">
       <nav id="TableOfContents"><ul>{toc}</ul></nav>
     </nav>
     <div class="ol-atlas-body">
-''' + "\n".join(body) + '''
+''' + mark_terms("\n".join(body), "index.html") + "\n" + glossary_dl(hidden=True) + '''
     </div>
   </div>
 </article>
