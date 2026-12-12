@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from page_chrome import head, header, SHARE, FOOT, fig, MODEL
+from page_chrome import head, header, SHARE, FOOT, fig, MODEL, ext_blank
 from glossary import mark_terms, glossary_dl, TERMS
 
 SPACE = str(HERE.parent)
@@ -268,5 +268,6 @@ html = head(title, desc) + header("writeup") + f'''<main class="main">
 </article>
 </main>
 ''' + FOOT
+html = ext_blank(html)
 open(f"{SPACE}/index.html", "w").write(html)
 print(words, "words,", minutes, "min,", len(html), "bytes")

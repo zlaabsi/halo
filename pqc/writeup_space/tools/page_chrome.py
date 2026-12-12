@@ -1,8 +1,18 @@
 """Head, header, footer and floating controls shared by the two pages,
 with the markup that Hugo and PaperMod emit on zlaabsi.github.io."""
-import json
-V = "20261212m"
+import json, re
+V = "20261212n"
 MODEL = "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
+
+
+def ext_blank(html):
+    """Open all external http(s) links in a new tab so HF Static Space's
+    cross-origin iframe never hits X-Frame-Options: DENY (blank white page)."""
+    return re.sub(
+        r'<a\s+((?:(?!target=)[^>])*?href="https?://[^"]+"(?:(?!target=)[^>])*)>',
+        r'<a \1 target="_blank" rel="noopener">',
+        html,
+    )
 
 MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
 SUN = ('<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>'
@@ -48,9 +58,10 @@ def header(active):
     lis = ""
     for href, text, key in items:
         cls = ' class="active"' if key == active else ""
-        lis += f'<li><a href="{href}" title="{text}"{cls}><span>{text}</span></a></li>'
+        ext = ' target="_blank" rel="noopener"' if href.startswith("http") else ""
+        lis += f'<li><a href="{href}" title="{text}"{cls}{ext}><span>{text}</span></a></li>'
     return (
-        '<body id="top">\n<header class="header"><nav class="nav"><div class="logo"><a href="https://zlaabsi.github.io/" title="Zakaria Laabsi">Zakaria Laabsi</a>'
+        '<body id="top">\n<header class="header"><nav class="nav"><div class="logo"><a href="https://zlaabsi.github.io/" title="Zakaria Laabsi" target="_blank" rel="noopener">Zakaria Laabsi</a>'
         '<div class="logo-switches"><button id="theme-toggle" title="Toggle theme" aria-label="Toggle theme">'
         f'<svg id="moon" {SVG} width="24" height="18" viewBox="0 0 24 24" {STROKE}>{MOON}</svg>'
         f'<svg id="sun" {SVG} width="24" height="18" viewBox="0 0 24 24" {STROKE}>{SUN}</svg>'
@@ -69,8 +80,8 @@ SHARE = (
 )
 
 FOOT = (
-    '<footer class="footer"><span>&copy; 2026 <a href="https://zlaabsi.github.io/">Zakaria Laabsi</a></span> ·\n'
-    '<span>Design and figure toolkit of <a href="https://zlaabsi.github.io/posts/olala-architecture/">zlaabsi.github.io</a></span></footer>\n'
+    '<footer class="footer"><span>&copy; 2026 <a href="https://zlaabsi.github.io/" target="_blank" rel="noopener">Zakaria Laabsi</a></span> ·\n'
+    '<span>Design and figure toolkit of <a href="https://zlaabsi.github.io/posts/olala-architecture/" target="_blank" rel="noopener">zlaabsi.github.io</a></span></footer>\n'
     f'<a href="#top" aria-label="go to top" title="Go to Top" class="top-link" id="top-link"><svg {SVG} viewBox="0 0 12 6" fill="currentColor"><path d="M12 6H0l6-6z"></path></svg></a>\n'
     '<button type="button" class="theme-toggle-float" id="theme-toggle-float" aria-label="Toggle theme" title="Toggle theme">\n'
     f'<svg class="is-moon" {SVG} viewBox="0 0 24 24" {STROKE}>{MOON}</svg>\n'

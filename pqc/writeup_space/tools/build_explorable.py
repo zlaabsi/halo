@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from page_chrome import head, header, SHARE, FOOT, fig, MODEL
+from page_chrome import head, header, SHARE, FOOT, fig, MODEL, ext_blank
 from glossary import mark_terms, glossary_dl
 
 A = "index.html"
@@ -88,5 +88,6 @@ html = head(title, desc) + header("explorable") + f'''<main class="main">
 </article>
 </main>
 ''' + FOOT
+html = ext_blank(html)
 (HERE.parent / "explorable.html").write_text(html)
 print(len(html))
