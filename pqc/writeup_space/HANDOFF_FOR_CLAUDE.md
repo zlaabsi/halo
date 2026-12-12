@@ -112,7 +112,9 @@ All verified numbers, narratives, and telemetry live in:
 
 ---
 
-## 5. Ideas for Olala-Grade Interactive Explorables
+## 5. Ideas for Olala-Grade Interactive Explorables *(Optional Suggestions Only)*
+
+> **Note for Claude Code:** The ideas below are **purely optional suggestions**, not a fixed spec. Keep whichever ones genuinely inspire a strong Olala-style explorable, replace them, or invent completely different interactive figures that better serve the technical story you want to tell from the ground-truth data in `pqc/results/`.
 
 To elevate this from a report into a memorable explorable essay:
 1. **Sparse-MoE Knowledge Split & Dual-Branch DPO Weight-Space Interpolation**: Show the real 25+ ablation Pareto landscape (MoE expert drift `0% → 27.5% → 55% → 100%` vs `PQC`, `CryptoBench`, `AICrypto MCQ`, `AICrypto CTF`, `General 400`) alongside the 2.5D isometric 128-expert routing mechanism.
