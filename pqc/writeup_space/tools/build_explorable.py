@@ -17,7 +17,7 @@ A = "index.html"
 SECTIONS = [
     ("the-whole-pipeline", "The whole pipeline",
      ["Four generations of post-training, from the base model to the checkpoint that is submitted. This is a lineage, so it is drawn flat: Base runs down the left as a rail, each lane ends in a checkpoint, and every block opens."],
-     [("pipeline", "The lineage of the five checkpoints. Solid arrows carry weights, dashed arrows carry rollouts that become the next dataset, and a violet dot marks every stage where White Circle scored the episodes.", ("#fig-pipeline", "the pipeline in context"))]),
+     [("pipeline", "The lineage of Base and the four generation checkpoints, V1 to V4. Solid arrows carry weights, dashed arrows carry rollouts that become the next dataset, and a violet dot marks every stage where White Circle scored the episodes.", ("#fig-pipeline", "the pipeline in context"))]),
     ("five-suites", "Five suites",
      ["The question behind the whole project: what does a gain on one benchmark cost on the others? One column per suite, one stem per checkpoint, rising or falling from the line that is Base."],
      [("suites", "Difference to Base, in points, on the five sealed suites. Select a checkpoint to read its profile; the panel gives the absolute values and the counts.", ("#1-five-suites-sealed-first", "§1 Five suites, sealed first"))]),
