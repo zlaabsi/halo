@@ -4,7 +4,7 @@
 # Usage:
 #   bash pqc/scripts/eval_model.sh <HF_MODEL_ID_OR_PATH> [OUT_DIR]
 # Example:
-#   bash pqc/scripts/eval_model.sh zlaabsi/gemma4-26b-a4b-pqc-grpo-v4-ckpt40-merged
+#   bash pqc/scripts/eval_model.sh zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier
 #   bash pqc/scripts/eval_model.sh google/gemma-4-26B-A4B-it
 set -euo pipefail
 

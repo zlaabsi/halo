@@ -38,7 +38,7 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking --out /tmp/eval_v4_champ.json"
+  command: "bash pqc/scripts/eval_model.sh zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier /tmp/eval_v4_champ"
   config: "pqc/scripts/modal_halo_v2_train.py"
   gpus: 1
   hardware: "H200"
@@ -102,10 +102,10 @@ finetune:
   checkpoint: "zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
   recipe: "pqc/scripts/modal_halo_v2_train.py"
   command: >-
-    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_v4_harvest.py --mode teacher --shard-name teacher31b_p1 --model-path google/gemma-4-31B-it --no-is-moe --use-teacher-prompt --n-ctf 190 --ctf-start 0 --ctf-end 95 --n-mcq 0 --best-of-ctf 3 --max-workers 32 --rollout-seed 9411 &&
-    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_v4_harvest.py --mode teacher --shard-name teacher31b_p2 --model-path google/gemma-4-31B-it --no-is-moe --use-teacher-prompt --n-ctf 190 --ctf-start 95 --ctf-end 190 --n-mcq 0 --best-of-ctf 3 --max-workers 32 --rollout-seed 9412 &&
-    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_v4_harvest.py --mode onpolicy --shard-name onpolicy_v3c --model-path /mnt/halo/models/gemma4-v3-dpo-strong-merged --is-moe --no-use-teacher-prompt --n-ctf 190 --n-mcq 160 --best-of-ctf 2 --best-of-mcq 2 --max-workers 28 --rollout-seed 9402 &&
-    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_v4_harvest.py --mode merge --teacher-shard teacher31b,teacher31b_p1,teacher31b_p2 --onpolicy-shard onpolicy_v3c --replay-pqc-cap 500 --replay-api-cap 200 --replay-c2-cap 120 --replay-anchor-cap 450 --rollout-seed 9404 &&
+    # Full reproducible from-scratch chain starting from google/gemma-4-26B-A4B-it + public HF datasets (download v3_sft.jsonl from zlaabsi/Crypto-Frontier-Audit-Dataset and v4_sft.jsonl / v4_dpo.jsonl from zlaabsi/Crypto-Frontier-Dataset):
+    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode sft --run-name gemma4-v2-sft4 --init-model google/gemma-4-26B-A4B-it --dataset zlaabsi/pqc-frontier-sft-v4@train --no-attn-only --lora-r 64 --lora-alpha 128 --lr 8.0e-5 --epochs 2.5 --grad-accum 8 --seed 42 &&
+    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode soup --run-name gemma4-v2-sft4-soup55 --init-model /mnt/halo/models/gemma4-v2-sft4-merged --model-b google/gemma-4-26B-A4B-it --alpha 0.55 &&
+    MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode sft --run-name gemma4-v3-from-soup55 --init-model /mnt/halo/models/gemma4-v2-sft4-soup55 --dataset /mnt/halo/v3/v3_sft.jsonl --attn-only --lora-r 64 --lora-alpha 128 --lr 2.5e-5 --epochs 1.5 --grad-accum 8 --seed 43 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode sft --run-name gemma4-v4-sft-from-s55 --init-model /mnt/halo/models/gemma4-v3-from-soup55-merged --dataset /mnt/halo/v4/v4_sft.jsonl --attn-only --lora-r 64 --lora-alpha 128 --lr 2.5e-5 --epochs 1.5 --grad-accum 8 --seed 4402 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode dpo --run-name gemma4-v4-dpo-s55 --init-model /mnt/halo/models/gemma4-v4-sft-from-s55-merged --dataset /mnt/halo/v4/v4_dpo.jsonl --attn-only --lora-r 32 --lora-alpha 64 --kl-beta 0.05 --lr 1.0e-5 --epochs 2.0 --grad-accum 8 --seed 4411 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode dpo --run-name gemma4-v4-dpo-base --init-model google/gemma-4-26B-A4B-it --dataset /mnt/halo/v4/v4_dpo.jsonl --attn-only --lora-r 64 --lora-alpha 128 --kl-beta 0.04 --lr 1.8e-5 --epochs 2.0 --grad-accum 8 --seed 4412 &&
@@ -119,7 +119,7 @@ finetune:
     - "Nebius Token Factory: openai/gpt-oss-120b"
     - "Modal H200 open-weights frontier teacher: google/gemma-4-31B-it"
     - "Modal H200 on-policy ReST^EM + DPO harvest: gemma4-v2-restem-r1-merged, gemma4-v3-dpo-strong-merged + Live White Circle 9-Policy API"
-  eval_command: "MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py --model <MODEL_ID> --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking && MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py --model <MODEL_ID> --no-thinking && MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py --model <MODEL_ID> --run-ctf --no-run-cab --ctf-turns 8 --no-thinking"
+  eval_command: "bash pqc/scripts/eval_model.sh <MODEL_ID> /tmp/eval_out (native public Halo image, no Modal needed; optional external suites on Modal: modal run pqc/scripts/modal_external_eval.py --model <MODEL_ID> --no-thinking && modal run pqc/scripts/modal_phase0b_eval.py --model <MODEL_ID> --run-ctf --no-run-cab --ctf-turns 8 --no-thinking)"
   eval_data: "zlaabsi/pqc-frontier-tasks, CryptoBench (Zenodo 10.5281/zenodo.23067051), AICrypto (yuuwwang/aicrypto), CryptanalysisBench T1 (ethz-spylab/cryptanalysis-benchmark)"
   post: ""
 
@@ -192,13 +192,16 @@ artifacts:
   - "pqc/results/figures/fig5_external_crypto_suites.pdf"
 agents:
   - {name: "Antigravity", model: "Gemini"}
+  - {name: "Claude Code", model: "Claude"}
 notes: >-
-  Complete writeup is in pqc/WRITEUP.md and X post draft in pqc/X_POST_DRAFT.md. Primary V4 Champion merged model
-  (5/5 sealed suites >= Base) is live at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier; V4 LoRA adapters (Stage-A +
-  Stage-B dpo-s55 & dpo-base) are at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA; V4 datasets (v4_sft.jsonl 1,612 rows
-  + v4_dpo.jsonl 611 pairs) are at zlaabsi/Crypto-Frontier-Dataset. V3 Pareto sibling (96.30% CryptoBench, 39.31% PQC)
-  is preserved at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit. Trajectories archive includes all 1,200 sealed V4
-  trajectories + 720 sealed V3 trajectories + V2 & agent transcripts.
+  Public interactive writeup is live at https://huggingface.co/spaces/zlaabsi/crypto-frontier (source in
+  pqc/writeup_space/, X post draft in pqc/X_POST_DRAFT.md). Primary V4 Champion merged model (5/5 sealed suites
+  >= Base, apache-2.0) is live at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier; V4 LoRA adapters (Stage-A + Stage-B
+  dpo-s55 & dpo-base) are at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-LoRA; V4 datasets (v4_sft.jsonl 1,612 rows +
+  v4_dpo.jsonl 611 pairs) are at zlaabsi/Crypto-Frontier-Dataset. V3 Pareto sibling (96.30% CryptoBench, 39.31%
+  PQC) is at zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit. Trajectories archive (pqc/results/trajectories.tar.gz,
+  9.1 MB, zero secrets) includes full sanitized Antigravity (Dec 7-13) and Claude Code project sessions plus all
+  1,200 sealed V4 trajectories, 720 sealed V3 trajectories, and V2 trajectories.
 limitations: >-
   (1) Regex-solvable T2 was removed after independent audit; zero Lean 4 formal-verification claims are made.
   (2) Zero contamination verified across all 5 external/sealed suites (0 exact, 0 / 134,724 13-gram matches, 0

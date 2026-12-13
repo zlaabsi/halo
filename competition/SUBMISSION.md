@@ -8,7 +8,7 @@
 - Reference row (optimization tracks): N/A
 - Best-use tracks: white-circle, nebius, modal
 - Team lead: @zlaabsi
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: competition
 
 ## What changed and why
 
@@ -42,15 +42,16 @@ Headline (**`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`**, Modal `1× H200`, vLLM 
 ## How to reproduce
 
 ```bash
-# 1. PQC-Frontier v2 frozen test (3 seeds) + General 400 (1x H200, ~28 min)
+# 1. Native public Halo image (no Modal account or secrets required; 1x H200, ~28 min)
+#    Verifies eval-freeze-v2 SHA-256 and runs PQC-Frontier v2 (3 seeds) + General 400 (T=0)
+bash pqc/scripts/eval_model.sh zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier /tmp/eval_v4_champ
+bash pqc/scripts/eval_model.sh google/gemma-4-26B-A4B-it /tmp/eval_base
+
+# 2. Optional serverless Modal equivalent + Sealed External Crypto Suites
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_vllm_eval.py \
   --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
-
-# 2. Sealed External Crypto Suites: CryptoBench (54) + AICrypto MCQ (135) (1x H200, ~5 min)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_external_eval.py \
   --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --no-thinking
-
-# 3. Sealed AICrypto Static CTF (74 executable tasks, 8 turns, 1x H200, ~18 min)
 MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py \
   --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --run-ctf --no-run-cab --ctf-turns 8 --no-thinking
 ```

@@ -1,6 +1,11 @@
-# PQC Frontier Agentic Post-Training Pipeline (`pqc/`)
+# Crypto-Frontier: Post-Quantum & Cryptography Post-Training Pipeline (`pqc/`)
 
-Built for the **White Circle Halo Competition** (`ft-gemma` + `white-circle`), post-training `google/gemma-4-26B-A4B-it` with **Halo 1.3.0** on strictly defensive, verifiable post-quantum cryptography (PQC) research, formal auditing, implementation debugging, and migration tasks.
+Built for the **White Circle Halo Competition** (`ft-gemma`, plus partner tracks `white-circle`, `nebius`, `modal`), post-training `google/gemma-4-26B-A4B-it` (`apache-2.0`) with **Halo 1.3.0** on defensive, deterministically verifiable post-quantum cryptography (PQC) and applied cryptanalysis tasks.
+
+- **Writeup & interactive figures:** https://huggingface.co/spaces/zlaabsi/crypto-frontier
+- **Submitted checkpoint (V4):** [`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`](https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier) (`apache-2.0`)
+- **V3 code-audit Pareto sibling:** [`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit`](https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit) (`apache-2.0`)
+- **Training datasets:** [`zlaabsi/Crypto-Frontier-Dataset`](https://huggingface.co/datasets/zlaabsi/Crypto-Frontier-Dataset) (`v4_sft.jsonl`, `v4_dpo.jsonl`), [`zlaabsi/Crypto-Frontier-Audit-Dataset`](https://huggingface.co/datasets/zlaabsi/Crypto-Frontier-Audit-Dataset), [`zlaabsi/pqc-frontier-sft-v4`](https://huggingface.co/datasets/zlaabsi/pqc-frontier-sft-v4), [`zlaabsi/crypto-frontier-restem-v2`](https://huggingface.co/datasets/zlaabsi/crypto-frontier-restem-v2), [`zlaabsi/pqc-frontier-tasks`](https://huggingface.co/datasets/zlaabsi/pqc-frontier-tasks)
 
 All separable code, scripts, task generators, verifiers, and configs under `pqc/` are licensed under **Apache-2.0** (`pqc/LICENSE`). Third-party vendored materials are documented with exact pinned commits and licenses in `pqc/third_party/NOTICE` and `pqc/sources/SOURCES.md`.
 
@@ -10,39 +15,45 @@ All separable code, scripts, task generators, verifiers, and configs under `pqc/
 PYTHONPATH=. python3 -m pytest -v pqc/tests/
 ```
 
-## Deterministic Task Generation & Contamination Check
+## Single-Command Evaluation (Native Halo Image, No Modal Required)
+
+Runs directly inside the public Halo image (`halo:vllm-0.32.0-1.3.0`) on `1× H200` (or against an existing `VLLM_SERVER_URL`), verifying the frozen `eval-freeze-v2` SHA-256 and scoring all 3 evaluation seeds (`1, 2, 3`) plus the 400-item General Retention Bench (`IFEval` + `MATH-500` + `MMLU-Pro`, `T=0`):
 
 ```bash
-# Generate train / val / test / fresh splits
-PYTHONPATH=. python3 -m pqc.pqc_tasks.generate --split train --n 2400 --gen_seed 42 --out /tmp/train.jsonl
-PYTHONPATH=. python3 -m pqc.pqc_tasks.generate --split test  --n 240  --gen_seed 101 --out /tmp/test.jsonl
-PYTHONPATH=. python3 -m pqc.pqc_tasks.generate --split fresh --n 240  --gen_seed 1001 --out /tmp/fresh.jsonl
+# Score V4 Champion
+bash pqc/scripts/eval_model.sh zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier /tmp/eval_v4
 
-# Exact + 5-gram Jaccard contamination check
-PYTHONPATH=. python3 pqc/scripts/dedup_check.py --train /tmp/train.jsonl --eval /tmp/test.jsonl
-PYTHONPATH=. python3 pqc/scripts/dedup_check.py --train /tmp/train.jsonl --eval /tmp/fresh.jsonl
+# Score Base model
+bash pqc/scripts/eval_model.sh google/gemma-4-26B-A4B-it /tmp/eval_base
 ```
 
-## Evaluation (vLLM, `VLLM_SERVER_URL` preferred)
+Single-seed / fresh-split evaluation helper (`VLLM_SERVER_URL` optional):
 
 ```bash
-VLLM_SERVER_URL=http://127.0.0.1:8000/v1 \
-  bash pqc/eval/eval.sh --model <hf_id_or_path> --seed 1 --split test --out /tmp/pqc_eval
+bash pqc/eval/eval.sh --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier --split fresh --fresh_seed 1001 --seed 1 --out /tmp/eval_fresh1001
 ```
 
-## Task Families (T1–T4)
+## Task Families (`eval-freeze-v2`: T1, T3, T4)
 
-- **T1 (`T1_lattice_audit`)**: Concrete Core-SVP / Paper 1 galactic quantum cost auditing, toy-dimension LLL weak-noise diagnostics, and cyclotomic Galois automorphism symmetry checks.
-- **T2 (`T2_formal_audit`)**: Formal proof/reduction auditing derived from all 385 Lean 4 theorem statements in `anthropics/formal-math/lattices` (Apache-2.0), checking axioms (`propext`, `Classical.choice`, `Quot.sound`), hypotheses, bounds, and executable counterexamples.
-- **T3 (`T3_mlkem_debug`)**: Agentic FIPS 203 ML-KEM (512/768/1024) & RFC 10024 `X25519MLKEM768` / X-Wing implementation and debugging graded host-side against hidden NIST ACVP and C2SP/CCTV vectors.
-- **T4 (`T4_protocol_migration`)**: Post-quantum transition & hardening audits (NIST IR 8547, SP 800-227, RFC 10024, CIRG Statement 1) with deterministic diff rule verification.
+Following an independent pre-training audit, the earlier T2 split was removed from the benchmark and excluded from all headline numbers (no formal-verification / Lean 4 claims are made). The frozen `eval-freeze-v2` suite evaluates three verifiable defensive families across 240 tasks:
 
-## Frozen Evaluation Splits (`eval-freeze-v1`)
+- **T1 (`T1_lattice_audit`, 80 items):** Balanced vulnerable/safe lattice-parameter audits (Core-SVP / primal & dual hardness, toy-dimension LLL weak-noise diagnostics, cyclotomic Galois automorphism symmetry). Shares task templates with training and tests out-of-distribution parameter generalization.
+- **T3 (`T3_mlkem_debug`, 100 items, 0-overlap):** Agentic FIPS 203 ML-KEM (512/768/1024) & RFC 10024 `X25519MLKEM768` / X-Wing debugging and implementation graded host-side against hidden NIST ACVP and C2SP/CCTV test vectors.
+- **T4 (`T4_protocol_migration`, 60 items, 0-overlap):** Post-quantum protocol transition & hardening audits (NIST IR 8547, SP 800-227, RFC 10024, CIRG Statement 1) with deterministic rule verification.
 
-| Split | Items | `gen_seed` | SHA-256 | Contamination vs `train` |
-| --- | ---: | ---: | --- | --- |
-| `pqc/data/test.jsonl` | 240 | 101 | `a5988cdb324e0695b91304ffa0fa5f53a741319d3b0ca263623e094e5af3ab15` | 0 exact, 0 near ≥ 0.8 (`max_jaccard=0.7867`) |
-| `train.jsonl` | 2,400 | 42 | `4f34dd69dd7b411bdac58ddb5d39c965ee064d2c039819ee51e1a11f3d35c727` | — |
-| `val.jsonl` | 200 | 77 | `ee7715c538432fb15f80506237d4f67a642b421b83b9141e97044f0a3ad612fd` | 0 exact, 0 near ≥ 0.8 (`max_jaccard=0.7867`) |
-| `fresh_1001.jsonl` | 240 | 1001 | `e268b749599c9678fa6a0c0279eeab0bf4af7e38501b39fd22ac69046ecd3172` | 0 exact, 0 near ≥ 0.8 (`max_jaccard=0.7867`) |
-| `fresh_1002.jsonl` | 240 | 1002 | `596a2259682c144541f8c9e66e818c1bf4f950ee23e97601a8e9cd875cb175d6` | 0 exact, 0 near ≥ 0.8 (`max_jaccard=0.7867`) |
+## Frozen Evaluation Split (`eval-freeze-v2`) & External Sealed Suites
+
+| Suite | Items | `gen_seed` / Source | Integrity & Contamination |
+| --- | ---: | --- | --- |
+| `pqc/data/test.jsonl` | 240 | `gen_seed=101` (`eval-freeze-v2`) | SHA-256 `e66857d73f44e60e9afa490b71cdc786aa757148655bc7dbfa8f47ed97831167` |
+| `fresh_1001` / `fresh_1002` | 240 each | `gen_seed=1001` / `1002` | Generated dynamically by `python3 -m pqc.pqc_tasks.generate` |
+| CryptoBench | 54 | Zenodo `23067051` | 0 exact, 0 / 134,724 13-gram overlaps |
+| AICrypto MCQ & Static CTF | 135 / 74 | `yuuwwang/aicrypto` (`arXiv:2507.09580`) | 0 exact, 0 / 134,724 13-gram overlaps |
+| CryptanalysisBench T1 | 49 | `ethz-spylab/cryptanalysis-benchmark` | 0 scheme leaks |
+| General 400 | 400 | IFEval (100) + MATH-500 (150) + MMLU-Pro (150) | 0 exact, 0 / 134,724 13-gram overlaps |
+
+Deterministic contamination verification:
+
+```bash
+PYTHONPATH=. python3 pqc/scripts/dedup_check.py --train <train.jsonl> --eval pqc/data/test.jsonl
+```
