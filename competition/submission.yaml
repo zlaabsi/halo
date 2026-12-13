@@ -102,7 +102,6 @@ finetune:
   checkpoint: "zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
   recipe: "pqc/scripts/modal_halo_v2_train.py"
   command: >-
-    # Full reproducible from-scratch chain starting from google/gemma-4-26B-A4B-it + public HF datasets (download v3_sft.jsonl from zlaabsi/Crypto-Frontier-Audit-Dataset and v4_sft.jsonl / v4_dpo.jsonl from zlaabsi/Crypto-Frontier-Dataset):
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode sft --run-name gemma4-v2-sft4 --init-model google/gemma-4-26B-A4B-it --dataset zlaabsi/pqc-frontier-sft-v4@train --no-attn-only --lora-r 64 --lora-alpha 128 --lr 8.0e-5 --epochs 2.5 --grad-accum 8 --seed 42 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode soup --run-name gemma4-v2-sft4-soup55 --init-model /mnt/halo/models/gemma4-v2-sft4-merged --model-b google/gemma-4-26B-A4B-it --alpha 0.55 &&
     MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_halo_v2_train.py --mode sft --run-name gemma4-v3-from-soup55 --init-model /mnt/halo/models/gemma4-v2-sft4-soup55 --dataset /mnt/halo/v3/v3_sft.jsonl --attn-only --lora-r 64 --lora-alpha 128 --lr 2.5e-5 --epochs 1.5 --grad-accum 8 --seed 43 &&
@@ -120,7 +119,7 @@ finetune:
     - "Nebius Token Factory: Qwen/Qwen3.8-27B"
     - "Modal H200 open-weights frontier teacher: google/gemma-4-31B-it"
     - "Modal H200 on-policy ReST^EM + DPO harvest: gemma4-v2-restem-r1-merged, gemma4-v3-dpo-strong-merged + Live White Circle 9-Policy API"
-  eval_command: "bash pqc/scripts/eval_model.sh <MODEL_ID> /tmp/eval_out (native public Halo image, no Modal needed; optional external suites on Modal: modal run pqc/scripts/modal_external_eval.py --model <MODEL_ID> --no-thinking && modal run pqc/scripts/modal_phase0b_eval.py --model <MODEL_ID> --run-ctf --no-run-cab --ctf-turns 8 --no-thinking)"
+  eval_command: "bash pqc/scripts/eval_model.sh <MODEL_ID> /tmp/eval_out"
   eval_data: "zlaabsi/pqc-frontier-tasks, CryptoBench (Zenodo 10.5281/zenodo.23067051), AICrypto (yuuwwang/aicrypto), CryptanalysisBench T1 (ethz-spylab/cryptanalysis-benchmark)"
   post: ""
 
@@ -138,7 +137,7 @@ partner:
     Native DPO training, CPU-only streaming merges and model soups, 1x H200 vLLM dual-engine ReST^EM/DPO rollouts
     across 5 verifiable sandboxes, Volume v2 checkpoint sharing, and complete 5-suite sealed evaluations); Nebius
     Token Factory (100% open-weights multi-teacher synthesis across nemotron-3-super-120b-a12b, DeepSeek-V4.1-Flash,
-    DeepSeek-V4-Pro, gpt-oss-120b, and Nemotron-3-Ultra-550b); Lovable (hosts the companion app Crypto-Frontier
+    DeepSeek-V4-Pro, Qwen/Qwen3.8-27B, and gpt-oss-120b, plus Nemotron-3-Ultra-550b in the dropped SFT v3 ablation); Lovable (hosts the companion app Crypto-Frontier
     Workbench at https://crypto-frontier-workbench.lovable.app, source at
     https://github.com/zlaabsi/crypto-frontier-workbench (Apache-2.0), built with Lovable's agent through its MCP server:
     a Trace Arena, a DPO pair explorer and a Halo config builder over five JSON files derived from pqc/results;
@@ -216,3 +215,5 @@ limitations: >-
   specialized Pareto peak on PQC (39.31%) and CryptoBench (96.30% / 5x lower FPR). (4) On CryptanalysisBench T1
   (49 full C+FastAPI research cryptosystems, 35-turn cap), V3 compiles 49/49 schemes and produces live graded
   /app/attack.sh scripts on 3/49 schemes (vs 0/49 Base) but remains at 0/49 end-to-end passes within 35 turns.
+extra:
+  model: "google/gemma-4-26B-A4B-it"

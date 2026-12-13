@@ -13,7 +13,7 @@ This log records every dataset build, independent audit finding and remediation,
 - `usnistgov/ACVP-Server` @ `c719d09ba78c58c8a2083f0967c23fafb2e088bc` (Public Domain; 240 official FIPS 203 ML-KEM Final vectors)
 - `C2SP/CCTV` @ `b88c4b206254ac543df240097e0f1fcc6a664821` (CC0; ML-KEM intermediate/modulus/strcmp/unluckysample edge vectors)
 - `OpenAssistant/oasst1` (Apache-2.0) and `openai/gsm8k` (MIT) for human-authored / open-license SFT v2 general-capability retention mix (zero ChatGPT / UltraChat outputs).
-- `TIGER-Lab/MMLU-Pro` (Apache-2.0), `HuggingFaceH4/MATH-500` (MIT), `google/IFEval` (Apache-2.0) for the 400-item deterministic (`T = 0`) general-capability retention benchmark.
+- `TIGER-Lab/MMLU-Pro` (MIT), `HuggingFaceH4/MATH-500` (MIT), `google/IFEval` (Apache-2.0) for the 400-item deterministic (`T = 0`) general-capability retention benchmark.
 
 ## 3. Independent Pre-GRPO Audit & v2 Remediation (`eval-freeze-v2`)
 Before launching the main GRPO runs, an independent read-only audit of our v1 benchmark, sandbox, and SFT dataset identified 10 methodological and security flaws. All 10 were resolved before running v2 SFT and GRPO:
