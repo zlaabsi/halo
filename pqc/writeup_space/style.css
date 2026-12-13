@@ -612,6 +612,21 @@ blockquote,
   }
 }
 
+@media (max-width: 480px) {
+  /* MathJax sizes a formula a little above the text; on a phone the text size keeps the displays inside the column. */
+  .post-content mjx-container[jax="CHTML"][display="true"] {
+    font-size: 100% !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .post-content table.prose th,
+  .post-content table.prose td {
+    padding-right: 6px;
+    font-size: 0.9em;
+  }
+}
+
 .post-content code {
   margin: auto 4px;
   line-height: 1.5;
@@ -656,7 +671,9 @@ pre {
 }
 
 .post-content mjx-container[jax="CHTML"][display="true"] {
-  margin: 1.2rem 0;
+  /* Room under the formula for the scrollbar of one that is wider than a phone. */
+  margin: 1.2rem 0 calc(1.2rem - 10px);
+  padding-bottom: 10px;
 }
 
 .footnotes {
