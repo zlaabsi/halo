@@ -604,6 +604,17 @@ blockquote,
   padding-right: 0;
 }
 
+/* Publisher marks beside a model name. The white ground keeps a black mark readable on the dark theme. */
+.post-content table.prose .pub-logo {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: -3px;
+  border-radius: 4px;
+  background: #fff;
+}
+
 /* The logo sits above the name: the first column is too narrow to hold both on one line for every platform. */
 .post-content table.platforms .pl-logo {
   display: block;

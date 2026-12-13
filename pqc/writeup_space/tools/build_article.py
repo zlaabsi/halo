@@ -243,12 +243,12 @@ para("What this project takes from others, with the version where the source has
 h3("teacher-models", "Teacher models")
 HFM = "https://huggingface.co"
 P(f"""<table class="prose"><thead><tr><th>Model, as served</th><th>Licence</th><th>Served by</th><th>Rows in SFT v4</th></tr></thead><tbody>
-<tr><td><a href="{HFM}/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16">nvidia/<wbr>nemotron-3-super-120b-a12b</a></td><td>NVIDIA Nemotron Open Model License</td><td>Nebius</td><td>{by_model['nemotron']}</td></tr>
-<tr><td><a href="{HFM}/deepseek-ai/DeepSeek-V4.1-Flash-1017">deepseek-ai/<wbr>DeepSeek-V4.1-Flash-1017</a>, fast endpoint</td><td>MIT</td><td>Nebius</td><td>{by_model['flash']}</td></tr>
-<tr><td><a href="{HFM}/deepseek-ai/DeepSeek-V4-Pro-0813">deepseek-ai/<wbr>DeepSeek-V4-Pro-0813</a></td><td>MIT</td><td>Nebius</td><td>{by_model['pro']}</td></tr>
-<tr><td><a href="{HFM}/Qwen/Qwen3.8-27B">Qwen/<wbr>Qwen3.8-27B</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['qwen']}</td></tr>
-<tr><td><a href="{HFM}/openai/gpt-oss-120b">openai/<wbr>gpt-oss-120b</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['oss']}</td></tr>
-<tr><td><a href="{HFM}/google/gemma-4-31B-it">google/<wbr>gemma-4-31B-it</a></td><td>Apache-2.0</td><td>Modal, vLLM</td><td>{dense_rows}</td></tr>
+<tr><td><img class="pub-logo" src="logos/nvidia.webp" alt="" width="18" height="18"><a href="{HFM}/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16">nvidia/<wbr>nemotron-3-super-120b-a12b</a></td><td>NVIDIA Nemotron Open Model License</td><td>Nebius</td><td>{by_model['nemotron']}</td></tr>
+<tr><td><img class="pub-logo" src="logos/deepseek.webp" alt="" width="18" height="18"><a href="{HFM}/deepseek-ai/DeepSeek-V4.1-Flash-1017">deepseek-ai/<wbr>DeepSeek-V4.1-Flash-1017</a>, fast endpoint</td><td>MIT</td><td>Nebius</td><td>{by_model['flash']}</td></tr>
+<tr><td><img class="pub-logo" src="logos/deepseek.webp" alt="" width="18" height="18"><a href="{HFM}/deepseek-ai/DeepSeek-V4-Pro-0813">deepseek-ai/<wbr>DeepSeek-V4-Pro-0813</a></td><td>MIT</td><td>Nebius</td><td>{by_model['pro']}</td></tr>
+<tr><td><img class="pub-logo" src="logos/qwen.webp" alt="" width="18" height="18"><a href="{HFM}/Qwen/Qwen3.8-27B">Qwen/<wbr>Qwen3.8-27B</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['qwen']}</td></tr>
+<tr><td><img class="pub-logo" src="logos/openai.webp" alt="" width="18" height="18"><a href="{HFM}/openai/gpt-oss-120b">openai/<wbr>gpt-oss-120b</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['oss']}</td></tr>
+<tr><td><img class="pub-logo" src="logos/google.webp" alt="" width="18" height="18"><a href="{HFM}/google/gemma-4-31B-it">google/<wbr>gemma-4-31B-it</a></td><td>Apache-2.0</td><td>Modal, vLLM</td><td>{dense_rows}</td></tr>
 </tbody></table>""")
 para(f"The dense Gemma counts for more than its {dense_rows} rows suggest. It is the second engine of the harvests: 470 verified episodes and 186 preference pairs in the third generation, and the 123 blind cryptanalysis instances of the fourth. The other engine is the project's own checkpoints, V2 and then V3. A seventh model, Nemotron 3 Ultra, under the OpenMDW 1.1 licence, wrote part of the batch of long trajectories that section 4 reports as dropped; it is not among the teachers of SFT v4.")
 h3("data-code-and-benchmarks", "Data, code and benchmarks")
@@ -269,7 +269,7 @@ P(f"""<table class="prose"><thead><tr><th>Material</th><th>Version</th><th>Licen
 <tr><td><a href="{HFM}/datasets/HuggingFaceH4/MATH-500">HuggingFaceH4/<wbr>MATH-500</a></td><td>150 items</td><td>none on its card; a subset of <a href="{GH}/openai/prm800k">openai/<wbr>prm800k</a>, MIT</td><td>General 400</td></tr>
 <tr><td><a href="{HFM}/datasets/TIGER-Lab/MMLU-Pro">TIGER-Lab/<wbr>MMLU-Pro</a></td><td>150 items</td><td>MIT</td><td>General 400</td></tr>
 </tbody></table>""")
-para("This page draws its figures with D3 7.9.0 (ISC), letters them in Source Serif 4 (SIL Open Font License) and sets its formulas with MathJax 3 (Apache-2.0). The logos in the table of platforms are the marks of their owners, taken from their own sites and used only to name them.")
+para("This page draws its figures with D3 7.9.0 (ISC), letters them in Source Serif 4 (SIL Open Font License) and sets its formulas with MathJax 3 (Apache-2.0). The logos in the table of platforms and in the table of teacher models are the marks of their owners, taken from their own sites or from their Hugging Face organisation pages, and used only to name them.")
 
 h2("reproducing-the-numbers", "Reproducing the numbers")
 para(f"The command of the submission scores a model on the frozen PQC test split, over the three evaluation seeds, and on General 400. It runs in the public Halo image on one H200 and asks for no account on any platform. Its script, {code('eval_model.sh')}, checks the SHA-256 of the test split, starts a vLLM server with the plain Gemma 4 chat template, runs the two evaluations and writes each seed and their aggregate to the output folder. The second line is the same measurement for Base.")
