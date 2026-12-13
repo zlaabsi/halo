@@ -5,7 +5,7 @@ schema: 1
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
 track: "ft-gemma"
-partner_tracks: ["white-circle", "nebius", "modal"]
+partner_tracks: ["white-circle", "nebius", "modal", "lovable"]
 title: "Crypto-Frontier: Post-training a sparse MoE for cryptography, and measuring every regression"
 description: >-
   Post-trained google/gemma-4-26B-A4B-it (26B total / 4B active MoE) in White Circle Halo 1.3.0 to build a
@@ -138,7 +138,10 @@ partner:
     Native DPO training, CPU-only streaming merges and model soups, 1x H200 vLLM dual-engine ReST^EM/DPO rollouts
     across 5 verifiable sandboxes, Volume v2 checkpoint sharing, and complete 5-suite sealed evaluations); Nebius
     Token Factory (100% open-weights multi-teacher synthesis across nemotron-3-super-120b-a12b, DeepSeek-V4.1-Flash,
-    DeepSeek-V4-Pro, gpt-oss-120b, and Nemotron-3-Ultra-550b).
+    DeepSeek-V4-Pro, gpt-oss-120b, and Nemotron-3-Ultra-550b); Lovable (hosts the companion app Crypto-Frontier
+    Workbench at https://crypto-frontier-workbench.lovable.app, built with Lovable's agent through its MCP server:
+    a Trace Arena, a DPO pair explorer and a Halo config builder over five JSON files derived from pqc/results;
+    nothing was trained or evaluated there).
   url: "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
   video: ""
 

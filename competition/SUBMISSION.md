@@ -6,7 +6,7 @@
 - Model: google/gemma-4-26B-A4B-it
 - Category (optimization tracks): N/A
 - Reference row (optimization tracks): N/A
-- Best-use tracks: white-circle, nebius, modal
+- Best-use tracks: white-circle, nebius, modal, lovable (companion app: https://crypto-frontier-workbench.lovable.app)
 - Team lead: @zlaabsi
 - Branch of the public fork that holds the final code: competition
 
