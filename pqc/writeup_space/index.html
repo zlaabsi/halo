@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap">
-<link rel="stylesheet" href="style.css?v=20261213k">
-<link rel="stylesheet" href="figures.css?v=20261213k">
+<link rel="stylesheet" href="style.css?v=20261213l">
+<link rel="stylesheet" href="figures.css?v=20261213l">
 <script>MathJax={tex:{inlineMath:[["$","$"],["\\(","\\)"]],displayMath:[["$$","$$"],["\\[","\\]"]],processEscapes:true,processEnvironments:true},options:{skipHtmlTags:["script","noscript","style","textarea","pre","code"]}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-<script type="module" async src="js/index.js?v=20261213k"></script>
+<script type="module" async src="js/index.js?v=20261213l"></script>
 <noscript><style>#theme-toggle,.top-link{display:none}</style></noscript>
 </head>
 <body id="top">
@@ -212,7 +212,7 @@ $$\theta_{\text{V4}} = \tfrac{1}{2}\,\theta_A + \tfrac{1}{2}\,\theta_B .$$
 <tr><td><strong>Modal</strong></td><td>Compute for the second, third and fourth generations. Training with Halo's <code><a class="src" href="https://github.com/zlaabsi/halo/blob/competition/scripts/training/sft.py" target="_blank" rel="noopener">sft.py</a></code>, its offline GRPO and its <code><a class="src" href="https://github.com/zlaabsi/halo/blob/competition/scripts/training/preference/dpo.py" target="_blank" rel="noopener">preference/dpo.py</a></code> on two H200. Rollouts, the dense teacher and the evaluations on one H200, with Halo's vLLM image. Merges and weight <a class="gl" href="#gl-soup" data-gl="soup">soups</a> on CPU. One shared volume for the checkpoints.</td><td>The 28 checkpoints of the ablation matrix of section 3.1, trained or averaged there and evaluated there. Its three evaluation commands, given further down: about 28, 5 and 18 minutes on one H200.</td></tr>
 <tr><td><strong>Token Factory by Nebius</strong></td><td>Inference for the teacher models, through its OpenAI-compatible API. Five open-weights models wrote teacher rows of the supervised sets.</td><td>1,209 of the 2,534 rows of the <a class="gl" href="#gl-sft" data-gl="sft">SFT</a> v4 set, 47.7%. The count per model is in the next section.</td></tr>
 <tr><td><strong>Hugging Face</strong></td><td>Jobs, on H200, for the first generation: its supervised fine-tunes, its online GRPO runs, both runs of the guardrail experiment and their evaluations, with the evaluation of Base. The Hub for everything that is released.</td><td>23 job identifiers recorded in the experiment log. Four model repositories, five datasets and this Space.</td></tr>
-<tr><td><strong>Lovable</strong></td><td>Hosting for the companion app of this writeup, the <a href="https://crypto-frontier-workbench.lovable.app" target="_blank" rel="noopener">Crypto-Frontier Workbench</a>: a Trace Arena that puts the checkpoints side by side on the same test items, an explorer of the preference pairs, and a builder that gives the recorded command of each training stage. The app was built with Lovable's agent, driven from Claude Code through Lovable's MCP server.</td><td>One project, five prompts, four pages. Its numbers are read from five JSON files derived from the result files of this repository and from the released dataset. Nothing was trained or evaluated there.</td></tr>
+<tr><td><strong>Lovable</strong></td><td>Hosting for the companion app of this writeup, the <a href="https://crypto-frontier-workbench.lovable.app" target="_blank" rel="noopener">Crypto-Frontier Workbench</a>: a Trace Arena that puts the checkpoints side by side on the same test items, an explorer of the preference pairs, and a builder that gives the recorded command of each training stage. The app was built with Lovable's agent, driven from Claude Code through Lovable's MCP server. Its source is public, at <a href="https://github.com/zlaabsi/crypto-frontier-workbench" target="_blank" rel="noopener">zlaabsi/<wbr>crypto-frontier-workbench</a>, under Apache-2.0.</td><td>One project, five prompts, four pages. Its numbers are read from five JSON files derived from the result files of this repository and from the released dataset. Nothing was trained or evaluated there.</td></tr>
 </tbody></table>
 <h2 id="third-party-materials">Third-party materials</h2>
 <p>What this project takes from others, with the version where the source has one and the licence its publisher states.</p>
@@ -288,7 +288,7 @@ modal run pqc/scripts/modal_phase0b_eval.py \
 <svg class="is-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
 <svg class="is-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
 </button>
-<script src="js/page.js?v=20261213k"></script>
-<script src="js/glossary.js?v=20261213k"></script>
+<script src="js/page.js?v=20261213l"></script>
+<script src="js/glossary.js?v=20261213l"></script>
 </body>
 </html>

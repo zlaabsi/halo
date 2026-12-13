@@ -139,7 +139,8 @@ partner:
     across 5 verifiable sandboxes, Volume v2 checkpoint sharing, and complete 5-suite sealed evaluations); Nebius
     Token Factory (100% open-weights multi-teacher synthesis across nemotron-3-super-120b-a12b, DeepSeek-V4.1-Flash,
     DeepSeek-V4-Pro, gpt-oss-120b, and Nemotron-3-Ultra-550b); Lovable (hosts the companion app Crypto-Frontier
-    Workbench at https://crypto-frontier-workbench.lovable.app, built with Lovable's agent through its MCP server:
+    Workbench at https://crypto-frontier-workbench.lovable.app, source at
+    https://github.com/zlaabsi/crypto-frontier-workbench (Apache-2.0), built with Lovable's agent through its MCP server:
     a Trace Arena, a DPO pair explorer and a Halo config builder over five JSON files derived from pqc/results;
     nothing was trained or evaluated there).
   url: "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
