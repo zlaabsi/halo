@@ -61,9 +61,9 @@ MODAL_IMAGE_BUILDER_VERSION=2025.06 modal run pqc/scripts/modal_phase0b_eval.py 
 - `https://github.com/usnistgov/ACVP-Server` (`c719d09ba78c58c8a2083f0967c23fafb2e088bc`, Public Domain)
 - `https://github.com/C2SP/CCTV` (`b88c4b206254ac543df240097e0f1fcc6a664821`, CC0-1.0)
 - `https://zenodo.org/records/23067051` (CryptoBench Python Crypto-API Misuse Benchmark)
-- `https://github.com/yuuwwang/aicrypto` (AICrypto MCQ & Static CTF, arXiv:2507.09580)
+- `https://huggingface.co/datasets/yuuwwang/aicrypto` (AICrypto MCQ & Static CTF, arXiv:2507.09580, MIT)
 - `https://github.com/ethz-spylab/cryptanalysis-benchmark` (CryptanalysisBench T1)
-- `https://huggingface.co/datasets/OpenAssistant/oasst1` (Apache-2.0), `openai/gsm8k` (MIT), `TIGER-Lab/MMLU-Pro` (Apache-2.0), `HuggingFaceH4/MATH-500` (MIT), `google/IFEval` (Apache-2.0)
+- `https://huggingface.co/datasets/OpenAssistant/oasst1` (Apache-2.0), `openai/gsm8k` (MIT), `TIGER-Lab/MMLU-Pro` (MIT), `HuggingFaceH4/MATH-500` (MIT), `google/IFEval` (Apache-2.0)
 
 ## Limits
 
