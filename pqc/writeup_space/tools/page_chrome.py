@@ -1,7 +1,7 @@
 """Head, header, footer and floating controls shared by the two pages,
 with the markup that Hugo and PaperMod emit on zlaabsi.github.io."""
 import json, re
-V = "20261213o"
+V = "20261213p"
 MODEL = "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
 
 
@@ -54,7 +54,7 @@ def head(title, desc):
 
 
 def header(active):
-    items = [("index.html", "Writeup", "writeup"), ("explorable.html", "Explorable", "explorable"), (MODEL, "Model", "model"), ("https://zlaabsi.github.io/posts/", "Blog", "blog")]
+    items = [("index.html", "Writeup", "writeup"), ("explorable.html", "Explorable", "explorable"), ("https://crypto-frontier-workbench.lovable.app", "Workbench", "workbench"), (MODEL, "Model", "model"), ("https://zlaabsi.github.io/posts/", "Blog", "blog")]
     lis = ""
     for href, text, key in items:
         cls = ' class="active"' if key == active else ""
