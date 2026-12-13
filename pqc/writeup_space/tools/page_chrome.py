@@ -1,7 +1,7 @@
 """Head, header, footer and floating controls shared by the two pages,
 with the markup that Hugo and PaperMod emit on zlaabsi.github.io."""
 import json, re
-V = "20261212p"
+V = "20261213e"
 MODEL = "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
 
 

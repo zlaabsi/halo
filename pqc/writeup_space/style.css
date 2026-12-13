@@ -591,6 +591,27 @@ blockquote,
   text-align: center;
 }
 
+/* Tables whose cells hold sentences are read from the left and from the top. */
+.post-content table.prose th,
+.post-content table.prose td {
+  padding: 9px 14px 9px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.post-content table.prose th:last-child,
+.post-content table.prose td:last-child {
+  padding-right: 0;
+}
+
+@media (max-width: 480px) {
+  .post-content table.prose th,
+  .post-content table.prose td {
+    padding-right: 8px;
+    font-size: 0.94em;
+  }
+}
+
 .post-content code {
   margin: auto 4px;
   line-height: 1.5;

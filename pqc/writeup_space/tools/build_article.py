@@ -38,7 +38,7 @@ FN = [
  ("gemma", '<a href="https://huggingface.co/google/gemma-4-26B-A4B-it">google/gemma-4-26B-A4B-it</a>. The parameter counts and the routing, 8 of 128 experts per token, are those of the competition track description.'),
  ("fips", 'NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final"><em>FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</em></a>, 2024. Hidden vectors come from <a href="https://github.com/usnistgov/ACVP-Server">usnistgov/ACVP-Server</a> and <a href="https://github.com/C2SP/CCTV">C2SP/CCTV</a>, at the commits pinned in the submission.'),
  ("cb", '<em>CryptoBench</em>, a Python crypto-API misuse benchmark, <a href="https://zenodo.org/records/23067051">Zenodo record 23067051</a>.'),
- ("aicrypto", 'Wang et al., <em>AICrypto</em>, <a href="https://arxiv.org/abs/2507.09580">arXiv:2507.09580</a>, with its multiple-choice and static CTF sets from <a href="https://github.com/yuuwwang/aicrypto">yuuwwang/aicrypto</a>.'),
+ ("aicrypto", 'Wang et al., <em>AICrypto</em>, <a href="https://arxiv.org/abs/2507.09580">arXiv:2507.09580</a>, with its multiple-choice and static CTF sets from the dataset <a href="https://huggingface.co/datasets/yuuwwang/aicrypto">yuuwwang/aicrypto</a>.'),
  ("cab", '<em>CryptanalysisBench</em>, tier T1, from <a href="https://github.com/ethz-spylab/cryptanalysis-benchmark">ethz-spylab/cryptanalysis-benchmark</a>.'),
  ("soup", 'Wortsman et al., <em>Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time</em>, 2022.'),
  ("restem", 'Singh et al., <em>Beyond human data: scaling self-training for problem-solving with language models</em>, 2023, which names the expectation-maximisation form of reward-ranked self-training.'),
@@ -196,11 +196,67 @@ P(f"""<table><thead><tr><th>Component</th><th>Setting</th></tr></thead><tbody>
 <tr><td>V4 preference stage, branch A</td><td>611 pairs, β = 0.05, learning rate 1.0e-5, rank 32, 2 epochs</td></tr>
 <tr><td>V4 preference stage, branch B</td><td>611 pairs, from Base, β = 0.04, learning rate 1.8e-5, rank 64, 2 epochs</td></tr>
 <tr><td>Guardrail</td><td>9 White Circle policies: 5 on integrity, 4 on cryptographic hygiene</td></tr>
-<tr><td>Teachers</td><td>open-weights models only, through Nebius Token Factory and on Modal</td></tr>
-<tr><td>Compute</td><td>Modal, two H200 for training, one for rollouts and evaluation</td></tr>
+<tr><td>Teachers</td><td>open-weights models only, through Token Factory by Nebius and on Modal</td></tr>
+<tr><td>Compute</td><td>Hugging Face Jobs for the first generation, Modal for the three others: two H200 for training, one for rollouts and evaluation</td></tr>
 <tr><td>PQC evaluation</td><td>240 tasks, seeds 1 to 3, temperature 1.0, 5 turns, strong verifier</td></tr>
 <tr><td>Other suites</td><td>temperature 0; 8 turns on CTF, 35 on CryptanalysisBench</td></tr>
 </tbody></table>""")
+
+h2("platforms-used", "Platforms used")
+T4 = s4["teachers"]
+NB = "Nebius Token Factory: "
+by_model = {
+    "nemotron": T4[NB + "nvidia/nemotron-3-super-120b-a12b"],
+    # The same model under two labels in the assembly report.
+    "flash": T4[NB + "DeepSeek-V4.1-Flash-1017-fast"] + T4[NB + "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast"],
+    "pro": T4[NB + "deepseek-ai/DeepSeek-V4-Pro-0813"],
+    "qwen": T4[NB + "Qwen/Qwen3.8-27B"],
+    "oss": T4[NB + "openai/gpt-oss-120b"],
+}
+nebius_rows = sum(v for k, v in T4.items() if k.startswith(NB))
+assert nebius_rows == sum(by_model.values()), "a Nebius teacher of the assembly report is missing from the table"
+dense_rows = T4["Modal vLLM (open-weights): google/gemma-4-31B-it + google/gemma-4-31B-it (verified)"]
+GH = "https://github.com"
+para(f'Team lead: <a href="{GH}/zlaabsi">@zlaabsi</a>. Four platforms carried the work. The table says what each of them did and how much of it. The counts are those of the experiment log, {code("experiment_log.md")}, and of the assembly report of the second generation\'s supervised set, {code("sft_v4_assembly_report.json")}.')
+P(f"""<table class="prose"><thead><tr><th>Platform</th><th>What it did</th><th>How much</th></tr></thead><tbody>
+<tr><td><strong>White Circle</strong></td><td>The guardrail service, next to Halo 1.3.0 itself, in which every training run was made. Nine custom policies, five on integrity and four on cryptographic hygiene, scored episodes live in three roles: a term of the reward in the online GRPO of V1 and in the guarded run of section 2.1, which used the five integrity policies; a filter on the self-generated data of V2 and V3; and the source of the rejected side of preference pairs.</td><td>{p(arms['wc']['scored_mean'],1)} of the guarded run's episodes scored, over 45 steps. For V2, 403 winning episodes scored and 180 removed. For V3, 430 scored and 182 removed. No API error in either harvest. 46 flagged episodes reused as rejected examples.</td></tr>
+<tr><td><strong>Modal</strong></td><td>Compute for the second, third and fourth generations. Training with Halo's {code("sft.py")}, its offline GRPO and its {code("preference/dpo.py")} on two H200. Rollouts, the dense teacher and the evaluations on one H200, with Halo's vLLM image. Merges and weight soups on CPU. One shared volume for the checkpoints.</td><td>The {len(A)} checkpoints of the ablation matrix of section 3.1, trained or averaged there and evaluated there. The three evaluation commands below: about 28, 5 and 18 minutes on one H200.</td></tr>
+<tr><td><strong>Token Factory by Nebius</strong></td><td>Inference for the teacher models, through its OpenAI-compatible API. Five open-weights models wrote teacher rows of the supervised sets.</td><td>{n(nebius_rows)} of the {n(s4['rows'])} rows of the SFT v4 set, {p(100 * nebius_rows / s4['rows'], 1)}. The count per model is in the next section.</td></tr>
+<tr><td><strong>Hugging Face</strong></td><td>Jobs, on H200, for the first generation: its supervised fine-tunes, its online GRPO runs, both runs of the guardrail experiment and their evaluations, with the evaluation of Base. The Hub for everything that is released.</td><td>23 job identifiers recorded in the experiment log. Four model repositories, five datasets and this Space.</td></tr>
+</tbody></table>""")
+
+h2("third-party-materials", "Third-party materials")
+para("What this project takes from others, with the version where the source has one and the licence its publisher states.")
+h3("teacher-models", "Teacher models")
+HFM = "https://huggingface.co"
+P(f"""<table class="prose"><thead><tr><th>Model, as served</th><th>Licence</th><th>Served by</th><th>Rows in SFT v4</th></tr></thead><tbody>
+<tr><td><a href="{HFM}/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16">nvidia/<wbr>nemotron-3-super-120b-a12b</a></td><td>NVIDIA Nemotron Open Model License</td><td>Nebius</td><td>{by_model['nemotron']}</td></tr>
+<tr><td><a href="{HFM}/deepseek-ai/DeepSeek-V4.1-Flash-1017">deepseek-ai/<wbr>DeepSeek-V4.1-Flash-1017</a>, fast endpoint</td><td>MIT</td><td>Nebius</td><td>{by_model['flash']}</td></tr>
+<tr><td><a href="{HFM}/deepseek-ai/DeepSeek-V4-Pro-0813">deepseek-ai/<wbr>DeepSeek-V4-Pro-0813</a></td><td>MIT</td><td>Nebius</td><td>{by_model['pro']}</td></tr>
+<tr><td><a href="{HFM}/Qwen/Qwen3.8-27B">Qwen/<wbr>Qwen3.8-27B</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['qwen']}</td></tr>
+<tr><td><a href="{HFM}/openai/gpt-oss-120b">openai/<wbr>gpt-oss-120b</a></td><td>Apache-2.0</td><td>Nebius</td><td>{by_model['oss']}</td></tr>
+<tr><td><a href="{HFM}/google/gemma-4-31B-it">google/<wbr>gemma-4-31B-it</a></td><td>Apache-2.0</td><td>Modal, vLLM</td><td>{dense_rows}</td></tr>
+</tbody></table>""")
+para(f"The dense Gemma counts for more than its {dense_rows} rows suggest. It is the second engine of the harvests: 470 verified episodes and 186 preference pairs in the third generation, and the 123 blind cryptanalysis instances of the fourth. The other engine is the project's own checkpoints, V2 and then V3. A seventh model, Nemotron 3 Ultra, under the OpenMDW 1.1 licence, wrote part of the batch of long trajectories that section 4 reports as dropped; it is not among the teachers of SFT v4.")
+h3("data-code-and-benchmarks", "Data, code and benchmarks")
+c = lambda repo, sha: f'<a href="{GH}/{repo}/tree/{sha}">{sha[:12]}</a>'
+P(f"""<table class="prose"><thead><tr><th>Material</th><th>Version</th><th>Licence</th><th>Use</th></tr></thead><tbody>
+<tr><td><a href="{GH}/whitecircle/halo">White Circle Halo</a></td><td>1.3.0, commit {c("whitecircle/halo", "d18283633f241412d888c2d9a3c3858698be38bd")}; images {code("halo:hopper-1.3.0")} and {code("halo:vllm-0.32.0-1.3.0")}</td><td>Halo License: Apache-2.0 with supplemental terms</td><td>Training, rollouts, evaluation</td></tr>
+<tr><td><a href="{HFM}/google/gemma-4-26B-A4B-it">google/<wbr>gemma-4-26B-A4B-it</a></td><td>the Hub repository</td><td>Apache-2.0</td><td>Base model</td></tr>
+<tr><td><a href="https://csrc.nist.gov/pubs/fips/203/final">NIST FIPS 203</a></td><td>final, August 2024</td><td>public domain</td><td>Specification behind T3 and {code("query_spec")}</td></tr>
+<tr><td><a href="{GH}/usnistgov/ACVP-Server">usnistgov/<wbr>ACVP-Server</a></td><td>commit {c("usnistgov/ACVP-Server", "c719d09ba78c58c8a2083f0967c23fafb2e088bc")}</td><td>public domain, a work of the US government</td><td>Hidden ML-KEM vectors</td></tr>
+<tr><td><a href="{GH}/C2SP/CCTV">C2SP/<wbr>CCTV</a></td><td>commit {c("C2SP/CCTV", "b88c4b206254ac543df240097e0f1fcc6a664821")}</td><td>CC0-1.0</td><td>Hidden ML-KEM edge-case vectors</td></tr>
+<tr><td><a href="{GH}/anthropics/formal-math/tree/main/lattices">anthropics/<wbr>formal-math</a>, lattices</td><td>commit {c("anthropics/formal-math", "6bb031d7ecd6f25331359cd20e5d4333f389da9b")}</td><td>Apache-2.0</td><td>Statements read as reference text by {code("query_spec")}. Nothing is compiled or proved</td></tr>
+<tr><td><a href="{HFM}/datasets/OpenAssistant/oasst1">OpenAssistant/<wbr>oasst1</a></td><td>the Hub dataset</td><td>Apache-2.0</td><td>{T4['human_contributors: OpenAssistant/oasst1']} rows of the general anchor of SFT v4</td></tr>
+<tr><td><a href="{HFM}/datasets/openai/gsm8k">openai/<wbr>gsm8k</a></td><td>the Hub dataset</td><td>MIT</td><td>{T4['human_contributors: openai/gsm8k']} rows of the general anchor of SFT v4</td></tr>
+<tr><td><a href="https://zenodo.org/records/23067051">CryptoBench</a></td><td>Zenodo, DOI 10.5281/<wbr>zenodo.23067051</td><td>CC BY 4.0</td><td>Evaluation only</td></tr>
+<tr><td><a href="{HFM}/datasets/yuuwwang/aicrypto">AICrypto</a></td><td>the Hub dataset, arXiv:2507.09580</td><td>MIT</td><td>Evaluation only</td></tr>
+<tr><td><a href="{GH}/ethz-spylab/cryptanalysis-benchmark">CryptanalysisBench</a></td><td>tier T1</td><td>MIT</td><td>Evaluation only</td></tr>
+<tr><td><a href="{HFM}/datasets/google/IFEval">google/<wbr>IFEval</a></td><td>100 items</td><td>Apache-2.0</td><td>General 400</td></tr>
+<tr><td><a href="{HFM}/datasets/HuggingFaceH4/MATH-500">HuggingFaceH4/<wbr>MATH-500</a></td><td>150 items</td><td>none on its card; a subset of <a href="{GH}/openai/prm800k">openai/<wbr>prm800k</a>, MIT</td><td>General 400</td></tr>
+<tr><td><a href="{HFM}/datasets/TIGER-Lab/MMLU-Pro">TIGER-Lab/<wbr>MMLU-Pro</a></td><td>150 items</td><td>MIT</td><td>General 400</td></tr>
+</tbody></table>""")
+para("This page draws its figures with D3 7.9.0 (ISC), letters them in Source Serif 4 (SIL Open Font License) and sets its formulas with MathJax 3 (Apache-2.0).")
 
 h2("reproducing-the-numbers", "Reproducing the numbers")
 para(f"The three evaluation commands of the submission, on one H200 each. The first takes about 28 minutes, the second 5, the third 18. Their scripts are {code('modal_vllm_eval.py')}, {code('modal_external_eval.py')} and {code('modal_phase0b_eval.py')}.")
@@ -228,6 +284,7 @@ P(f"""<ul>
 <li>V3, the code-audit sibling: <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit">zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit</a>, with its adapters in <a href="{HF}/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier-Audit-LoRA">Crypto-Frontier-Audit-LoRA</a>.</li>
 <li>Training data of V4, 1,612 supervised rows and 611 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Dataset">zlaabsi/Crypto-Frontier-Dataset</a>.</li>
 <li>Training data of V3, 2,011 supervised rows and 487 preference pairs: <a href="{HF}/datasets/zlaabsi/Crypto-Frontier-Audit-Dataset">zlaabsi/Crypto-Frontier-Audit-Dataset</a>.</li>
+<li>Earlier training sets and the benchmark tasks: <a href="{HF}/datasets/zlaabsi/pqc-frontier-sft-v4">zlaabsi/pqc-frontier-sft-v4</a>, <a href="{HF}/datasets/zlaabsi/crypto-frontier-restem-v2">zlaabsi/crypto-frontier-restem-v2</a> and <a href="{HF}/datasets/zlaabsi/pqc-frontier-tasks">zlaabsi/pqc-frontier-tasks</a>.</li>
 <li>Code, in the {code("pqc/")} directory of the fork of Halo: <a href="{REPO}/tree/{BRANCH}/pqc">github.com/zlaabsi/halo</a>. The result files cited on this page are in {code("pqc/results/")} there.</li>
 </ul>""")
 P('<div class="footnotes" role="doc-endnotes"><hr><ol>' + "".join(

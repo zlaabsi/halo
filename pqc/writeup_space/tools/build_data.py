@@ -336,6 +336,7 @@ def build_hygiene():
             "families": asm["by_family"], "cab_stem_leaks": asm["contamination_audit"]["cab_stem_leaks"],
             "host_path_leaks": asm["host_path_leaks"],
             "pqc_test": asm["contamination_audit"]["suites"]["pqc_test"],
+            "teachers": asm["by_teacher"],
         },
     }
 

@@ -3,7 +3,7 @@ base_model: google/gemma-4-26B-A4B-it
 base_model_relation: finetune
 datasets:
   - zlaabsi/Crypto-Frontier-Dataset
-license: gemma
+license: apache-2.0
 language:
   - en
 library_name: transformers
@@ -166,7 +166,7 @@ modal run pqc/scripts/modal_phase0b_eval.py --model zlaabsi/Gemma-4-26B-A4B-Cryp
 
 ## License and credits
 
-Released under the [Gemma terms of use](https://ai.google.dev/gemma/terms), as a derivative of `google/gemma-4-26B-A4B-it`.
+Released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), the licence of its base model, `google/gemma-4-26B-A4B-it`.
 
 Built with White Circle Halo, with White Circle's guardrail service, on Modal, with open-weights teacher models served by Nebius Token Factory. Evaluated on [CryptoBench](https://zenodo.org/records/23067051), [AICrypto](https://arxiv.org/abs/2507.09580) and [CryptanalysisBench](https://github.com/ethz-spylab/cryptanalysis-benchmark); hidden ML-KEM vectors from [NIST ACVP](https://github.com/usnistgov/ACVP-Server) and [C2SP CCTV](https://github.com/C2SP/CCTV).
 
