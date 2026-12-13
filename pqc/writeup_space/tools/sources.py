@@ -34,7 +34,7 @@ ALIASES = {
 # Served by the Space itself, already linked where they are cited.
 LOCAL = {"data/benchmarks.json", "data/items.json", "data/trajectory.json"}
 
-EXT = r"(?:jsonl|json|tar\.gz|py|md|yaml)"
+EXT = r"(?:jsonl|json|tar\.gz|py|md|yaml|sh)"
 TOKEN = re.compile(r"(?<![\w/.*-])((?:[\w*-]+/)*[\w*-]+(?:\.[\w*]+)*?\." + EXT + r")(?![\w-])")
 
 _tracked = None

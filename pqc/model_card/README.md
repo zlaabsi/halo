@@ -156,6 +156,15 @@ PQC rows are means over three evaluation seeds with one standard deviation. The 
 
 ## Reproducing the numbers
 
+The command of the submission scores a model on the frozen post-quantum test split, over three evaluation seeds, and on General 400. It runs from the root of the code repository, in the public Halo image, on one H200, and asks for no account on any platform. The second line is the same measurement for the base model.
+
+```bash
+bash pqc/scripts/eval_model.sh zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier /tmp/eval_v4_champ
+bash pqc/scripts/eval_model.sh google/gemma-4-26B-A4B-it /tmp/eval_base
+```
+
+The numbers of this card were measured on Modal, with the three commands below, on one H200 each. The first calls the same two evaluation modules as `eval_model.sh`, with the same sampling settings, turn limit and verifier, and takes about 28 minutes. The second scores CryptoBench and the exam in about 5 minutes, the third the CTF suite in about 18.
+
 ```bash
 modal run pqc/scripts/modal_vllm_eval.py --model zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier \
   --split test --gen-seed 101 --seeds 1,2,3 --run-general --no-thinking
