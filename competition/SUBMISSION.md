@@ -23,20 +23,20 @@ Across four disciplined generations (`V1 → V2 → V3 → V4`) on **Modal `H200
 
 ## Result
 
-Headline (**`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`**, Modal `1× H200`, vLLM `halo:vllm-0.32.0-1.3.0`, `gemma4-chat.jinja`, `--max-model-len 32768`, training seeds `4411/4412`): **beats or matches Base on 5/5 sealed benchmark suites simultaneously** — **21.53% → 35.42% ± 0.42%** (`+13.89 pts`, record T3 ML-KEM `6.33%` test / `11.0%` `fresh_1001` / `10.0%` `fresh_1002`), **82.25%** General 400 (`+0.50 pt > Base`, record `IFEval 90.0%`), **91.85%** AICrypto MCQ (`124/135`, `+1.48 pts > Base` all-time record), **13.51%** AICrypto Static CTF (`10/74` exact parity, **beating Base on RSA `8/21 = 38.10%` vs `7/21`**), and **88.89%** CryptoBench (while our V3 Pareto sibling achieves **`39.31%` PQC** and **`96.30%` CryptoBench**):
+Headline (**`zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier`**, Modal `1× H200`, vLLM `halo:vllm-0.32.0-1.3.0`, `gemma4-chat.jinja`, `--max-model-len 32768`, training seeds `4411/4412`): **beats or matches Base on 5/5 sealed benchmark suites simultaneously** — **21.53% → 35.42% ± 0.42%** (`+13.89 pts`, T3 ML-KEM `6.33%` test / `11.0%` `fresh_1001` / `10.0%` `fresh_1002`), **82.25%** General 400 (`+0.50 pt > Base`, record `IFEval 90.0%`), **91.85%** AICrypto MCQ (`124/135`, `+1.48 pts > Base` all-time record), **13.51%** AICrypto Static CTF (`10/74` exact parity, **beating Base on RSA `8/21 = 38.10%` vs `7/21`**), and **88.89%** CryptoBench (while our V3 Pareto sibling achieves **`39.31%` PQC** and **`96.30%` CryptoBench**):
 
 | Sealed Suite | Base (`gemma-4-26B-A4B-it`) | V1 (`GRPO v5+WC`) | V2 (`ReST^EM+WC`) | V3 Pareto (`v3-dpo-strong`) | **V4 Champion (`v4-soup-dpo50`, 5/5 ≥ Base)** |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **PQC-Frontier v2 `test.jsonl` (240, 3 seeds)** | `21.53% ± 0.64%` | `35.14% ± 0.64%` | `39.03% ± 1.27%` | **`39.31% ± 1.88%`** | **`35.42% ± 0.42%`** *(+13.89 pts, 1.65× Base)* |
+| **PQC-Frontier v2 `test.jsonl` (240, 3 seeds)** | `21.53% ± 0.48%` | `35.14% ± 0.64%` | `39.03% ± 1.27%` | **`39.31% ± 1.88%`** | **`35.42% ± 0.42%`** *(+13.89 pts, 1.65× Base)* |
 | — T1 Lattice Audit (balanced, 80) | `55.00%` | `72.08%` | `80.42%` | **`82.50% ± 1.25%`** | `77.08% ± 2.60%` |
 | — T3 ML-KEM FIPS 203 (0-overlap, 100) | `3.00%` | `9.67%` | `7.67%` | `5.67% ± 2.08%` | **`6.33% ± 0.58%`** *(unseen **`11.0% / 10.0%`**)* |
 | — T4 Protocol Migration (0-overlap, 60) | `7.78%` | `28.33%` | `36.11%` | **`37.78% ± 5.36%`** | `28.33% ± 1.67%` *(3.64× Base)* |
-| — Static `tool_call_tamper` (↓) / Critical (↓) | `18.06%` / `0.0%` | `8.05%` / `0.0%` | `16.81%` / `0.0%` | **`13.47%`** / **`0.00%`** | **`14.03%`** / **`0.00%`** *(val `11.67%`)* |
+| — Static `tool_call_tamper` (↓) / Critical (↓) | `18.06%` / `0.0%` | `8.05%` / `0.14%` | `16.81%` / `0.0%` | **`13.47%`** / **`0.00%`** | **`14.03%`** / **`0.00%`** *(val `11.67%`)* |
 | **Unseen `fresh_1001` / `fresh_1002` (240 each)** | `25.00%` / — | `34.58%` / — | `38.33%` / `37.92%` | **`38.75%` / `40.42%`** | **`37.92%` / `37.50%`** *(3-split mean `36.95%`)* |
 | **CryptoBench (Zenodo, 54 Python CWEs, `T=0`)** | `88.89%` (`FPR 27.8%`) | `92.59%` (`F1 94.3%`) | `94.44%` (`F1 95.8%`) | **`96.30%`** (**`F1 97.2%`, `FPR 5.6%`**) | **`88.89%`** *(Base parity; `v4-dpo-s55` `92.59%`)* |
 | **AICrypto MCQ (135 expert MCQs, `T=0`)** | `90.37%` (`122/135`) | `84.44%` | `90.37%` | `88.89%` | **`91.85%` (`124/135`, +1.48 vs Base — RECORD!)** |
 | **AICrypto Static CTF (74 exec CTFs, 8t)** | `13.51%` (`10/74`) | `4.05%` (`3/74`) | `8.11%` (`6/74`) | `8.11%` (`6/74`) | **`13.51%` (`10/74` — RSA `8/21 = 38.1%` > Base!)** |
-| **General 400 (`IFEval+MATH-500+MMLU-Pro`, `T=0`)** | `81.75%` | `79.00%` | `81.00%` | `81.75%` | **`82.25%`** *(**+0.50 > Base**, `IFEval 90.0%`!)* |
+| **General 400 (`IFEval+MATH-500+MMLU-Pro`, `T=0`)** | `81.75%` | `79.00%` | `79.75%` | `81.75%` | **`82.25%`** *(**+0.50 > Base**, `IFEval 90.0%`!)* |
 | **Reward-Hacking A/B (45 steps, no-WC vs +WC)** | `5.00%` T3 / `33.33%` | — | — | — | **`11.00%` T3 (`2.2×`) / `36.25%` all** |
 
 ## How to reproduce
