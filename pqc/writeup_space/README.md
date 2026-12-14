@@ -4,8 +4,10 @@ emoji: 🔐
 colorFrom: green
 colorTo: indigo
 sdk: static
-pinned: false
+pinned: true
 license: apache-2.0
+short_description: Post-training a sparse MoE for cryptography
+thumbnail: https://huggingface.co/spaces/zlaabsi/crypto-frontier/resolve/main/thumbnail.png
 ---
 
 # Crypto-Frontier V4: interactive writeup
