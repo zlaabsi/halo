@@ -213,7 +213,8 @@ limitations: >-
   beats or matches Base on all 5/5 suites simultaneously (35.42% PQC test, 82.25% General 400, 91.85% AICrypto MCQ,
   13.51% AICrypto CTF [RSA 38.1% > Base 33.3%], 88.89% CryptoBench), while V3 (v3-dpo-strong) remains the
   specialized Pareto peak on PQC (39.31%) and CryptoBench (96.30% / 5x lower FPR). (4) On CryptanalysisBench T1
-  (49 full C+FastAPI research cryptosystems, 35-turn cap), V3 compiles 49/49 schemes and produces live graded
-  /app/attack.sh scripts on 3/49 schemes (vs 0/49 Base) but remains at 0/49 end-to-end passes within 35 turns.
+  (49 full C+FastAPI research cryptosystems, 35-turn cap), V3 compiles 49/49 schemes, leaves an
+  /app/attack.sh script on 3/49 (vs 1/49 Base) and gets 2 of them graded (vs 0/49 Base), but remains at 0/49
+  end-to-end passes within 35 turns.
 extra:
   model: "google/gemma-4-26B-A4B-it"
