@@ -121,7 +121,7 @@ finetune:
     - "Modal H200 on-policy ReST^EM + DPO harvest: gemma4-v2-restem-r1-merged, gemma4-v3-dpo-strong-merged + Live White Circle 9-Policy API"
   eval_command: 'PQC_EVAL_SEEDS="1 2 3" bash pqc/scripts/eval_model.sh <MODEL_ID> /tmp/eval_out'
   eval_data: "zlaabsi/pqc-frontier-tasks, CryptoBench (Zenodo 10.5281/zenodo.23067051), AICrypto (yuuwwang/aicrypto), CryptanalysisBench T1 (ethz-spylab/cryptanalysis-benchmark)"
-  post: ""
+  post: "https://x.com/ZakShark/status/2132368458734051784"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
@@ -143,12 +143,12 @@ partner:
     a Trace Arena, a DPO pair explorer and a Halo config builder over five JSON files derived from pqc/results;
     nothing was trained or evaluated there).
   url: "https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier"
-  video: ""
+  video: "https://x.com/ZakShark/status/2132368458734051784"
 
 # ------------------------------------------------------------------------------------------------------------
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
-final_review: false
+final_review: true
 trajectories:
   - "pqc/results/trajectories.tar.gz"
 builds_on:
