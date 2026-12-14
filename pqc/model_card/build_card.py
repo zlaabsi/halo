@@ -74,6 +74,11 @@ tags:
 
 # Crypto-Frontier · Gemma-4-26B-A4B
 
+<a href="{WRITEUP_URL}">
+  <img class="mx-auto dark:hidden" src="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier/resolve/main/assets/lattice-light.svg" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360">
+  <img class="mx-auto hidden dark:block" src="https://huggingface.co/zlaabsi/Gemma-4-26B-A4B-Crypto-Frontier/resolve/main/assets/lattice-dark.svg" alt="Two nested hexagonal lattices: seven large cells, and nineteen small cells at the centre" width="360">
+</a>
+
 A post-trained [`google/gemma-4-26B-A4B-it`](https://huggingface.co/google/gemma-4-26B-A4B-it) for **defensive cryptography and post-quantum engineering**: auditing lattice parameters, repairing ML-KEM (FIPS 203) code against test vectors, migrating a protocol to a hybrid key exchange, reviewing how a program uses a cryptographic library.
 
 The aim was a model that is better at this work **without being worse at anything else that was measured**. On a frozen benchmark of post-quantum tasks it goes from {p(base['pqc']['mean'])} to {p(v4['pqc']['mean'])}, and on four suites that were fixed before training and kept out of the training data it is at or above the base model.
